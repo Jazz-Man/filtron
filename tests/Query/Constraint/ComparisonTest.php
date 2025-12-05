@@ -34,14 +34,14 @@ it('creates comparison from operator', function (string $operator, Comparison $e
 it('throws exception for unknown operator', function (): void {
     Comparison::fromOperator('UNKNOWN_OPERATOR');
 })->throws(QueryException::class, \sprintf(QueryException::MESSAGE_UNKNOWN_OPERATOR, 'UNKNOWN_OPERATOR'));
-//
-//it('tries to create comparison from operator', function (string $operator, ?Comparison $expected): void {
-//    expect(Comparison::tryFromOperator($operator))->toBe($expected);
-//})->with([
-//    ['=', Comparison::Equals],
-//    ['EQ', Comparison::Equals],
-//    ['UNKNOWN', null],
-//]);
+
+it('tries to create comparison from operator', function (string $operator, ?Comparison $expected): void {
+    expect(Comparison::tryFromOperator($operator))->toBe($expected);
+})->with([
+    ['=', Comparison::Equals],
+    ['EQ', Comparison::Equals],
+    ['UNKNOWN', null],
+]);
 //
 //it(
 //    'compares values correctly',
