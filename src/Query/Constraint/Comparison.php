@@ -3,6 +3,7 @@
 namespace Filtron\Query\Constraint;
 
 use Filtron\Exceptions\QueryException;
+use JetBrains\PhpStorm\ExpectedValues;
 
 enum Comparison: string {
 
@@ -23,22 +24,37 @@ enum Comparison: string {
     case StartsWith = 'STARTS_WITH';
     case EndsWith = 'ENDS_WITH';
 
-    public static function tryFromOperator( string $operator ): ?self {
+    public static function tryFromOperator(
+        #[ExpectedValues( valuesFromClass: ComparisonConstants::class )]
+        string $operator
+    ): ?self {
         $operator = strtoupper( trim( $operator ) );
 
         return match ( $operator ) {
-            '<>', 'NEQ', 'IS NOT', 'NOT EQUAL' => self::NotEquals,
-            'EQ', 'IS', 'EQUAL', 'EQUALS' => self::Equals,
-            'GT', 'GREATER THAN' => self::GreaterThan,
-            'GTE', 'GREATER THAN OR EQUAL' => self::GreaterThanOrEqual,
-            'LT', 'LESSER THAN' => self::LesserThan,
-            'LTE', 'LESSER THAN OR EQUAL' => self::LesserThanOrEqual,
-            'NOT_REGEXP', 'NOT REGEXP' => self::NotRegexp,
-            'NOT_CONTAIN', 'NOT CONTAIN', 'DOES_NOT_CONTAIN', 'DOES NOT CONTAIN' => self::NotContain,
-            'NOT_IN', 'NOT IN' => self::NotIn,
-            'NOT_BETWEEN', 'NOT BETWEEN' => self::Between,
-            'STARTS WITH', 'START WITH' => self::StartsWith,
-            'ENDS WITH', 'END WITH' => self::EndsWith,
+
+            ComparisonConstants::EQUALS => self::Equals,
+            ComparisonConstants::NOT_EQUALS, ComparisonConstants::NOT_EQUALS_ALT => self::NotEquals,
+
+            ComparisonConstants::GREATER_THAN => self::GreaterThan,
+            ComparisonConstants::GREATER_THAN_OR_EQUAL => self::GreaterThanOrEqual,
+
+            ComparisonConstants::LESSER_THAN => self::LesserThan,
+            ComparisonConstants::LESSER_THAN_OR_EQUAL => self::LesserThanOrEqual,
+
+            ComparisonConstants::REGEXP => self::Regexp,
+            ComparisonConstants::NOT_REGEXP => self::NotRegexp,
+
+            ComparisonConstants::CONTAINS => self::Contains,
+            ComparisonConstants::NOT_CONTAIN => self::NotContain,
+
+            ComparisonConstants::IN => self::In,
+            ComparisonConstants::NOT_IN => self::NotIn,
+
+            ComparisonConstants::BETWEEN => self::Between,
+            ComparisonConstants::NOT_BETWEEN => self::NotBetween,
+
+            ComparisonConstants::STARTS_WITH => self::StartsWith,
+            ComparisonConstants::ENDS_WITH => self::EndsWith,
             default => self::tryFrom( $operator ),
         };
     }
@@ -67,16 +83,26 @@ enum Comparison: string {
             self::GreaterThanOrEqual => $subject >= $reference,
             self::LesserThan => $subject < $reference,
             self::LesserThanOrEqual => $subject <= $reference,
-            self::Between => $subject >= $reference[0] && $subject <= $reference[1], /* @phpstan-ignore-line */
-            self::NotBetween => $subject < $reference[0] || $subject > $reference[1], /* @phpstan-ignore-line */
-            self::In => \in_array( $subject, $reference, self::isSingleValue( $subject ) ), /* @phpstan-ignore-line */
-            self::NotIn => ! \in_array( $subject, $reference, self::isSingleValue( $subject ) ), /* @phpstan-ignore-line */
-            self::Regexp => \is_string( $subject ) && 1 === preg_match( $reference, $subject ), /* @phpstan-ignore-line */
-            self::NotRegexp => \is_string( $subject ) && 1 !== preg_match( $reference, $subject ), /* @phpstan-ignore-line */
-            self::Contains => \is_string( $subject ) && str_contains( $subject, $reference ), /* @phpstan-ignore-line */
-            self::NotContain => \is_string( $subject ) && ! str_contains( $subject, $reference ), /* @phpstan-ignore-line */
-            self::StartsWith => \is_string( $subject ) && str_starts_with( $subject, $reference ), /* @phpstan-ignore-line */
-            self::EndsWith => \is_string( $subject ) && str_ends_with( $subject, $reference ), /* @phpstan-ignore-line */
+            self::Between => $subject >= $reference[0] && $subject <= $reference[1],
+            /* @phpstan-ignore-line */
+            self::NotBetween => $subject < $reference[0] || $subject > $reference[1],
+            /* @phpstan-ignore-line */
+            self::In => \in_array( $subject, $reference, self::isSingleValue( $subject ) ),
+            /* @phpstan-ignore-line */
+            self::NotIn => ! \in_array( $subject, $reference, self::isSingleValue( $subject ) ),
+            /* @phpstan-ignore-line */
+            self::Regexp => \is_string( $subject ) && 1 === preg_match( $reference, $subject ),
+            /* @phpstan-ignore-line */
+            self::NotRegexp => \is_string( $subject ) && 1 !== preg_match( $reference, $subject ),
+            /* @phpstan-ignore-line */
+            self::Contains => \is_string( $subject ) && str_contains( $subject, $reference ),
+            /* @phpstan-ignore-line */
+            self::NotContain => \is_string( $subject ) && ! str_contains( $subject, $reference ),
+            /* @phpstan-ignore-line */
+            self::StartsWith => \is_string( $subject ) && str_starts_with( $subject, $reference ),
+            /* @phpstan-ignore-line */
+            self::EndsWith => \is_string( $subject ) && str_ends_with( $subject, $reference ),
+            /* @phpstan-ignore-line */
         };
     }
 

@@ -1,0 +1,24 @@
+<?php
+
+namespace Filtron\Query\Constraint;
+
+interface ComparisonConstants {
+
+    public const EQUALS = '=';
+    public const NOT_EQUALS = '!=';
+    public const NOT_EQUALS_ALT = '<>';
+    public const GREATER_THAN = '>';
+    public const GREATER_THAN_OR_EQUAL = '>=';
+    public const LESSER_THAN = '<';
+    public const LESSER_THAN_OR_EQUAL = '<=';
+    public const BETWEEN = 'BETWEEN';
+    public const NOT_BETWEEN = 'NBETWEEN';
+    public const REGEXP = 'REGEXP';
+    public const NOT_REGEXP = 'NREGEXP';
+    public const IN = 'IN';
+    public const NOT_IN = 'NIN';
+    public const CONTAINS = 'CONTAINS';
+    public const NOT_CONTAIN = 'NCONTAIN';
+    public const STARTS_WITH = 'STARTS_WITH';
+    public const ENDS_WITH = 'ENDS_WITH';
+}
