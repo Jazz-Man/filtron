@@ -5,9 +5,9 @@ namespace Filtron\Tests\Query\Constraint;
 use Filtron\Exceptions\QueryException;
 use Filtron\Query\Constraint\Comparison;
 
-it('creates comparison from operator', function (string $operator, Comparison $expected): void {
-    expect(Comparison::fromOperator($operator))->toBe($expected);
-})->with([
+it( 'creates comparison from operator', function ( string $operator, Comparison $expected ): void {
+    expect( Comparison::fromOperator( $operator ) )->toBe( $expected );
+} )->with( [
     ['=', Comparison::Equals],
     ['EQ', Comparison::Equals],
     ['!=', Comparison::NotEquals],
@@ -29,26 +29,26 @@ it('creates comparison from operator', function (string $operator, Comparison $e
     ['NCONTAIN', Comparison::NotContain],
     ['STARTS_WITH', Comparison::StartsWith],
     ['ENDS_WITH', Comparison::EndsWith],
-]);
+] );
 
-it('throws exception for unknown operator', function (): void {
-    Comparison::fromOperator('UNKNOWN_OPERATOR');
-})->throws(QueryException::class, \sprintf(QueryException::MESSAGE_UNKNOWN_OPERATOR, 'UNKNOWN_OPERATOR'));
+it( 'throws exception for unknown operator', function (): void {
+    Comparison::fromOperator( 'UNKNOWN_OPERATOR' );
+} )->throws( QueryException::class, \sprintf( QueryException::MESSAGE_UNKNOWN_OPERATOR, 'UNKNOWN_OPERATOR' ) );
 
-it('tries to create comparison from operator', function (string $operator, ?Comparison $expected): void {
-    expect(Comparison::tryFromOperator($operator))->toBe($expected);
-})->with([
+it( 'tries to create comparison from operator', function ( string $operator, ?Comparison $expected ): void {
+    expect( Comparison::tryFromOperator( $operator ) )->toBe( $expected );
+} )->with( [
     ['=', Comparison::Equals],
     ['EQ', Comparison::Equals],
     ['UNKNOWN', null],
-]);
+] );
 
 it(
     'compares values correctly',
-    function (Comparison $comparison, mixed $subject, mixed $reference, bool $expected): void {
-        expect($comparison->compare($subject, $reference))->toBe($expected);
+    function ( Comparison $comparison, mixed $subject, mixed $reference, bool $expected ): void {
+        expect( $comparison->compare( $subject, $reference ) )->toBe( $expected );
     }
-)->with([
+)->with( [
     // Equals
     [Comparison::Equals, 5, 5, true],
     [Comparison::Equals, 'test', 'test', true],
@@ -124,23 +124,23 @@ it(
     // Ends With
     [Comparison::EndsWith, 'hello world', 'world', true],
     [Comparison::EndsWith, 'hello', 'world', false],
-]);
+] );
 
 it(
     'validates reference values',
-    function (Comparison $comparison, mixed $reference, ?string $expectedException = null): void {
-        if ($expectedException) {
-            $this->expectException(QueryException::class);
-            $this->expectExceptionMessage($expectedException);
+    function ( Comparison $comparison, mixed $reference, ?string $expectedException = null ): void {
+        if ( $expectedException ) {
+            $this->expectException( QueryException::class );
+            $this->expectExceptionMessage( $expectedException );
         }
 
-        $comparison->accept($reference);
+        $comparison->accept( $reference );
 
-        if ( ! $expectedException) {
-            $this->addToAssertionCount(1);
+        if ( ! $expectedException ) {
+            $this->addToAssertionCount( 1 );
         }
     }
-)->with([
+)->with( [
     // Valid cases
     [Comparison::Equals, 1],
     [Comparison::NotEquals, 'test'],
@@ -163,75 +163,83 @@ it(
     [
         Comparison::Between,
         'not an array',
-        'The value used for comparison with the `Between` operator must be an list containing 2 values',
+        \sprintf( QueryException::MESSAGE_INVALID_BETWEEN, 'Between' ),
     ],
     [
         Comparison::Between,
         [1],
-        'The value used for comparison with the `Between` operator must be an list containing 2 values',
+        \sprintf( QueryException::MESSAGE_INVALID_BETWEEN, 'Between' ),
     ],
     [
         Comparison::Between,
         [1, 2, 3],
-        'The value used for comparison with the `Between` operator must be an list containing 2 values',
+        \sprintf( QueryException::MESSAGE_INVALID_BETWEEN, 'Between' ),
     ],
     [
         Comparison::Between,
+        
         ['a' => 1, 'b' => 2],
-        'The value used for comparison with the `Between` operator must be an list containing 2 values',
+        \sprintf( QueryException::MESSAGE_INVALID_BETWEEN, 'Between' ),
     ],
-    [Comparison::In, 'not an array', 'The value used for comparison with the `In` operator must be an array'],
+    [
+        Comparison::In,
+        'not an array',
+        \sprintf( QueryException::MESSAGE_INVALID_IN, 'In' )
+    ],
+    [
+        Comparison::NotIn,
+        'not an array',
+        \sprintf( QueryException::MESSAGE_INVALID_IN, 'NotIn' )
+    ],
     [
         Comparison::Regexp,
         '',
-        'The value used for comparison with the `Regexp` operator must be a valid regular expression pattern string',
+        \sprintf( QueryException::MESSAGE_INVALID_REGEXP, 'Regexp' ),
     ],
     [
         Comparison::Regexp,
         'invalid regexp[',
-        'The value used for comparison with the `Regexp` operator must be a valid regular expression pattern string',
+        \sprintf( QueryException::MESSAGE_INVALID_REGEXP, 'Regexp' ),
     ],
-    [Comparison::Contains, '', 'The value used for comparison with the `Contains` operator must be a non empty string'],
+    [
+        Comparison::Contains,
+        '',
+        \sprintf( QueryException::MESSAGE_INVALID_CONTAINS_STRING, 'Contains' ),
+    ],
     [
         Comparison::NotContain,
         '',
-        'The value used for comparison with the `NotContain` operator must be a non empty string',
+        \sprintf( QueryException::MESSAGE_INVALID_CONTAINS_STRING, 'NotContain' ),
     ],
     [
         Comparison::StartsWith,
         '',
-        'The value used for comparison with the `StartsWith` operator must be a non empty string',
+        \sprintf( QueryException::MESSAGE_INVALID_CONTAINS_STRING, 'StartsWith' ),
     ],
-    [Comparison::EndsWith, '', 'The value used for comparison with the `EndsWith` operator must be a non empty string'],
-]);
-//
-//it('handles different types in comparison', function (): void {
-//    // Test type-safe comparison for Equals/NotEquals
-//    expect(Comparison::Equals->compare('5', 5))
-//        ->toBeFalse()
-//        ->and(Comparison::Equals->compare('5', '5'))
-//        ->toBeTrue()
-//        ->and(Comparison::NotEquals->compare('5', 5))
-//        ->toBeTrue()
-//        ->and(Comparison::NotEquals->compare('5', '6'))
-//        ->toBeTrue()
-//    ;
-//});
-//
-//it('handles edge cases for string operations', function (): void {
-//    // Empty strings
-//    expect(Comparison::Contains->compare('', ''))
-//        ->toBeFalse()
-//        ->and(Comparison::StartsWith->compare('', ''))
-//        ->toBeFalse()
-//        ->and(Comparison::EndsWith->compare('', ''))
-//        ->toBeFalse()
-//    ;
-//
-//    // Exact match
-//    expect(Comparison::StartsWith->compare('test', 'test'))
-//        ->toBeTrue()
-//        ->and(Comparison::EndsWith->compare('test', 'test'))
-//        ->toBeTrue()
-//    ;
-//});
+    [
+        Comparison::EndsWith,
+        '',
+        \sprintf( QueryException::MESSAGE_INVALID_CONTAINS_STRING, 'EndsWith' )],
+] );
+
+it( 'handles different types in comparison', function (): void {
+    // Test type-safe comparison for Equals/NotEquals
+    expect( Comparison::Equals->compare( '5', 5 ) )
+        ->toBeFalse()
+        ->and( Comparison::Equals->compare( '5', '5' ) )
+        ->toBeTrue()
+        ->and( Comparison::NotEquals->compare( '5', 5 ) )
+        ->toBeTrue()
+        ->and( Comparison::NotEquals->compare( '5', '6' ) )
+        ->toBeTrue()
+    ;
+} );
+
+it( 'handles edge cases for string operations', function (): void {
+    // Exact match
+    expect( Comparison::StartsWith->compare( 'test', 'test' ) )
+        ->toBeTrue()
+        ->and( Comparison::EndsWith->compare( 'test', 'test' ) )
+        ->toBeTrue()
+    ;
+} );
