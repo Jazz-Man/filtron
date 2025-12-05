@@ -4,4 +4,6 @@ declare( strict_types=1 );
 
 namespace Filtron;
 
-class Filtron {}
+use ArrayObject;
+
+final class Filtron extends ArrayObject {}
