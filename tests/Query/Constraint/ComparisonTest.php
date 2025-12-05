@@ -42,89 +42,89 @@ it('tries to create comparison from operator', function (string $operator, ?Comp
     ['EQ', Comparison::Equals],
     ['UNKNOWN', null],
 ]);
-//
-//it(
-//    'compares values correctly',
-//    function (Comparison $comparison, mixed $subject, mixed $reference, bool $expected): void {
-//        expect($comparison->compare($subject, $reference))->toBe($expected);
-//    }
-//)->with([
-//    // Equals
-//    [Comparison::Equals, 5, 5, true],
-//    [Comparison::Equals, 'test', 'test', true],
-//    [Comparison::Equals, 5, '5', false],
-//
-//    // Not Equals
-//    [Comparison::NotEquals, 5, 10, true],
-//    [Comparison::NotEquals, 'a', 'b', true],
-//    [Comparison::NotEquals, 5, 5, false],
-//
-//    // Greater Than
-//    [Comparison::GreaterThan, 10, 5, true],
-//    [Comparison::GreaterThan, 5, 10, false],
-//    [Comparison::GreaterThan, 5, 5, false],
-//
-//    // Greater Than or Equal
-//    [Comparison::GreaterThanOrEqual, 10, 5, true],
-//    [Comparison::GreaterThanOrEqual, 5, 5, true],
-//    [Comparison::GreaterThanOrEqual, 4, 5, false],
-//
-//    // Lesser Than
-//    [Comparison::LesserThan, 5, 10, true],
-//    [Comparison::LesserThan, 10, 5, false],
-//    [Comparison::LesserThan, 5, 5, false],
-//
-//    // Lesser Than or Equal
-//    [Comparison::LesserThanOrEqual, 5, 10, true],
-//    [Comparison::LesserThanOrEqual, 5, 5, true],
-//    [Comparison::LesserThanOrEqual, 10, 5, false],
-//
-//    // Between
-//    [Comparison::Between, 5, [1, 10], true],
-//    [Comparison::Between, 1, [1, 10], true],
-//    [Comparison::Between, 10, [1, 10], true],
-//    [Comparison::Between, 0, [1, 10], false],
-//    [Comparison::Between, 11, [1, 10], false],
-//
-//    // Not Between
-//    [Comparison::NotBetween, 0, [1, 10], true],
-//    [Comparison::NotBetween, 11, [1, 10], true],
-//    [Comparison::NotBetween, 1, [1, 10], false],
-//    [Comparison::NotBetween, 10, [1, 10], false],
-//    [Comparison::NotBetween, 5, [1, 10], false],
-//
-//    // In
-//    [Comparison::In, 'a', ['a', 'b', 'c'], true],
-//    [Comparison::In, 'd', ['a', 'b', 'c'], false],
-//
-//    // Not In
-//    [Comparison::NotIn, 'd', ['a', 'b', 'c'], true],
-//    [Comparison::NotIn, 'a', ['a', 'b', 'c'], false],
-//
-//    // Regexp
-//    [Comparison::Regexp, 'hello', '/^h.*o$/', true],
-//    [Comparison::Regexp, 'world', '/^h.*o$/', false],
-//
-//    // Not Regexp
-//    [Comparison::NotRegexp, 'world', '/^h.*o$/', true],
-//    [Comparison::NotRegexp, 'hello', '/^h.*o$/', false],
-//
-//    // Contains
-//    [Comparison::Contains, 'hello world', 'world', true],
-//    [Comparison::Contains, 'hello', 'world', false],
-//
-//    // Not Contain
-//    [Comparison::NotContain, 'hello', 'world', true],
-//    [Comparison::NotContain, 'hello world', 'world', false],
-//
-//    // Starts With
-//    [Comparison::StartsWith, 'hello world', 'hello', true],
-//    [Comparison::StartsWith, 'world', 'hello', false],
-//
-//    // Ends With
-//    [Comparison::EndsWith, 'hello world', 'world', true],
-//    [Comparison::EndsWith, 'hello', 'world', false],
-//]);
+
+it(
+    'compares values correctly',
+    function (Comparison $comparison, mixed $subject, mixed $reference, bool $expected): void {
+        expect($comparison->compare($subject, $reference))->toBe($expected);
+    }
+)->with([
+    // Equals
+    [Comparison::Equals, 5, 5, true],
+    [Comparison::Equals, 'test', 'test', true],
+    [Comparison::Equals, 5, '5', false],
+
+    // Not Equals
+    [Comparison::NotEquals, 5, 10, true],
+    [Comparison::NotEquals, 'a', 'b', true],
+    [Comparison::NotEquals, 5, 5, false],
+
+    // Greater Than
+    [Comparison::GreaterThan, 10, 5, true],
+    [Comparison::GreaterThan, 5, 10, false],
+    [Comparison::GreaterThan, 5, 5, false],
+
+    // Greater Than or Equal
+    [Comparison::GreaterThanOrEqual, 10, 5, true],
+    [Comparison::GreaterThanOrEqual, 5, 5, true],
+    [Comparison::GreaterThanOrEqual, 4, 5, false],
+
+    // Lesser Than
+    [Comparison::LesserThan, 5, 10, true],
+    [Comparison::LesserThan, 10, 5, false],
+    [Comparison::LesserThan, 5, 5, false],
+
+    // Lesser Than or Equal
+    [Comparison::LesserThanOrEqual, 5, 10, true],
+    [Comparison::LesserThanOrEqual, 5, 5, true],
+    [Comparison::LesserThanOrEqual, 10, 5, false],
+
+    // Between
+    [Comparison::Between, 5, [1, 10], true],
+    [Comparison::Between, 1, [1, 10], true],
+    [Comparison::Between, 10, [1, 10], true],
+    [Comparison::Between, 0, [1, 10], false],
+    [Comparison::Between, 11, [1, 10], false],
+
+    // Not Between
+    [Comparison::NotBetween, 0, [1, 10], true],
+    [Comparison::NotBetween, 11, [1, 10], true],
+    [Comparison::NotBetween, 1, [1, 10], false],
+    [Comparison::NotBetween, 10, [1, 10], false],
+    [Comparison::NotBetween, 5, [1, 10], false],
+
+    // In
+    [Comparison::In, 'a', ['a', 'b', 'c'], true],
+    [Comparison::In, 'd', ['a', 'b', 'c'], false],
+
+    // Not In
+    [Comparison::NotIn, 'd', ['a', 'b', 'c'], true],
+    [Comparison::NotIn, 'a', ['a', 'b', 'c'], false],
+
+    // Regexp
+    [Comparison::Regexp, 'hello', '/^h.*o$/', true],
+    [Comparison::Regexp, 'world', '/^h.*o$/', false],
+
+    // Not Regexp
+    [Comparison::NotRegexp, 'world', '/^h.*o$/', true],
+    [Comparison::NotRegexp, 'hello', '/^h.*o$/', false],
+
+    // Contains
+    [Comparison::Contains, 'hello world', 'world', true],
+    [Comparison::Contains, 'hello', 'world', false],
+
+    // Not Contain
+    [Comparison::NotContain, 'hello', 'world', true],
+    [Comparison::NotContain, 'hello world', 'world', false],
+
+    // Starts With
+    [Comparison::StartsWith, 'hello world', 'hello', true],
+    [Comparison::StartsWith, 'world', 'hello', false],
+
+    // Ends With
+    [Comparison::EndsWith, 'hello world', 'world', true],
+    [Comparison::EndsWith, 'hello', 'world', false],
+]);
 //
 //it(
 //    'validates reference values',
