@@ -1,0 +1,29 @@
+{
+    "name": "growthleads/filtron",
+    "description": "Flexible PHP framework for filtering, sorting and exploring entity data collections",
+    "license": "proprietary",
+    "autoload": {
+        "psr-4": {
+            "Filtron\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "Vasyl Sokolyk",
+            "email": "vsokolyk@gmail.com"
+        }
+    ],
+    "config": {
+        "sort-packages": true,
+        "preferred-install": "dist",
+        "optimize-autoloader": true,
+        "classmap-authoritative": true,
+        "apcu-autoloader": true
+    },
+    "require": {
+        "php": "^8.2"
+    },
+    "require-dev": {
+        "roave/security-advisories": "@dev"
+    }
+}
