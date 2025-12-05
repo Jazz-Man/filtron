@@ -125,85 +125,85 @@ it(
     [Comparison::EndsWith, 'hello world', 'world', true],
     [Comparison::EndsWith, 'hello', 'world', false],
 ]);
-//
-//it(
-//    'validates reference values',
-//    function (Comparison $comparison, mixed $reference, ?string $expectedException = null): void {
-//        if ($expectedException) {
-//            $this->expectException(QueryException::class);
-//            $this->expectExceptionMessage($expectedException);
-//        }
-//
-//        $comparison->accept($reference);
-//
-//        if ( ! $expectedException) {
-//            $this->addToAssertionCount(1);
-//        }
-//    }
-//)->with([
-//    // Valid cases
-//    [Comparison::Equals, 1],
-//    [Comparison::NotEquals, 'test'],
-//    [Comparison::GreaterThan, 5],
-//    [Comparison::GreaterThanOrEqual, 5.5],
-//    [Comparison::LesserThan, 10],
-//    [Comparison::LesserThanOrEqual, 10.5],
-//    [Comparison::Between, [1, 10]],
-//    [Comparison::NotBetween, [1, 10]],
-//    [Comparison::In, [1, 2, 3]],
-//    [Comparison::NotIn, ['a', 'b', 'c']],
-//    [Comparison::Regexp, '/^test$/'],
-//    [Comparison::NotRegexp, '/^test$/'],
-//    [Comparison::Contains, 'test'],
-//    [Comparison::NotContain, 'test'],
-//    [Comparison::StartsWith, 'test'],
-//    [Comparison::EndsWith, 'test'],
-//
-//    // Invalid cases
-//    [
-//        Comparison::Between,
-//        'not an array',
-//        'The value used for comparison with the `Between` operator must be an list containing 2 values',
-//    ],
-//    [
-//        Comparison::Between,
-//        [1],
-//        'The value used for comparison with the `Between` operator must be an list containing 2 values',
-//    ],
-//    [
-//        Comparison::Between,
-//        [1, 2, 3],
-//        'The value used for comparison with the `Between` operator must be an list containing 2 values',
-//    ],
-//    [
-//        Comparison::Between,
-//        ['a' => 1, 'b' => 2],
-//        'The value used for comparison with the `Between` operator must be an list containing 2 values',
-//    ],
-//    [Comparison::In, 'not an array', 'The value used for comparison with the `In` operator must be an array'],
-//    [
-//        Comparison::Regexp,
-//        '',
-//        'The value used for comparison with the `Regexp` operator must be a valid regular expression pattern string',
-//    ],
-//    [
-//        Comparison::Regexp,
-//        'invalid regexp[',
-//        'The value used for comparison with the `Regexp` operator must be a valid regular expression pattern string',
-//    ],
-//    [Comparison::Contains, '', 'The value used for comparison with the `Contains` operator must be a non empty string'],
-//    [
-//        Comparison::NotContain,
-//        '',
-//        'The value used for comparison with the `NotContain` operator must be a non empty string',
-//    ],
-//    [
-//        Comparison::StartsWith,
-//        '',
-//        'The value used for comparison with the `StartsWith` operator must be a non empty string',
-//    ],
-//    [Comparison::EndsWith, '', 'The value used for comparison with the `EndsWith` operator must be a non empty string'],
-//]);
+
+it(
+    'validates reference values',
+    function (Comparison $comparison, mixed $reference, ?string $expectedException = null): void {
+        if ($expectedException) {
+            $this->expectException(QueryException::class);
+            $this->expectExceptionMessage($expectedException);
+        }
+
+        $comparison->accept($reference);
+
+        if ( ! $expectedException) {
+            $this->addToAssertionCount(1);
+        }
+    }
+)->with([
+    // Valid cases
+    [Comparison::Equals, 1],
+    [Comparison::NotEquals, 'test'],
+    [Comparison::GreaterThan, 5],
+    [Comparison::GreaterThanOrEqual, 5.5],
+    [Comparison::LesserThan, 10],
+    [Comparison::LesserThanOrEqual, 10.5],
+    [Comparison::Between, [1, 10]],
+    [Comparison::NotBetween, [1, 10]],
+    [Comparison::In, [1, 2, 3]],
+    [Comparison::NotIn, ['a', 'b', 'c']],
+    [Comparison::Regexp, '/^test$/'],
+    [Comparison::NotRegexp, '/^test$/'],
+    [Comparison::Contains, 'test'],
+    [Comparison::NotContain, 'test'],
+    [Comparison::StartsWith, 'test'],
+    [Comparison::EndsWith, 'test'],
+
+    // Invalid cases
+    [
+        Comparison::Between,
+        'not an array',
+        'The value used for comparison with the `Between` operator must be an list containing 2 values',
+    ],
+    [
+        Comparison::Between,
+        [1],
+        'The value used for comparison with the `Between` operator must be an list containing 2 values',
+    ],
+    [
+        Comparison::Between,
+        [1, 2, 3],
+        'The value used for comparison with the `Between` operator must be an list containing 2 values',
+    ],
+    [
+        Comparison::Between,
+        ['a' => 1, 'b' => 2],
+        'The value used for comparison with the `Between` operator must be an list containing 2 values',
+    ],
+    [Comparison::In, 'not an array', 'The value used for comparison with the `In` operator must be an array'],
+    [
+        Comparison::Regexp,
+        '',
+        'The value used for comparison with the `Regexp` operator must be a valid regular expression pattern string',
+    ],
+    [
+        Comparison::Regexp,
+        'invalid regexp[',
+        'The value used for comparison with the `Regexp` operator must be a valid regular expression pattern string',
+    ],
+    [Comparison::Contains, '', 'The value used for comparison with the `Contains` operator must be a non empty string'],
+    [
+        Comparison::NotContain,
+        '',
+        'The value used for comparison with the `NotContain` operator must be a non empty string',
+    ],
+    [
+        Comparison::StartsWith,
+        '',
+        'The value used for comparison with the `StartsWith` operator must be a non empty string',
+    ],
+    [Comparison::EndsWith, '', 'The value used for comparison with the `EndsWith` operator must be a non empty string'],
+]);
 //
 //it('handles different types in comparison', function (): void {
 //    // Test type-safe comparison for Equals/NotEquals
