@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "d7bf4daa091022ccfe578b377bbba0a1",
+    "content-hash": "b6f9fa25a81717e3201b9ac56cdf74ba",
     "packages": [],
     "packages-dev": [
         {
@@ -279,6 +279,50 @@
                 }
             ],
             "time": "2025-08-08T12:00:00+00:00"
+        },
+        {
+            "name": "jazzman/php-cs-fixer-rules",
+            "version": "0.3.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Jazz-Man/php-cs-fixer-rules.git",
+                "reference": "ba80487c5a2a95aed37e09ce150097556f965489"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Jazz-Man/php-cs-fixer-rules/zipball/ba80487c5a2a95aed37e09ce150097556f965489",
+                "reference": "ba80487c5a2a95aed37e09ce150097556f965489",
+                "shasum": ""
+            },
+            "require": {
+                "ext-dom": "*",
+                "ext-mbstring": "*",
+                "php": "^8.2"
+            },
+            "require-dev": {
+                "friendsofphp/php-cs-fixer": "@stable"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "JazzMan\\PhpCsFixerRules\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Vasyl Sokolyk",
+                    "email": "vsokolyk@gmail.com"
+                }
+            ],
+            "support": {
+                "issues": "https://github.com/Jazz-Man/php-cs-fixer-rules/issues",
+                "source": "https://github.com/Jazz-Man/php-cs-fixer-rules/tree/0.3.0"
+            },
+            "time": "2025-11-17T21:09:17+00:00"
         },
         {
             "name": "jean85/pretty-package-versions",

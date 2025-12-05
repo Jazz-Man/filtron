@@ -22,6 +22,7 @@
         "php": "^8.2"
     },
     "require-dev": {
+        "jazzman/php-cs-fixer-rules": "^0.3.0",
         "pestphp/pest": "^4.1",
         "roave/security-advisories": "@dev"
     },
