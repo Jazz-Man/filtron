@@ -4,31 +4,27 @@ namespace Filtron\Tests\Query\Constraint;
 
 use Filtron\Exceptions\QueryException;
 use Filtron\Query\Constraint\Comparison;
+use Filtron\Query\Constraint\ComparisonConstants;
 
 it( 'creates comparison from operator', function ( string $operator, Comparison $expected ): void {
     expect( Comparison::fromOperator( $operator ) )->toBe( $expected );
 } )->with( [
-    ['=', Comparison::Equals],
-    ['EQ', Comparison::Equals],
-    ['!=', Comparison::NotEquals],
-    ['<>', Comparison::NotEquals],
-    ['>', Comparison::GreaterThan],
-    ['GT', Comparison::GreaterThan],
-    ['>=', Comparison::GreaterThanOrEqual],
-    ['GTE', Comparison::GreaterThanOrEqual],
-    ['<', Comparison::LesserThan],
-    ['LT', Comparison::LesserThan],
-    ['<=', Comparison::LesserThanOrEqual],
-    ['LTE', Comparison::LesserThanOrEqual],
-    ['BETWEEN', Comparison::Between],
-    ['IN', Comparison::In],
-    ['NIN', Comparison::NotIn],
-    ['REGEXP', Comparison::Regexp],
-    ['NREGEXP', Comparison::NotRegexp],
-    ['CONTAINS', Comparison::Contains],
-    ['NCONTAIN', Comparison::NotContain],
-    ['STARTS_WITH', Comparison::StartsWith],
-    ['ENDS_WITH', Comparison::EndsWith],
+    [ComparisonConstants::EQUALS, Comparison::Equals],
+    [ComparisonConstants::NOT_EQUALS, Comparison::NotEquals],
+    [ComparisonConstants::NOT_EQUALS_ALT, Comparison::NotEquals],
+    [ComparisonConstants::GREATER_THAN, Comparison::GreaterThan],
+    [ComparisonConstants::GREATER_THAN_OR_EQUAL, Comparison::GreaterThanOrEqual],
+    [ComparisonConstants::LESSER_THAN, Comparison::LesserThan],
+    [ComparisonConstants::LESSER_THAN_OR_EQUAL, Comparison::LesserThanOrEqual],
+    [ComparisonConstants::BETWEEN, Comparison::Between],
+    [ComparisonConstants::IN, Comparison::In],
+    [ComparisonConstants::NOT_IN, Comparison::NotIn],
+    [ComparisonConstants::REGEXP, Comparison::Regexp],
+    [ComparisonConstants::NOT_REGEXP, Comparison::NotRegexp],
+    [ComparisonConstants::CONTAINS, Comparison::Contains],
+    [ComparisonConstants::NOT_CONTAIN, Comparison::NotContain],
+    [ComparisonConstants::STARTS_WITH, Comparison::StartsWith],
+    [ComparisonConstants::ENDS_WITH, Comparison::EndsWith],
 ] );
 
 it( 'throws exception for unknown operator', function (): void {
@@ -38,8 +34,7 @@ it( 'throws exception for unknown operator', function (): void {
 it( 'tries to create comparison from operator', function ( string $operator, ?Comparison $expected ): void {
     expect( Comparison::tryFromOperator( $operator ) )->toBe( $expected );
 } )->with( [
-    ['=', Comparison::Equals],
-    ['EQ', Comparison::Equals],
+    [ComparisonConstants::EQUALS, Comparison::Equals],
     ['UNKNOWN', null],
 ] );
 

@@ -24,6 +24,7 @@
     },
     "require-dev": {
         "jazzman/php-cs-fixer-rules": "^0.3.0",
+        "jetbrains/phpstorm-attributes": "^1.2",
         "pestphp/pest": "^4.1",
         "roave/security-advisories": "@dev"
     },
