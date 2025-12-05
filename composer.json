@@ -34,5 +34,9 @@
         "psr-4": {
             "Filtron\\Tests\\": "tests/"
         }
+    },
+    "scripts": {
+        "test": "pest --parallel",
+        "test:watch": "pest --watch"
     }
 }
