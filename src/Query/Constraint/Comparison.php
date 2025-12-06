@@ -7,22 +7,22 @@ use JetBrains\PhpStorm\ExpectedValues;
 
 enum Comparison: string {
 
-    case Equals = '=';
-    case NotEquals = '!=';
-    case GreaterThan = '>';
-    case GreaterThanOrEqual = '>=';
-    case LesserThan = '<';
-    case LesserThanOrEqual = '<=';
-    case Between = 'BETWEEN';
-    case NotBetween = 'NBETWEEN';
-    case Regexp = 'REGEXP';
-    case NotRegexp = 'NREGEXP';
-    case In = 'IN';
-    case NotIn = 'NIN';
-    case Contains = 'CONTAINS';
-    case NotContain = 'NCONTAIN';
-    case StartsWith = 'STARTS_WITH';
-    case EndsWith = 'ENDS_WITH';
+    case Equals = ComparisonConstants::EQUALS;
+    case NotEquals = ComparisonConstants::NOT_EQUALS;
+    case GreaterThan = ComparisonConstants::GREATER_THAN;
+    case GreaterThanOrEqual = ComparisonConstants::GREATER_THAN_OR_EQUAL;
+    case LesserThan = ComparisonConstants::LESSER_THAN;
+    case LesserThanOrEqual = ComparisonConstants::LESSER_THAN_OR_EQUAL;
+    case Between = ComparisonConstants::BETWEEN;
+    case NotBetween = ComparisonConstants::NOT_BETWEEN;
+    case Regexp = ComparisonConstants::REGEXP;
+    case NotRegexp = ComparisonConstants::NOT_REGEXP;
+    case In = ComparisonConstants::IN;
+    case NotIn = ComparisonConstants::NOT_IN;
+    case Contains = ComparisonConstants::CONTAINS;
+    case NotContain = ComparisonConstants::NOT_CONTAIN;
+    case StartsWith = ComparisonConstants::STARTS_WITH;
+    case EndsWith = ComparisonConstants::ENDS_WITH;
 
     public static function tryFromOperator(
         #[ExpectedValues( valuesFromClass: ComparisonConstants::class )]
