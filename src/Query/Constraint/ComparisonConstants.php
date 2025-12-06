@@ -21,4 +21,6 @@ interface ComparisonConstants {
     public const NOT_CONTAIN = 'NCONTAIN';
     public const STARTS_WITH = 'STARTS_WITH';
     public const ENDS_WITH = 'ENDS_WITH';
+    public const IS_NULL = 'IS_NULL';
+    public const IS_NOT_NULL = 'IS_NOT_NULL';
 }

@@ -23,6 +23,8 @@ enum Comparison: string {
     case NotContain = ComparisonConstants::NOT_CONTAIN;
     case StartsWith = ComparisonConstants::STARTS_WITH;
     case EndsWith = ComparisonConstants::ENDS_WITH;
+    case IsNull = ComparisonConstants::IS_NULL;
+    case IsNotNull = ComparisonConstants::IS_NOT_NULL;
 
     public static function tryFromOperator(
         #[ExpectedValues( valuesFromClass: ComparisonConstants::class )]
@@ -55,6 +57,9 @@ enum Comparison: string {
 
             ComparisonConstants::STARTS_WITH => self::StartsWith,
             ComparisonConstants::ENDS_WITH => self::EndsWith,
+
+            ComparisonConstants::IS_NULL => self::IsNull,
+            ComparisonConstants::IS_NOT_NULL => self::IsNotNull,
             default => self::tryFrom( $operator ),
         };
     }
@@ -103,6 +108,8 @@ enum Comparison: string {
             /* @phpstan-ignore-line */
             self::EndsWith => \is_string( $subject ) && str_ends_with( $subject, $reference ),
             /* @phpstan-ignore-line */
+            self::IsNull => null === $subject,
+            self::IsNotNull => null !== $subject,
         };
     }
 
@@ -140,12 +147,14 @@ enum Comparison: string {
                 '' === $reference => throw QueryException::dueToInvalidContainsString( $this->name ),
                 default => true,
             },
+            self::IsNull,
+            self::IsNotNull,
             self::Equals,
             self::NotEquals,
             self::GreaterThanOrEqual,
             self::GreaterThan,
             self::LesserThanOrEqual,
-            self::LesserThan => true,
+            self::LesserThan => true, // No validation needed for null checks
         };
     }
 

@@ -25,6 +25,8 @@ it( 'creates comparison from operator', function ( string $operator, Comparison 
     [ComparisonConstants::NOT_CONTAIN, Comparison::NotContain],
     [ComparisonConstants::STARTS_WITH, Comparison::StartsWith],
     [ComparisonConstants::ENDS_WITH, Comparison::EndsWith],
+    [ComparisonConstants::IS_NULL, Comparison::IsNull],
+    [ComparisonConstants::IS_NOT_NULL, Comparison::IsNotNull],
 ] );
 
 it( 'throws exception for unknown operator', function (): void {
@@ -35,6 +37,8 @@ it( 'tries to create comparison from operator', function ( string $operator, ?Co
     expect( Comparison::tryFromOperator( $operator ) )->toBe( $expected );
 } )->with( [
     [ComparisonConstants::EQUALS, Comparison::Equals],
+    [ComparisonConstants::IS_NULL, Comparison::IsNull],
+    [ComparisonConstants::IS_NOT_NULL, Comparison::IsNotNull],
     ['UNKNOWN', null],
 ] );
 
@@ -112,6 +116,16 @@ it(
     [Comparison::NotContain, 'hello', 'world', true],
     [Comparison::NotContain, 'hello world', 'world', false],
 
+    // Is Null / Is Not Null
+    [Comparison::IsNull, null, null, true],
+    [Comparison::IsNull, 0, null, false],
+    [Comparison::IsNull, '', null, false],
+    [Comparison::IsNull, 'test', null, false],
+    [Comparison::IsNotNull, null, null, false],
+    [Comparison::IsNotNull, 0, null, true],
+    [Comparison::IsNotNull, '', null, true],
+    [Comparison::IsNotNull, 'test', null, true],
+
     // Starts With
     [Comparison::StartsWith, 'hello world', 'hello', true],
     [Comparison::StartsWith, 'world', 'hello', false],
@@ -172,19 +186,19 @@ it(
     ],
     [
         Comparison::Between,
-        
+
         ['a' => 1, 'b' => 2],
         \sprintf( QueryException::MESSAGE_INVALID_BETWEEN, 'Between' ),
     ],
     [
         Comparison::In,
         'not an array',
-        \sprintf( QueryException::MESSAGE_INVALID_IN, 'In' )
+        \sprintf( QueryException::MESSAGE_INVALID_IN, 'In' ),
     ],
     [
         Comparison::NotIn,
         'not an array',
-        \sprintf( QueryException::MESSAGE_INVALID_IN, 'NotIn' )
+        \sprintf( QueryException::MESSAGE_INVALID_IN, 'NotIn' ),
     ],
     [
         Comparison::Regexp,
@@ -214,7 +228,13 @@ it(
     [
         Comparison::EndsWith,
         '',
-        \sprintf( QueryException::MESSAGE_INVALID_CONTAINS_STRING, 'EndsWith' )],
+        \sprintf( QueryException::MESSAGE_INVALID_CONTAINS_STRING, 'EndsWith' ),
+    ],
+    // Null checks - should always pass validation
+    [Comparison::IsNull, null],
+    [Comparison::IsNull, 'any value'],
+    [Comparison::IsNotNull, null],
+    [Comparison::IsNotNull, 'any value'],
 ] );
 
 it( 'handles different types in comparison', function (): void {
