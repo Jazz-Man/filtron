@@ -23,4 +23,10 @@ interface ComparisonConstants {
     public const ENDS_WITH = 'ENDS_WITH';
     public const IS_NULL = 'IS_NULL';
     public const IS_NOT_NULL = 'IS_NOT_NULL';
+    public const IS_INT = 'IS_INT';
+    public const IS_FLOAT = 'IS_FLOAT';
+    public const IS_NUMERIC = 'IS_NUMERIC';
+    public const IS_NOT_INT = 'IS_NOT_INT';
+    public const IS_NOT_FLOAT = 'IS_NOT_FLOAT';
+    public const IS_NOT_NUMERIC = 'IS_NOT_NUMERIC';
 }
