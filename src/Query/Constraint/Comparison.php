@@ -25,6 +25,12 @@ enum Comparison: string {
     case EndsWith = ComparisonConstants::ENDS_WITH;
     case IsNull = ComparisonConstants::IS_NULL;
     case IsNotNull = ComparisonConstants::IS_NOT_NULL;
+    case IsInt = ComparisonConstants::IS_INT;
+    case IsFloat = ComparisonConstants::IS_FLOAT;
+    case IsNumeric = ComparisonConstants::IS_NUMERIC;
+    case IsNotInt = ComparisonConstants::IS_NOT_INT;
+    case IsNotFloat = ComparisonConstants::IS_NOT_FLOAT;
+    case IsNotNumeric = ComparisonConstants::IS_NOT_NUMERIC;
 
     public static function tryFromOperator(
         #[ExpectedValues( valuesFromClass: ComparisonConstants::class )]
@@ -58,8 +64,17 @@ enum Comparison: string {
             ComparisonConstants::STARTS_WITH => self::StartsWith,
             ComparisonConstants::ENDS_WITH => self::EndsWith,
 
+            // Null checks
             ComparisonConstants::IS_NULL => self::IsNull,
             ComparisonConstants::IS_NOT_NULL => self::IsNotNull,
+            
+            // Number type checks
+            ComparisonConstants::IS_INT => self::IsInt,
+            ComparisonConstants::IS_FLOAT => self::IsFloat,
+            ComparisonConstants::IS_NUMERIC => self::IsNumeric,
+            ComparisonConstants::IS_NOT_INT => self::IsNotInt,
+            ComparisonConstants::IS_NOT_FLOAT => self::IsNotFloat,
+            ComparisonConstants::IS_NOT_NUMERIC => self::IsNotNumeric,
             default => self::tryFrom( $operator ),
         };
     }
@@ -108,8 +123,18 @@ enum Comparison: string {
             /* @phpstan-ignore-line */
             self::EndsWith => \is_string( $subject ) && str_ends_with( $subject, $reference ),
             /* @phpstan-ignore-line */
+            
+            // Null checks
             self::IsNull => null === $subject,
             self::IsNotNull => null !== $subject,
+            
+            // Number type checks
+            self::IsInt => false !== filter_var($subject, FILTER_VALIDATE_INT) && !is_bool($subject),
+            self::IsFloat => false !== filter_var($subject, FILTER_VALIDATE_FLOAT) && !is_bool($subject),
+            self::IsNumeric => is_numeric($subject) || (is_string($subject) && is_numeric(trim($subject))),
+            self::IsNotInt => false === filter_var($subject, FILTER_VALIDATE_INT) || is_bool($subject),
+            self::IsNotFloat => false === filter_var($subject, FILTER_VALIDATE_FLOAT) || is_bool($subject),
+            self::IsNotNumeric => !(is_numeric($subject) || (is_string($subject) && is_numeric(trim($subject)))),
         };
     }
 
@@ -147,14 +172,23 @@ enum Comparison: string {
                 '' === $reference => throw QueryException::dueToInvalidContainsString( $this->name ),
                 default => true,
             },
+            // Type checks - no reference validation needed
             self::IsNull,
             self::IsNotNull,
+            self::IsInt,
+            self::IsFloat,
+            self::IsNumeric,
+            self::IsNotInt,
+            self::IsNotFloat,
+            self::IsNotNumeric,
+            
+            // Comparison operators
             self::Equals,
             self::NotEquals,
             self::GreaterThanOrEqual,
             self::GreaterThan,
             self::LesserThanOrEqual,
-            self::LesserThan => true, // No validation needed for null checks
+            self::LesserThan => true, // No validation needed
         };
     }
 

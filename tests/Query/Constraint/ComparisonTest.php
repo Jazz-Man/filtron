@@ -27,6 +27,12 @@ it( 'creates comparison from operator', function ( string $operator, Comparison 
     [ComparisonConstants::ENDS_WITH, Comparison::EndsWith],
     [ComparisonConstants::IS_NULL, Comparison::IsNull],
     [ComparisonConstants::IS_NOT_NULL, Comparison::IsNotNull],
+    [ComparisonConstants::IS_INT, Comparison::IsInt],
+    [ComparisonConstants::IS_FLOAT, Comparison::IsFloat],
+    [ComparisonConstants::IS_NUMERIC, Comparison::IsNumeric],
+    [ComparisonConstants::IS_NOT_INT, Comparison::IsNotInt],
+    [ComparisonConstants::IS_NOT_FLOAT, Comparison::IsNotFloat],
+    [ComparisonConstants::IS_NOT_NUMERIC, Comparison::IsNotNumeric],
 ] );
 
 it( 'throws exception for unknown operator', function (): void {
@@ -115,6 +121,53 @@ it(
     // Not Contain
     [Comparison::NotContain, 'hello', 'world', true],
     [Comparison::NotContain, 'hello world', 'world', false],
+
+    // Number type checks - Integer
+    [Comparison::IsInt, 42, null, true],
+    [Comparison::IsInt, "42", null, true],
+    [Comparison::IsInt, 42.0, null, true],
+    [Comparison::IsInt, "42.0", null, false],
+    [Comparison::IsInt, "042", null, false],
+    [Comparison::IsInt, true, null, false],
+    [Comparison::IsInt, false, null, false],
+    [Comparison::IsInt, null, null, false],
+
+    // Float checks
+    [Comparison::IsFloat, 42.5, null, true],
+    [Comparison::IsFloat, "42.5", null, true],
+    [Comparison::IsFloat, 42, null, true],
+    [Comparison::IsFloat, "42", null, true],
+    [Comparison::IsFloat, "42.5.6", null, false],
+    [Comparison::IsFloat, "not a number", null, false],
+
+    // Numeric checks
+    [Comparison::IsNumeric, 42, null, true],
+    [Comparison::IsNumeric, 42.5, null, true],
+    [Comparison::IsNumeric, "42", null, true],
+    [Comparison::IsNumeric, "42.5", null, true],
+    [Comparison::IsNumeric, " 42.5 ", null, true],
+    [Comparison::IsNumeric, "1e4", null, true],
+    [Comparison::IsNumeric, "0x539", null, false],
+    [Comparison::IsNumeric, "not numeric", null, false],
+
+    // Negated number checks
+    [Comparison::IsNotInt, "42.5", null, true],
+    [Comparison::IsNotFloat, "42", null, false],
+    [Comparison::IsNotNumeric, "not numeric", null, true],
+    [Comparison::IsNotInt, 42, null, false],
+    [Comparison::IsNotFloat, 42.5, null, false],
+    [Comparison::IsNotNumeric, 42, null, false],
+
+    // Edge cases for numeric
+    [Comparison::IsNumeric, "  22  ", null, true],
+    [Comparison::IsNumeric, "\t22\n", null, true],
+    [Comparison::IsNumeric, "1.2e3", null, true],
+    [Comparison::IsNumeric, "1.2.3", null, false],
+    [Comparison::IsNumeric, "", null, false],
+    [Comparison::IsNumeric, " ", null, false],
+    [Comparison::IsNumeric, null, null, false],
+    [Comparison::IsNumeric, true, null, false],
+    [Comparison::IsNumeric, [], null, false],
 
     // Is Null / Is Not Null
     [Comparison::IsNull, null, null, true],
@@ -234,7 +287,12 @@ it(
     [Comparison::IsNull, null],
     [Comparison::IsNull, 'any value'],
     [Comparison::IsNotNull, null],
-    [Comparison::IsNotNull, 'any value'],
+    [Comparison::IsNotNumeric, 'any value'],
+    [Comparison::IsInt, 'any value'],
+    [Comparison::IsFloat, 'any value'],
+    [Comparison::IsNumeric, 'any value'],
+    [Comparison::IsNotInt, 'any value'],
+    [Comparison::IsNotFloat, 'any value'],
 ] );
 
 it( 'handles different types in comparison', function (): void {
