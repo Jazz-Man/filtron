@@ -135,7 +135,7 @@ final class Filtron implements Countable, IteratorAggregate {
      * @throws QueryException
      */
     public function whereNull( string $field ): self {
-        return $this->where( $field, Comparison::IsNotNull );
+        return $this->where( $field, Comparison::IsNull );
     }
 
     /**
