@@ -406,6 +406,28 @@ final class Filtron implements Countable, IteratorAggregate {
     }
 
     /**
+     * Create an OR group - at least one filter must match.
+     */
+    public function orGroup( Closure $callback ): self {
+        return $this->filterGroup( GroupRelation::OR, $callback );
+    }
+
+    /**
+     * Create an XOR group - exactly one filter must match.
+     */
+    public function xorGroup( Closure $callback ): self {
+        return $this->filterGroup( GroupRelation::XOR, $callback );
+    }
+
+    /**
+     * Create an AND group - all filters must match.
+     *
+     */
+    public function andGroup( Closure $callback ): self {
+        return $this->filterGroup( GroupRelation::AND, $callback );
+    }
+
+    /**
      * Create a filter group with specified relation.
      */
     private function filterGroup( GroupRelation $relation, Closure $callback ): self {
@@ -427,11 +449,7 @@ final class Filtron implements Countable, IteratorAggregate {
 
         return new self( $newSource, $this->sortConfig );
     }
-
-    // ============================================================================
-    // PRIVATE HELPER METHODS
-    // ============================================================================
-
+    
     /**
      * Resolve source (Closure or iterable) to Iterator.
      *

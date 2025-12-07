@@ -26,7 +26,7 @@ class FilterGroupBuilder {
     /**
      * Add a filter to this group.
      */
-    public function where( string $field, Comparison|string $operator, mixed $value = null ): self {
+    public function where( string $field, Comparison $operator, mixed $value = null ): self {
 
         // Store filter
         $this->filters[] = new GroupFilterDto( field: $field, comparison: $operator, values: $value );
