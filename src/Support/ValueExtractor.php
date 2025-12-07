@@ -81,9 +81,9 @@ class ValueExtractor {
     /**
      * Get multiple values from an item.
      *
-     * @param mixed         $item      The item to extract from
-     * @param array<string> $paths     Array of paths in dot notation
-     * @param string        $separator Path separator (default: '.')
+     * @param mixed                           $item      The item to extract from
+     * @param array<string|array-key, string> $paths     Array of paths in dot notation
+     * @param string                          $separator Path separator (default: '.')
      *
      * @return array<string, mixed>
      */
@@ -94,8 +94,10 @@ class ValueExtractor {
     ): array {
         $result = [];
 
-        foreach ( $paths as $path ) {
-            $result[$path] = self::get( $item, $path, null, $separator );
+        foreach ( $paths as $alias => $path ) {
+            $name_alias = \is_int( $alias ) ? $path : $alias;
+
+            $result[$name_alias] = self::get( item: $item, path: $path, separator: $separator );
         }
 
         return $result;
