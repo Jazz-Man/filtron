@@ -9,9 +9,9 @@ use CallbackFilterIterator;
 use Closure;
 use Countable;
 use Exception;
-use Filtron\Enums\Operator;
+use Filtron\Enums\Comparison;
 use Filtron\Exceptions\InvalidJsonException;
-use Filtron\Exceptions\InvalidOperatorException;
+use Filtron\Exceptions\QueryException;
 use Filtron\Support\ValueExtractor;
 use Generator;
 use Iterator;
@@ -90,31 +90,15 @@ final class Filtron implements Countable, IteratorAggregate {
         return new self( $decoded );
     }
 
-    // ============================================================================
-    // FILTERING METHODS (using CallbackFilterIterator)
-    // ============================================================================
-
     /**
      * Filter items using field, operator, and value
      * Uses CallbackFilterIterator for SPL-based filtering.
      *
      * @param string $field Field name (supports dot notation)
      *
-     * @throws InvalidOperatorException
+     * @throws QueryException
      */
-    public function where( string $field, Operator|string $operator, mixed $value = null ): self {
-        if ( \is_string( $operator ) ) {
-            $operator = $this->parseOperator( $operator );
-        }
-
-        if ( $operator->requiresValue() && null === $value && Operator::EQUAL !== $operator ) {
-            throw new InvalidOperatorException( "Operator {$operator->value} requires a value" );
-        }
-
-        if ( $operator->requiresArray() && ! \is_array( $value ) ) {
-            throw new InvalidOperatorException( "Operator {$operator->value} requires an array value" );
-        }
-
+    public function where( string $field, Comparison $operator, mixed $value = null ): self {
         // Create new instance with CallbackFilterIterator wrapping current source
         $currentSource = $this->source;
         $newSource = function () use ( $currentSource, $field, $operator, $value ) {
@@ -122,9 +106,8 @@ final class Filtron implements Countable, IteratorAggregate {
 
             return new CallbackFilterIterator(
                 $iterator,
-                fn ( $item ) => $this->compare(
+                static fn ( $item ) => $operator->compare(
                     ValueExtractor::get( $item, $field ),
-                    $operator,
                     $value
                 )
             );
@@ -149,52 +132,48 @@ final class Filtron implements Countable, IteratorAggregate {
     /**
      * Filter where field is null.
      *
-     * @throws InvalidOperatorException
+     * @throws QueryException
      */
     public function whereNull( string $field ): self {
-        return $this->where( $field, Operator::IS_NULL );
+        return $this->where( $field, Comparison::IsNotNull );
     }
 
     /**
      * Filter where field is not null.
      *
-     * @throws InvalidOperatorException
+     * @throws QueryException
      */
     public function whereNotNull( string $field ): self {
-        return $this->where( $field, Operator::IS_NOT_NULL );
+        return $this->where( $field, Comparison::IsNotNull );
     }
 
     /**
      * Filter where field is in array.
      *
-     * @throws InvalidOperatorException
+     * @throws QueryException
      */
     public function whereIn( string $field, array $values ): self {
-        return $this->where( $field, Operator::IN, $values );
+        return $this->where( $field, Comparison::In, $values );
     }
 
     /**
      * Filter where field is not in array.
      *
-     * @throws InvalidOperatorException
+     * @throws QueryException
      */
     public function whereNotIn( string $field, array $values ): self {
-        return $this->where( $field, Operator::NOT_IN, $values );
+        return $this->where( $field, Comparison::NotIn, $values );
     }
 
     /**
      * Filter where field is between min and max.
      *
-     * @throws InvalidOperatorException
+     * @throws QueryException
      */
     public function whereBetween( string $field, mixed $min, mixed $max ): self {
-        return $this->where( $field, Operator::BETWEEN, [$min, $max] );
+        return $this->where( $field, Comparison::Between, [$min, $max] );
     }
-
-    // ============================================================================
-    // TRANSFORMATION METHODS (using generators)
-    // ============================================================================
-
+    
     /**
      * Transform each item using callback.
      *
@@ -280,10 +259,7 @@ final class Filtron implements Countable, IteratorAggregate {
         } );
     }
 
-    // ============================================================================
-    // PAGINATION METHODS (using LimitIterator)
-    // ============================================================================
-
+    
     /**
      * Skip N items from the beginning
      * Uses LimitIterator for efficient SPL-based pagination.
@@ -326,11 +302,7 @@ final class Filtron implements Countable, IteratorAggregate {
     public function limit( int $count ): self {
         return $this->take( $count );
     }
-
-    // ============================================================================
-    // SORTING METHODS
-    // ============================================================================
-
+    
     /**
      * Sort results by field
      * NOTE: Sorting requires materialization.
@@ -348,10 +320,6 @@ final class Filtron implements Countable, IteratorAggregate {
     public function orderByDesc( string $field ): self {
         return $this->orderBy( $field, 'desc' );
     }
-
-    // ============================================================================
-    // TERMINAL OPERATIONS
-    // ============================================================================
 
     /**
      * Get first item that matches filters.
@@ -413,10 +381,6 @@ final class Filtron implements Countable, IteratorAggregate {
 
         return $this;
     }
-
-    // ============================================================================
-    // ITERATOR IMPLEMENTATION
-    // ============================================================================
 
     /**
      * Get iterator for foreach support
@@ -499,61 +463,5 @@ final class Filtron implements Countable, IteratorAggregate {
                 yield $item;
             }
         }
-    }
-
-    /**
-     * Compare values using operator.
-     */
-    private function compare( mixed $fieldValue, Operator $operator, mixed $compareValue ): bool {
-        return match ( $operator ) {
-            Operator::EQUAL => $fieldValue === $compareValue,
-            Operator::NOT_EQUAL => $fieldValue !== $compareValue,
-            Operator::GREATER_THAN => $fieldValue > $compareValue,
-            Operator::GREATER_THAN_OR_EQUAL => $fieldValue >= $compareValue,
-            Operator::LESS_THAN => $fieldValue < $compareValue,
-            Operator::LESS_THAN_OR_EQUAL => $fieldValue <= $compareValue,
-            Operator::LIKE => \is_string( $fieldValue ) && str_contains( (string) $fieldValue, (string) $compareValue ),
-            Operator::NOT_LIKE => \is_string( $fieldValue ) && ! str_contains( (string) $fieldValue, (string) $compareValue ),
-            Operator::IN => \is_array( $compareValue ) && \in_array( $fieldValue, $compareValue, true ),
-            Operator::NOT_IN => \is_array( $compareValue ) && ! \in_array( $fieldValue, $compareValue, true ),
-            Operator::CONTAINS => \is_string( $fieldValue ) && str_contains( (string) $fieldValue, (string) $compareValue ),
-            Operator::STARTS_WITH => \is_string( $fieldValue ) && str_starts_with( (string) $fieldValue, (string) $compareValue ),
-            Operator::ENDS_WITH => \is_string( $fieldValue ) && str_ends_with( (string) $fieldValue, (string) $compareValue ),
-            Operator::BETWEEN => \is_array( $compareValue )
-                                 && \count( $compareValue ) === 2
-                                 && $fieldValue >= $compareValue[0]
-                                 && $fieldValue <= $compareValue[1],
-            Operator::IS_NULL => null === $fieldValue,
-            Operator::IS_NOT_NULL => null !== $fieldValue,
-        };
-    }
-
-    /**
-     * Parse string operator to Operator enum.
-     *
-     * @deprecated
-     */
-    private function parseOperator( string $operator ): Operator {
-        $operator = strtolower( trim( $operator ) );
-
-        return match ( $operator ) {
-            '=', '==', '===' => Operator::EQUAL,
-            '!=', '!==', '<>' => Operator::NOT_EQUAL,
-            '>' => Operator::GREATER_THAN,
-            '>=' => Operator::GREATER_THAN_OR_EQUAL,
-            '<' => Operator::LESS_THAN,
-            '<=' => Operator::LESS_THAN_OR_EQUAL,
-            'like' => Operator::LIKE,
-            'not_like', 'not like' => Operator::NOT_LIKE,
-            'in' => Operator::IN,
-            'not_in', 'not in' => Operator::NOT_IN,
-            'contains' => Operator::CONTAINS,
-            'starts_with', 'starts with' => Operator::STARTS_WITH,
-            'ends_with', 'ends with' => Operator::ENDS_WITH,
-            'between' => Operator::BETWEEN,
-            'is_null', 'is null' => Operator::IS_NULL,
-            'is_not_null', 'is not null' => Operator::IS_NOT_NULL,
-            default => throw InvalidOperatorException::unsupportedOperator( $operator ),
-        };
     }
 }

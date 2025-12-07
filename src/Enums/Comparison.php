@@ -85,7 +85,10 @@ enum Comparison: string {
     /**
      * @throws QueryException
      */
-    public static function fromOperator( string $operator ): self {
+    public static function fromOperator(
+        #[ExpectedValues( valuesFromClass: ComparisonConstants::class )]
+        string $operator
+    ): self {
         return self::tryFromOperator( $operator ) ?? throw QueryException::dueToUnknownOperator( $operator );
     }
 
