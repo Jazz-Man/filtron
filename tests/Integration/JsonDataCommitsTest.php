@@ -3,10 +3,8 @@
 use Filtron\Enums\Comparison;
 use Filtron\Filtron;
 
-test('test fromJson with commits data', function () {
-    $json = file_get_contents(__DIR__ . '/data/commits-10-p1.json');
-    $commits = Filtron::fromJson($json);
-    
+test('test with commits data', function () {
+    $json = file_get_contents(__DIR__ . '/../data/commits-10-p1.json');
     $commitsCollection = Filtron::make(json_decode($json, true));
     
     // Test basic count
@@ -35,7 +33,7 @@ test('test fromJson with commits data', function () {
 });
 
 test('test commits data with complex filters', function () {
-    $json = file_get_contents(__DIR__ . '/data/commits-10-p1.json');
+    $json = file_get_contents(__DIR__ . '/../data/commits-10-p1.json');
     $commitsCollection = Filtron::make(json_decode($json, true));
     
     // Test OR group for different authors
@@ -58,10 +56,10 @@ test('test commits data with complex filters', function () {
 });
 
 test('test commits data combining multiple JSON files', function () {
-    $json1 = file_get_contents(__DIR__ . '/data/commits-10-p1.json');
-    $json2 = file_get_contents(__DIR__ . '/data/commits-10-p2.json');
-    $json3 = file_get_contents(__DIR__ . '/data/commits-10-p3.json');
-    
+    $json1 = file_get_contents(__DIR__ . '/../data/commits-10-p1.json');
+    $json2 = file_get_contents(__DIR__ . '/../data/commits-10-p2.json');
+    $json3 = file_get_contents(__DIR__ . '/../data/commits-10-p3.json');
+
     // Combine data from multiple files
     $allCommits = array_merge(
         json_decode($json1, true),
