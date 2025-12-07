@@ -35,25 +35,18 @@ use Traversable;
  * - Lazy: operations execute only during iteration
  * - Composable: SPL iterators chain naturally
  */
-final class Filtron implements Countable, IteratorAggregate {
-
-    /** @var Closure|iterable<mixed> Data source - Closure for rewindable generators, or iterable */
-    private Closure|iterable $source;
-
-    /**
-     * @var array{field: string, direction: string}|null
-     */
-    private ?array $sortConfig = null;
+final readonly class Filtron implements Countable, IteratorAggregate {
 
     /**
      * Private constructor - use static factory methods.
      *
-     * @param Closure|iterable<mixed> $source
+     * @param Closure|iterable<mixed>                             $source     Data source - Closure for rewindable generators, or iterable
+     * @param array{field: string, direction: string}|null $sortConfig
      */
-    private function __construct( Closure|iterable $source, ?array $sortConfig = null ) {
-        $this->source = $source;
-        $this->sortConfig = $sortConfig;
-    }
+    private function __construct(
+        private Closure|iterable $source,
+        private ?array $sortConfig = null
+    ) {}
 
     /**
      * Create Filtron from array or iterable.
