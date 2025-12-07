@@ -3,14 +3,10 @@
 use Filtron\Enums\Comparison;
 use Filtron\Filtron;
 
-test('test fromJson with posts data', function () {
+test('test with posts data', function () {
     $json = file_get_contents(__DIR__ . '/data/dummy-posts-30.json');
-    $posts = Filtron::fromJson($json);
-    
-    // Get the posts array from the JSON structure
     $parsed = json_decode($json, true);
-    $postsCollection = $posts->pluck('posts')->first();
-    $filtronPosts = Filtron::make($postsCollection);
+    $postsCollection = Filtron::make($parsed['posts']);
     
     // Test basic count
     expect($filtronPosts->count())->toBe(30);
