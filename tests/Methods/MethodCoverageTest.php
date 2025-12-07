@@ -3,9 +3,12 @@
 declare( strict_types=1 );
 
 use Filtron\Filtron;
+use Filtron\Tests\ProvidesTestData;
+
+uses( ProvidesTestData::class );
 
 test( 'test map method', function (): void {
-    $collection = Filtron::make( [['name' => 'John'], ['name' => 'Jane']] );
+    $collection = $this->getSimpleNamesCollection();
     $result = $collection->map( static fn ( $item ) => strtoupper( $item['name'] ) )->toArray();
 
     expect( $result )
@@ -19,10 +22,7 @@ test( 'test map method', function (): void {
 } );
 
 test( 'test flatMap method', function (): void {
-    $collection = Filtron::make( [
-        ['items' => [1, 2]],
-        ['items' => [3, 4]],
-    ] );
+    $collection = $this->getNestedItemsCollection();
     $result = $collection->flatMap( static fn ( $item ) => $item['items'] )->toArray();
 
     expect( $result )
@@ -34,7 +34,7 @@ test( 'test flatMap method', function (): void {
 } );
 
 test( 'test skip method', function (): void {
-    $collection = Filtron::make( [1, 2, 3, 4, 5] );
+    $collection = $this->getNumericArrayCollection();
     $result = $collection->skip( 2 )->toArray();
 
     expect( $result )
@@ -46,7 +46,7 @@ test( 'test skip method', function (): void {
 } );
 
 test( 'test take method', function (): void {
-    $collection = Filtron::make( [1, 2, 3, 4, 5] );
+    $collection = $this->getNumericArrayCollection();
     $result = $collection->take( 3 )->toArray();
 
     expect( $result )
@@ -58,7 +58,7 @@ test( 'test take method', function (): void {
 } );
 
 test( 'test offset method', function (): void {
-    $collection = Filtron::make( [1, 2, 3, 4, 5] );
+    $collection = $this->getNumericArrayCollection();
     $result = $collection->offset( 2 )->toArray();
 
     expect( $result )
@@ -70,7 +70,7 @@ test( 'test offset method', function (): void {
 } );
 
 test( 'test limit method', function (): void {
-    $collection = Filtron::make( [1, 2, 3, 4, 5] );
+    $collection = $this->getNumericArrayCollection();
     $result = $collection->limit( 3 )->toArray();
 
     expect( $result )
@@ -82,7 +82,7 @@ test( 'test limit method', function (): void {
 } );
 
 test( 'test toJson method', function (): void {
-    $collection = Filtron::make( [['name' => 'John'], ['name' => 'Jane']] );
+    $collection = $this->getSimpleNamesCollection();
     $json = $collection->toJson();
 
     expect( $json )
@@ -94,19 +94,19 @@ test( 'test toJson method', function (): void {
 } );
 
 test( 'test count method', function (): void {
-    $collection = Filtron::make( [1, 2, 3] );
+    $collection = $this->getNumericArrayCollection();
 
-    expect( $collection->count() )->toBe( 3 );
+    expect( $collection->count() )->toBe( 5 );
 } );
 
 test( 'test isEmpty method', function (): void {
-    $collection = Filtron::make( [] );
+    $collection = $this->getEmptyCollection();
 
     expect( $collection->isEmpty() )->toBeTrue();
 } );
 
 test( 'test isNotEmpty method', function (): void {
-    $collection = Filtron::make( [1] );
+    $collection = $this->getSingleItemCollection();
 
     expect( $collection->isNotEmpty() )->toBeTrue();
 } );
@@ -122,7 +122,7 @@ test( 'test resolveIterator with different types', function (): void {
 } );
 
 test( 'test toArray method', function (): void {
-    $collection = Filtron::make( [['name' => 'John'], ['name' => 'Jane']] );
+    $collection = $this->getSimpleNamesCollection();
     $array = $collection->toArray();
 
     expect( $array )
