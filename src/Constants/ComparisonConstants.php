@@ -1,6 +1,6 @@
 <?php
 
-namespace Filtron\Query\Constraint;
+namespace Filtron\Constants;
 
 interface ComparisonConstants {
 
