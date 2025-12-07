@@ -1,5 +1,7 @@
 <?php
 
+declare( strict_types=1 );
+
 namespace Filtron\Exceptions;
 
 use InvalidArgumentException;
@@ -9,8 +11,6 @@ final class QueryException extends InvalidArgumentException {
     public const MESSAGE_UNKNOWN_OPERATOR = 'Unknown or unsupported comparison operator `%s`';
 
     public const MESSAGE_INVALID_BETWEEN = 'The value used for comparison with the `%s` operator must be an list containing 2 values, the minimum and maximum values.';
-
-    public const MESSAGE_EMPTY_STRING = 'The value used for comparison with the `%s` operator must be an list containing 2 values, the minimum and maximum values.';
 
     public const MESSAGE_INVALID_IN = 'The value used for comparison with the `%s` operator must be an array.';
 
@@ -36,9 +36,5 @@ final class QueryException extends InvalidArgumentException {
 
     public static function dueToInvalidRegexp( string $operator ): self {
         return new self( \sprintf( self::MESSAGE_INVALID_REGEXP, $operator ) );
-    }
-
-    public static function dueToEmptyString( string $operator ): self {
-        return new self( \sprintf( self::MESSAGE_EMPTY_STRING, $operator ) );
     }
 }
