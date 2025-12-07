@@ -89,4 +89,45 @@ trait ProvidesTestData {
             [7, 8],
         ] );
     }
+
+    /**
+     * Provides a simple collection with names for testing basic methods.
+     */
+    protected function getSimpleNamesCollection(): Filtron {
+        return Filtron::make( [
+            ['name' => 'John'],
+            ['name' => 'Jane'],
+        ] );
+    }
+
+    /**
+     * Provides a collection with nested arrays for testing flatMap.
+     */
+    protected function getNestedItemsCollection(): Filtron {
+        return Filtron::make( [
+            ['items' => [1, 2]],
+            ['items' => [3, 4]],
+        ] );
+    }
+
+    /**
+     * Provides a simple numeric array collection for testing skip/take/limit/offset.
+     */
+    protected function getNumericArrayCollection(): Filtron {
+        return Filtron::make( [1, 2, 3, 4, 5] );
+    }
+
+    /**
+     * Provides an empty collection for testing isEmpty.
+     */
+    protected function getEmptyCollection(): Filtron {
+        return Filtron::make( [] );
+    }
+
+    /**
+     * Provides a single item collection for testing isNotEmpty.
+     */
+    protected function getSingleItemCollection(): Filtron {
+        return Filtron::make( [1] );
+    }
 }
