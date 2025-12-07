@@ -111,6 +111,49 @@ test( 'has() checks path existence', function (): void {
     ;
 } );
 
+test( 'has() with object properties', function (): void {
+    $obj = (object) [
+        'user' => (object) [
+            'name' => 'John',
+            'address' => null,
+            'nested' => (object) ['value' => 'test']
+        ]
+    ];
+
+    expect( ValueExtractor::has( $obj, 'user.name' ) )->toBeTrue()
+        ->and( ValueExtractor::has( $obj, 'user.address' ) )->toBeTrue()
+        ->and( ValueExtractor::has( $obj, 'user.nested.value' ) )->toBeTrue()
+        ->and( ValueExtractor::has( $obj, 'user.nonexistent' ) )->toBeFalse()
+        ->and( ValueExtractor::has( $obj, 'user.nested.missing' ) )->toBeFalse()
+        ->and( ValueExtractor::has( $obj, 'missing.deep.path' ) )->toBeFalse()
+    ;
+} );
+
+test( 'has() with object properties using magic isset', function (): void {
+    // Create a class that uses magic __isset and __get
+    class TestMagicClass {
+        private array $data = [
+            'name' => 'John',
+            'age' => 30
+        ];
+
+        public function __isset(string $name): bool {
+            return isset($this->data[$name]);
+        }
+
+        public function __get(string $name) {
+            return $this->data[$name] ?? null;
+        }
+    }
+
+    $obj = new TestMagicClass();
+
+    expect( ValueExtractor::has( $obj, 'name' ) )->toBeTrue()
+        ->and( ValueExtractor::has( $obj, 'age' ) )->toBeTrue()
+        ->and( ValueExtractor::has( $obj, 'nonexistent' ) )->toBeFalse()
+    ;
+} );
+
 test( 'getMany() extracts multiple fields', function (): void {
     $data = [
         'user' => [
