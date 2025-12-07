@@ -4,54 +4,54 @@ use Filtron\Enums\Comparison;
 use Filtron\Filtron;
 
 test('test with posts data', function () {
-    $json = file_get_contents(__DIR__ . '/data/dummy-posts-30.json');
+    $json = file_get_contents(__DIR__ . '/../data/dummy-posts-30.json');
     $parsed = json_decode($json, true);
     $postsCollection = Filtron::make($parsed['posts']);
     
     // Test basic count
-    expect($filtronPosts->count())->toBe(30);
-    
+    expect($postsCollection->count())->toBe(30);
+
     // Test filtering by id
-    $firstPost = $filtronPosts->where('id', Comparison::Equals, 1)->first();
+    $firstPost = $postsCollection->where('id', Comparison::Equals, 1)->first();
     expect($firstPost['title'])->toBe('His mother had always taught him');
-    
+
     // Test filtering by likes count
-    $popularPosts = $filtronPosts->where('reactions.likes', Comparison::GreaterThan, 100)->toArray();
+    $popularPosts = $postsCollection->where('reactions.likes', Comparison::GreaterThan, 100)->toArray();
     expect(count($popularPosts))->toBeGreaterThan(0);
-    
+
     // Test filtering by views
-    $highViewPosts = $filtronPosts->where('views', Comparison::GreaterThanOrEqual, 2000)->toArray();
+    $highViewPosts = $postsCollection->where('views', Comparison::GreaterThanOrEqual, 2000)->toArray();
     expect(count($highViewPosts))->toBeGreaterThan(0);
-    
+
     // Test filtering by tags (array contains)
-    $postsWithHistoryTag = $filtronPosts->whereCallback(function($post) {
+    $postsWithHistoryTag = $postsCollection->whereCallback(function($post) {
         return in_array('history', $post['tags'] ?? []);
     })->toArray();
     expect(count($postsWithHistoryTag))->toBeGreaterThan(0);
-    
+
     // Test title contains
-    $postsAboutHim = $filtronPosts->whereContains('title', 'him')->toArray();
+    $postsAboutHim = $postsCollection->whereContains('title', 'him')->toArray();
     expect(count($postsAboutHim))->toBeGreaterThan(0);
-    
+
     // Test string starts with
-    $postsStartingWithHis = $filtronPosts->whereStartsWith('title', 'His')->toArray();
+    $postsStartingWithHis = $postsCollection->whereStartsWith('title', 'His')->toArray();
     expect(count($postsStartingWithHis))->toBeGreaterThan(0);
-    
+
     // Test string ends with (of body content)
-    $postsEndingWithPeriod = $filtronPosts->whereEndsWith('body', '.')->toArray();
+    $postsEndingWithPeriod = $postsCollection->whereEndsWith('body', '.')->toArray();
     expect(count($postsEndingWithPeriod))->toBeGreaterThan(0);
-    
+
     // Test numeric filters
-    $postsUserId121 = $filtronPosts->where('userId', Comparison::Equals, 121)->toArray();
+    $postsUserId121 = $postsCollection->where('userId', Comparison::Equals, 121)->toArray();
     expect(count($postsUserId121))->toBeGreaterThan(0);
-    
+
     // Test between filter
-    $postsMediumViews = $filtronPosts->whereBetween('views', 1000, 2000)->toArray();
+    $postsMediumViews = $postsCollection->whereBetween('views', 1000, 2000)->toArray();
     expect(count($postsMediumViews))->toBeGreaterThanOrEqual(0);
 });
 
 test('test posts data with complex filters', function () {
-    $json = file_get_contents(__DIR__ . '/data/dummy-posts-30.json');
+    $json = file_get_contents(__DIR__ . '/../data/dummy-posts-30.json');
     $parsed = json_decode($json, true);
     $postsCollection = Filtron::make($parsed['posts']);
     
@@ -81,7 +81,7 @@ test('test posts data with complex filters', function () {
 });
 
 test('test posts data pagination', function () {
-    $json = file_get_contents(__DIR__ . '/data/dummy-posts-30.json');
+    $json = file_get_contents(__DIR__ . '/../data/dummy-posts-30.json');
     $parsed = json_decode($json, true);
     $postsCollection = Filtron::make($parsed['posts']);
     
@@ -100,7 +100,7 @@ test('test posts data pagination', function () {
 });
 
 test('test posts data sorting', function () {
-    $json = file_get_contents(__DIR__ . '/data/dummy-posts-30.json');
+    $json = file_get_contents(__DIR__ . '/../data/dummy-posts-30.json');
     $parsed = json_decode($json, true);
     $postsCollection = Filtron::make($parsed['posts']);
     
