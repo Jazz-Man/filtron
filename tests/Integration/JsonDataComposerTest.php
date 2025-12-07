@@ -3,10 +3,8 @@
 use Filtron\Enums\Comparison;
 use Filtron\Filtron;
 
-test('test fromJson with composer.lock data', function () {
-    $json = file_get_contents(__DIR__ . '/data/dummy-composer.lock');
-    $composerData = Filtron::fromJson($json);
-    
+test('test with composer.lock data', function () {
+    $json = file_get_contents(__DIR__ . '/../data/dummy-composer.lock');
     $parsed = json_decode($json, true);
     $packages = Filtron::make($parsed['packages'] ?? []);
     
@@ -36,7 +34,7 @@ test('test fromJson with composer.lock data', function () {
 });
 
 test('test composer data with complex filters', function () {
-    $json = file_get_contents(__DIR__ . '/data/dummy-composer.lock');
+    $json = file_get_contents(__DIR__ . '/../data/dummy-composer.lock');
     $parsed = json_decode($json, true);
     $packages = Filtron::make($parsed['packages'] ?? []);
     
