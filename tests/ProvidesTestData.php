@@ -130,4 +130,11 @@ trait ProvidesTestData {
     protected function getSingleItemCollection(): Filtron {
         return Filtron::make( [1] );
     }
+
+    /**
+     * Provides a small array collection for testing resolveIterator.
+     */
+    protected function getSmallArrayCollection(): Filtron {
+        return Filtron::make( [1, 2, 3] );
+    }
 }
