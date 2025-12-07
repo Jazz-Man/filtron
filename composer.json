@@ -23,6 +23,7 @@
         "ext-filter": "*"
     },
     "require-dev": {
+        "ext-xdebug": "*",
         "jazzman/php-cs-fixer-rules": "^0.3.0",
         "jetbrains/phpstorm-attributes": "^1.2",
         "pestphp/pest": "^4.1",
@@ -41,6 +42,9 @@
     },
     "scripts": {
         "test": "pest --parallel",
-        "test:watch": "pest --watch"
+        "test:watch": "pest --watch",
+        "coverage": "pest --coverage",
+        "coverage:html": "pest --coverage-html coverage",
+        "coverage:xml": "pest --coverage-xml coverage-xml"
     }
 }
