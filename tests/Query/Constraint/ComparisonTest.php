@@ -4,7 +4,7 @@ namespace Filtron\Tests\Query\Constraint;
 
 use Filtron\Exceptions\QueryException;
 use Filtron\Query\Constraint\Comparison;
-use Filtron\Query\Constraint\ComparisonConstants;
+use Filtron\Constants\ComparisonConstants;
 
 it( 'creates comparison from operator', function ( string $operator, Comparison $expected ): void {
     expect( Comparison::fromOperator( $operator ) )->toBe( $expected );
