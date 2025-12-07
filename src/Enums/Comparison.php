@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Filtron\Query\Constraint;
+namespace Filtron\Enums;
 
 use Filtron\Constants\ComparisonConstants;
 use Filtron\Exceptions\QueryException;
