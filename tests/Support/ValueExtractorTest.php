@@ -51,6 +51,44 @@ test( 'get() returns default for non-existent path', function (): void {
     ;
 } );
 
+test( 'get() with various default values', function (): void {
+    $data = ['user' => ['name' => 'John']];
+
+    expect( ValueExtractor::get( $data, 'user.missing', 'default_string' ) )->toBe( 'default_string' )
+        ->and( ValueExtractor::get( $data, 'user.missing', 42 ) )->toBe( 42 )
+        ->and( ValueExtractor::get( $data, 'user.missing', [] ) )->toBe( [] )
+        ->and( ValueExtractor::get( $data, 'user.missing', false ) )->toBeFalse()
+        ->and( ValueExtractor::get( $data, 'user.missing', true ) )->toBeTrue()
+        ->and( ValueExtractor::get( $data, 'user.missing', 0 ) )->toBe( 0 )
+        ->and( ValueExtractor::get( $data, 'user.missing', '' ) )->toBe( '' )
+    ;
+} );
+
+test( 'get() with deeply nested non-existent paths', function (): void {
+    $data = [
+        'level1' => [
+            'level2' => [
+                'level3' => 'value'
+            ]
+        ]
+    ];
+
+    expect( ValueExtractor::get( $data, 'level1.level2.level3' ) )->toBe( 'value' )
+        ->and( ValueExtractor::get( $data, 'level1.level2.level4', 'missing' ) )->toBe( 'missing' )
+        ->and( ValueExtractor::get( $data, 'level1.level2.level3.level4', 'missing' ) )->toBe( 'missing' )
+        ->and( ValueExtractor::get( $data, 'level5.level6.level7', 'missing' ) )->toBe( 'missing' )
+    ;
+} );
+
+test( 'get() with object properties and default values', function (): void {
+    $obj = (object) ['user' => (object) ['name' => 'John']];
+
+    expect( ValueExtractor::get( $obj, 'user.name' ) )->toBe( 'John' )
+        ->and( ValueExtractor::get( $obj, 'user.age', 'default' ) )->toBe( 'default' )
+        ->and( ValueExtractor::get( $obj, 'profile.name', 'default' ) )->toBe( 'default' )
+    ;
+} );
+
 test( 'get() with empty path returns original item', function (): void {
     $data = ['user' => ['name' => 'John']];
 
