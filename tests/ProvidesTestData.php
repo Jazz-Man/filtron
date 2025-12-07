@@ -137,4 +137,65 @@ trait ProvidesTestData {
     protected function getSmallArrayCollection(): Filtron {
         return Filtron::make( [1, 2, 3] );
     }
+
+    /**
+     * Provides a collection with names, ages, emails and scores for testing FilterGroupBuilder.
+     */
+    protected function getFilterGroupBuilderCollection(): Filtron {
+        return Filtron::make( [
+            ['name' => 'John', 'age' => 25, 'email' => 'john@example.com', 'score' => 85.5, 'active' => true],
+            ['name' => 'Jane', 'age' => 30, 'email' => 'jane@yahoo.com', 'score' => 92.0, 'active' => false],
+            ['name' => 'Bob', 'age' => 17, 'email' => 'bob@gmail.com', 'score' => 78, 'active' => true],
+            ['name' => 'Alice', 'age' => 22, 'email' => 'alice@hotmail.com', 'score' => null, 'active' => false],
+        ] );
+    }
+
+    /**
+     * Provides a collection with names, ages and emails for testing string operations.
+     */
+    protected function getStringOperationCollection(): Filtron {
+        return Filtron::make( [
+            ['name' => 'John', 'email' => 'john@example.com', 'city' => 'New York'],
+            ['name' => 'Jane', 'email' => 'jane@yahoo.com', 'city' => 'Los Angeles'],
+            ['name' => 'Bob', 'email' => 'bob@gmail.com', 'city' => 'Yorkshire'],
+            ['name' => 'Charlie', 'email' => 'charlie@outlook.com', 'city' => 'California'],
+        ] );
+    }
+
+    /**
+     * Provides a collection with simple numeric values for testing comparison operations.
+     */
+    protected function getNumericComparisonCollection(): Filtron {
+        return Filtron::make( [
+            ['name' => 'John', 'age' => 25, 'score' => 85.5],
+            ['name' => 'Jane', 'age' => 30, 'score' => 92.0],
+            ['name' => 'Bob', 'age' => 17, 'score' => 78],
+            ['name' => 'Alice', 'age' => '22', 'score' => null],
+            ['name' => 'David', 'age' => 22.5, 'score' => 80],
+        ] );
+    }
+
+    /**
+     * Provides a collection with names, ages and nullable fields for testing null operations.
+     */
+    protected function getNullableFieldCollection(): Filtron {
+        return Filtron::make( [
+            ['name' => 'John', 'age' => 25, 'nullable' => null],
+            ['name' => 'Jane', 'age' => 30, 'nullable' => 'value'],
+            ['name' => 'Bob', 'age' => 17, 'nullable' => null],
+            ['name' => 'Alice', 'age' => 35, 'nullable' => 'test'],
+        ] );
+    }
+
+    /**
+     * Provides a collection with names and ages for testing comparison operations.
+     */
+    protected function getComparisonTestCollection(): Filtron {
+        return Filtron::make( [
+            ['name' => 'John', 'age' => 25, 'score' => 85.5],
+            ['name' => 'Jane', 'age' => 30, 'score' => 92.0],
+            ['name' => 'Bob', 'age' => 17, 'score' => 78],
+            ['name' => 'Alice', 'age' => 35, 'score' => 95.0],
+        ] );
+    }
 }

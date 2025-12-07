@@ -6,14 +6,12 @@ use Filtron\Enums\Comparison;
 use Filtron\Enums\GroupRelation;
 use Filtron\Filtron;
 use Filtron\Support\FilterGroupBuilder;
+use Filtron\Tests\ProvidesTestData;
+
+uses( ProvidesTestData::class );
 
 test( 'FilterGroupBuilder helper methods work correctly', function (): void {
-    $collection = Filtron::make( [
-        ['name' => 'John', 'age' => 25, 'email' => 'john@example.com', 'score' => 85.5],
-        ['name' => 'Jane', 'age' => 30, 'email' => 'jane@yahoo.com', 'score' => 92.0],
-        ['name' => 'Bob', 'age' => 17, 'email' => 'bob@gmail.com', 'score' => 78],
-        ['name' => 'Alice', 'age' => 22, 'email' => 'alice@hotmail.com', 'score' => null],
-    ] );
+    $collection = $this->getFilterGroupBuilderCollection();
 
     // Test whereGreaterThan in a group
     $result = $collection->andGroup( function ( $group ): void {
@@ -50,12 +48,7 @@ test( 'FilterGroupBuilder helper methods work correctly', function (): void {
 } );
 
 test( 'FilterGroupBuilder whereNotBetween works correctly', function (): void {
-    $collection = Filtron::make( [
-        ['name' => 'John', 'age' => 25, 'score' => 85.5],
-        ['name' => 'Jane', 'age' => 30, 'score' => 92.0],
-        ['name' => 'Bob', 'age' => 17, 'score' => 78],
-        ['name' => 'Alice', 'age' => 35, 'score' => 95.0],
-    ] );
+    $collection = $this->getComparisonTestCollection();
 
     // Find records where age is NOT between 20 and 30
     $result = $collection->andGroup( function ( $group ): void {
@@ -69,12 +62,7 @@ test( 'FilterGroupBuilder whereNotBetween works correctly', function (): void {
 } );
 
 test( 'FilterGroupBuilder whereRegexp works correctly', function (): void {
-    $collection = Filtron::make( [
-        ['name' => 'John', 'email' => 'john@example.com'],
-        ['name' => 'Jane', 'email' => 'jane@yahoo.com'],
-        ['name' => 'Bob', 'email' => 'bob@gmail.com'],
-        ['name' => 'Charlie', 'email' => 'charlie@outlook.com'],
-    ] );
+    $collection = $this->getStringOperationCollection();
 
     // Find records where email matches the pattern for gmail
     $result = $collection->andGroup( function ( $group ): void {
