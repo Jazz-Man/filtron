@@ -10,8 +10,10 @@ use Closure;
 use Countable;
 use Exception;
 use Filtron\Enums\Comparison;
+use Filtron\Enums\GroupRelation;
 use Filtron\Exceptions\InvalidJsonException;
 use Filtron\Exceptions\QueryException;
+use Filtron\Support\FilterGroupBuilder;
 use Filtron\Support\ValueExtractor;
 use Generator;
 use Iterator;
@@ -173,7 +175,7 @@ final class Filtron implements Countable, IteratorAggregate {
     public function whereBetween( string $field, mixed $min, mixed $max ): self {
         return $this->where( $field, Comparison::Between, [$min, $max] );
     }
-    
+
     /**
      * Transform each item using callback.
      *
@@ -259,7 +261,6 @@ final class Filtron implements Countable, IteratorAggregate {
         } );
     }
 
-    
     /**
      * Skip N items from the beginning
      * Uses LimitIterator for efficient SPL-based pagination.
@@ -302,7 +303,7 @@ final class Filtron implements Countable, IteratorAggregate {
     public function limit( int $count ): self {
         return $this->take( $count );
     }
-    
+
     /**
      * Sort results by field
      * NOTE: Sorting requires materialization.
@@ -402,6 +403,29 @@ final class Filtron implements Countable, IteratorAggregate {
 
         // Otherwise, lazy evaluation through SPL chain
         yield from $iterator;
+    }
+
+    /**
+     * Create a filter group with specified relation.
+     */
+    private function filterGroup( GroupRelation $relation, Closure $callback ): self {
+        // Build the group
+        $builder = new FilterGroupBuilder( $relation );
+        $callback( $builder );
+
+        // If group is empty, return unchanged
+        if ( $builder->isEmpty() ) {
+            return $this;
+        }
+
+        // Wrap in CallbackFilterIterator
+        $currentSource = $this->source;
+        $newSource = fn () => new CallbackFilterIterator(
+            $this->resolveIterator( $currentSource ),
+            static fn ( $item ) => $builder->matches( $item )
+        );
+
+        return new self( $newSource, $this->sortConfig );
     }
 
     // ============================================================================
