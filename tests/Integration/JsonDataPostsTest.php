@@ -3,12 +3,12 @@
 declare( strict_types=1 );
 
 use Filtron\Enums\Comparison;
-use Filtron\Filtron;
+use Filtron\Tests\LoadsJsonTestData;
+
+uses( LoadsJsonTestData::class );
 
 test( 'test with posts data', function (): void {
-    $json = file_get_contents( __DIR__.'/../data/dummy-posts-30.json' );
-    $parsed = json_decode( $json, true );
-    $postsCollection = Filtron::make( $parsed['posts'] );
+    $postsCollection = $this->getPostsData();
 
     // Test basic count
     expect( $postsCollection->count() )->toBe( 30 );
@@ -51,9 +51,7 @@ test( 'test with posts data', function (): void {
 } );
 
 test( 'test posts data with complex filters', function (): void {
-    $json = file_get_contents( __DIR__.'/../data/dummy-posts-30.json' );
-    $parsed = json_decode( $json, true );
-    $postsCollection = Filtron::make( $parsed['posts'] );
+    $postsCollection = $this->getPostsData();
 
     // Test AND group
     $result = $postsCollection->andGroup( function ( $group ): void {
@@ -81,9 +79,7 @@ test( 'test posts data with complex filters', function (): void {
 } );
 
 test( 'test posts data pagination', function (): void {
-    $json = file_get_contents( __DIR__.'/../data/dummy-posts-30.json' );
-    $parsed = json_decode( $json, true );
-    $postsCollection = Filtron::make( $parsed['posts'] );
+    $postsCollection = $this->getPostsData();
 
     // Test skip and take
     $firstFive = $postsCollection->take( 5 )->toArray();
@@ -101,9 +97,7 @@ test( 'test posts data pagination', function (): void {
 } );
 
 test( 'test posts data sorting', function (): void {
-    $json = file_get_contents( __DIR__.'/../data/dummy-posts-30.json' );
-    $parsed = json_decode( $json, true );
-    $postsCollection = Filtron::make( $parsed['posts'] );
+    $postsCollection = $this->getPostsData();
 
     // Sort by views descending
     $sortedByViews = $postsCollection->orderByDesc( 'views' )->toArray();

@@ -4,6 +4,9 @@ declare( strict_types=1 );
 
 use Filtron\Enums\Comparison;
 use Filtron\Filtron;
+use Filtron\Tests\LoadsJsonTestData;
+
+uses( LoadsJsonTestData::class );
 
 test( 'test fromJson with simple array data', function (): void {
     // Test with a simple array JSON
@@ -33,12 +36,8 @@ test( 'test fromJson with commits data (array structure)', function (): void {
 } );
 
 test( 'test manual handling of nested JSON structures', function (): void {
-    // Example of how to handle nested JSON like the posts data
-    $json = file_get_contents( __DIR__.'/../data/dummy-posts-30.json' );
-    $decoded = json_decode( $json, true );
-
-    // Extract the nested "posts" array and use it
-    $postsCollection = Filtron::make( $decoded['posts'] );
+    // Example of how to handle nested JSON like the posts data using cached data
+    $postsCollection = $this->getPostsData();
 
     // Test basic count
     expect( $postsCollection->count() )->toBe( 30 );

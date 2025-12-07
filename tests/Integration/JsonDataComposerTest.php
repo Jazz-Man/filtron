@@ -3,12 +3,12 @@
 declare( strict_types=1 );
 
 use Filtron\Enums\Comparison;
-use Filtron\Filtron;
+use Filtron\Tests\LoadsJsonTestData;
+
+uses( LoadsJsonTestData::class );
 
 test( 'test with composer.lock data', function (): void {
-    $json = file_get_contents( __DIR__.'/../data/dummy-composer.lock' );
-    $parsed = json_decode( $json, true );
-    $packages = Filtron::make( $parsed['packages'] ?? [] );
+    $packages = $this->getPackagesData();
 
     // Test basic count of packages
     $packageCount = $packages->count();
@@ -36,9 +36,7 @@ test( 'test with composer.lock data', function (): void {
 } );
 
 test( 'test composer data with complex filters', function (): void {
-    $json = file_get_contents( __DIR__.'/../data/dummy-composer.lock' );
-    $parsed = json_decode( $json, true );
-    $packages = Filtron::make( $parsed['packages'] ?? [] );
+    $packages = $this->getPackagesData();
 
     // Test OR group for different package types
     $gitOrZipPackages = $packages->orGroup( function ( $group ): void {

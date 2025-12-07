@@ -1,0 +1,43 @@
+<?php
+
+declare( strict_types=1 );
+
+namespace Filtron\Tests;
+
+use Filtron\Filtron;
+
+trait LoadsJsonTestData {
+
+    private static array $jsonDataCache = [];
+
+    protected function getPostsData(): Filtron {
+        if ( ! isset( self::$jsonDataCache['posts'] ) ) {
+            $json = file_get_contents( __DIR__.'/data/dummy-posts-30.json' );
+            $decoded = json_decode( $json, true );
+            self::$jsonDataCache['posts'] = Filtron::make( $decoded['posts'] );
+        }
+
+        return self::$jsonDataCache['posts'];
+    }
+
+    protected function getCommitsData( string $file ): Filtron {
+        $key = "commits_{$file}";
+
+        if ( ! isset( self::$jsonDataCache[$key] ) ) {
+            $json = file_get_contents( __DIR__."/data/{$file}" );
+            self::$jsonDataCache[$key] = Filtron::make( json_decode( $json, true ) );
+        }
+
+        return self::$jsonDataCache[$key];
+    }
+
+    protected function getPackagesData(): Filtron {
+        if ( ! isset( self::$jsonDataCache['packages'] ) ) {
+            $json = file_get_contents( __DIR__.'/data/dummy-composer.lock' );
+            $decoded = json_decode( $json, true );
+            self::$jsonDataCache['packages'] = Filtron::make( $decoded['packages'] ?? [] );
+        }
+
+        return self::$jsonDataCache['packages'];
+    }
+}
