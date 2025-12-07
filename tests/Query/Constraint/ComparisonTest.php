@@ -46,6 +46,7 @@ it( 'tries to create comparison from operator', function ( string $operator, ?Co
 } )->with( [
     [ComparisonConstants::EQUALS, Comparison::Equals],
     [ComparisonConstants::IS_NULL, Comparison::IsNull],
+    [ComparisonConstants::NOT_BETWEEN, Comparison::NotBetween],
     [ComparisonConstants::IS_NOT_NULL, Comparison::IsNotNull],
     ['UNKNOWN', null],
 ] );
