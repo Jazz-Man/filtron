@@ -4,10 +4,12 @@ declare( strict_types=1 );
 
 use Filtron\Enums\Comparison;
 use Filtron\Filtron;
+use Filtron\Tests\LoadsJsonTestData;
+
+uses( LoadsJsonTestData::class );
 
 test( 'test with commits data', function (): void {
-    $json = file_get_contents( __DIR__.'/../data/commits-10-p1.json' );
-    $commitsCollection = Filtron::make( json_decode( $json, true ) );
+    $commitsCollection = $this->getCommitsData( 'commits-10-p1.json' );
 
     // Test basic count
     $commitCount = $commitsCollection->count();
@@ -35,8 +37,7 @@ test( 'test with commits data', function (): void {
 } );
 
 test( 'test commits data with complex filters', function (): void {
-    $json = file_get_contents( __DIR__.'/../data/commits-10-p1.json' );
-    $commitsCollection = Filtron::make( json_decode( $json, true ) );
+    $commitsCollection = $this->getCommitsData( 'commits-10-p1.json' );
 
     // Test OR group for different authors
     $commitsByMultipleAuthors = $commitsCollection->orGroup( function ( $group ): void {
@@ -58,16 +59,13 @@ test( 'test commits data with complex filters', function (): void {
 } );
 
 test( 'test commits data combining multiple JSON files', function (): void {
-    $json1 = file_get_contents( __DIR__.'/../data/commits-10-p1.json' );
-    $json2 = file_get_contents( __DIR__.'/../data/commits-10-p2.json' );
-    $json3 = file_get_contents( __DIR__.'/../data/commits-10-p3.json' );
+    // Get data from multiple files using cached loading
+    $commits1 = $this->getCommitsData( 'commits-10-p1.json' )->toArray();
+    $commits2 = $this->getCommitsData( 'commits-10-p2.json' )->toArray();
+    $commits3 = $this->getCommitsData( 'commits-10-p3.json' )->toArray();
 
     // Combine data from multiple files
-    $allCommits = array_merge(
-        json_decode( $json1, true ),
-        json_decode( $json2, true ),
-        json_decode( $json3, true )
-    );
+    $allCommits = array_merge( $commits1, $commits2, $commits3 );
 
     $commitsCollection = Filtron::make( $allCommits );
 
