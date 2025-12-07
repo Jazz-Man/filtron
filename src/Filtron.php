@@ -489,6 +489,8 @@ final class Filtron implements Countable, IteratorAggregate {
      * Get first item that matches filters.
      *
      * @return mixed|null
+     *
+     * @throws Exception
      */
     public function first(): mixed {
         foreach ( $this->getIterator() as $item ) {
@@ -502,6 +504,8 @@ final class Filtron implements Countable, IteratorAggregate {
      * Get all items as array (materializes the iterator chain).
      *
      * @return array<int, mixed>
+     *
+     * @throws Exception
      */
     public function toArray(): array {
         return iterator_to_array( $this->getIterator(), false );
@@ -509,6 +513,8 @@ final class Filtron implements Countable, IteratorAggregate {
 
     /**
      * Get results as JSON string.
+     *
+     * @throws Exception
      */
     public function toJson( int $flags = 0 ): string {
         return json_encode( $this->toArray(), $flags );
@@ -516,6 +522,8 @@ final class Filtron implements Countable, IteratorAggregate {
 
     /**
      * Count filtered results.
+     *
+     * @throws Exception
      */
     public function count(): int {
         return iterator_count( $this->getIterator() );
@@ -523,6 +531,8 @@ final class Filtron implements Countable, IteratorAggregate {
 
     /**
      * Check if results are empty.
+     *
+     * @throws Exception
      */
     public function isEmpty(): bool {
         return $this->first() === null;
@@ -530,6 +540,8 @@ final class Filtron implements Countable, IteratorAggregate {
 
     /**
      * Check if results are not empty.
+     *
+     * @throws Exception
      */
     public function isNotEmpty(): bool {
         return ! $this->isEmpty();
@@ -537,6 +549,8 @@ final class Filtron implements Countable, IteratorAggregate {
 
     /**
      * Execute callback for each item (side effects).
+     *
+     * @throws Exception
      */
     public function each( callable $callback ): self {
         foreach ( $this->getIterator() as $key => $value ) {
@@ -597,6 +611,8 @@ final class Filtron implements Countable, IteratorAggregate {
 
     /**
      * Create a filter group with specified relation.
+     *
+     * @param Closure(FilterGroupBuilder): void $callback
      */
     private function filterGroup( GroupRelation $relation, Closure $callback ): self {
         // Build the group
