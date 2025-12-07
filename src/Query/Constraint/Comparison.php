@@ -1,5 +1,7 @@
 <?php
 
+declare( strict_types=1 );
+
 namespace Filtron\Query\Constraint;
 
 use Filtron\Exceptions\QueryException;
@@ -67,7 +69,7 @@ enum Comparison: string {
             // Null checks
             ComparisonConstants::IS_NULL => self::IsNull,
             ComparisonConstants::IS_NOT_NULL => self::IsNotNull,
-            
+
             // Number type checks
             ComparisonConstants::IS_INT => self::IsInt,
             ComparisonConstants::IS_FLOAT => self::IsFloat,
@@ -123,18 +125,18 @@ enum Comparison: string {
             /* @phpstan-ignore-line */
             self::EndsWith => \is_string( $subject ) && str_ends_with( $subject, $reference ),
             /* @phpstan-ignore-line */
-            
+
             // Null checks
             self::IsNull => null === $subject,
             self::IsNotNull => null !== $subject,
-            
+
             // Number type checks
-            self::IsInt => false !== filter_var($subject, FILTER_VALIDATE_INT) && !is_bool($subject),
-            self::IsFloat => false !== filter_var($subject, FILTER_VALIDATE_FLOAT) && !is_bool($subject),
-            self::IsNumeric => is_numeric($subject) || (is_string($subject) && is_numeric(trim($subject))),
-            self::IsNotInt => false === filter_var($subject, FILTER_VALIDATE_INT) || is_bool($subject),
-            self::IsNotFloat => false === filter_var($subject, FILTER_VALIDATE_FLOAT) || is_bool($subject),
-            self::IsNotNumeric => !(is_numeric($subject) || (is_string($subject) && is_numeric(trim($subject)))),
+            self::IsInt => false !== filter_var( $subject, FILTER_VALIDATE_INT ) && ! \is_bool( $subject ),
+            self::IsFloat => false !== filter_var( $subject, FILTER_VALIDATE_FLOAT ) && ! \is_bool( $subject ),
+            self::IsNumeric => is_numeric( $subject ) || ( \is_string( $subject ) && is_numeric( trim( $subject ) ) ),
+            self::IsNotInt => false === filter_var( $subject, FILTER_VALIDATE_INT ) || \is_bool( $subject ),
+            self::IsNotFloat => false === filter_var( $subject, FILTER_VALIDATE_FLOAT ) || \is_bool( $subject ),
+            self::IsNotNumeric => ! ( is_numeric( $subject ) || ( \is_string( $subject ) && is_numeric( trim( $subject ) ) ) ),
         };
     }
 
@@ -181,7 +183,7 @@ enum Comparison: string {
             self::IsNotInt,
             self::IsNotFloat,
             self::IsNotNumeric,
-            
+
             // Comparison operators
             self::Equals,
             self::NotEquals,
