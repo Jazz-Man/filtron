@@ -1,10 +1,12 @@
 <?php
 
+declare( strict_types=1 );
+
 namespace Filtron\Tests\Query\Constraint;
 
-use Filtron\Exceptions\QueryException;
-use Filtron\Enums\Comparison;
 use Filtron\Constants\ComparisonConstants;
+use Filtron\Enums\Comparison;
+use Filtron\Exceptions\QueryException;
 
 it( 'creates comparison from operator', function ( string $operator, Comparison $expected ): void {
     expect( Comparison::fromOperator( $operator ) )->toBe( $expected );
@@ -124,47 +126,47 @@ it(
 
     // Number type checks - Integer
     [Comparison::IsInt, 42, null, true],
-    [Comparison::IsInt, "42", null, true],
+    [Comparison::IsInt, '42', null, true],
     [Comparison::IsInt, 42.0, null, true],
-    [Comparison::IsInt, "42.0", null, false],
-    [Comparison::IsInt, "042", null, false],
+    [Comparison::IsInt, '42.0', null, false],
+    [Comparison::IsInt, '042', null, false],
     [Comparison::IsInt, true, null, false],
     [Comparison::IsInt, false, null, false],
     [Comparison::IsInt, null, null, false],
 
     // Float checks
     [Comparison::IsFloat, 42.5, null, true],
-    [Comparison::IsFloat, "42.5", null, true],
+    [Comparison::IsFloat, '42.5', null, true],
     [Comparison::IsFloat, 42, null, true],
-    [Comparison::IsFloat, "42", null, true],
-    [Comparison::IsFloat, "42.5.6", null, false],
-    [Comparison::IsFloat, "not a number", null, false],
+    [Comparison::IsFloat, '42', null, true],
+    [Comparison::IsFloat, '42.5.6', null, false],
+    [Comparison::IsFloat, 'not a number', null, false],
 
     // Numeric checks
     [Comparison::IsNumeric, 42, null, true],
     [Comparison::IsNumeric, 42.5, null, true],
-    [Comparison::IsNumeric, "42", null, true],
-    [Comparison::IsNumeric, "42.5", null, true],
-    [Comparison::IsNumeric, " 42.5 ", null, true],
-    [Comparison::IsNumeric, "1e4", null, true],
-    [Comparison::IsNumeric, "0x539", null, false],
-    [Comparison::IsNumeric, "not numeric", null, false],
+    [Comparison::IsNumeric, '42', null, true],
+    [Comparison::IsNumeric, '42.5', null, true],
+    [Comparison::IsNumeric, ' 42.5 ', null, true],
+    [Comparison::IsNumeric, '1e4', null, true],
+    [Comparison::IsNumeric, '0x539', null, false],
+    [Comparison::IsNumeric, 'not numeric', null, false],
 
     // Negated number checks
-    [Comparison::IsNotInt, "42.5", null, true],
-    [Comparison::IsNotFloat, "42", null, false],
-    [Comparison::IsNotNumeric, "not numeric", null, true],
+    [Comparison::IsNotInt, '42.5', null, true],
+    [Comparison::IsNotFloat, '42', null, false],
+    [Comparison::IsNotNumeric, 'not numeric', null, true],
     [Comparison::IsNotInt, 42, null, false],
     [Comparison::IsNotFloat, 42.5, null, false],
     [Comparison::IsNotNumeric, 42, null, false],
 
     // Edge cases for numeric
-    [Comparison::IsNumeric, "  22  ", null, true],
+    [Comparison::IsNumeric, '  22  ', null, true],
     [Comparison::IsNumeric, "\t22\n", null, true],
-    [Comparison::IsNumeric, "1.2e3", null, true],
-    [Comparison::IsNumeric, "1.2.3", null, false],
-    [Comparison::IsNumeric, "", null, false],
-    [Comparison::IsNumeric, " ", null, false],
+    [Comparison::IsNumeric, '1.2e3', null, true],
+    [Comparison::IsNumeric, '1.2.3', null, false],
+    [Comparison::IsNumeric, '', null, false],
+    [Comparison::IsNumeric, ' ', null, false],
     [Comparison::IsNumeric, null, null, false],
     [Comparison::IsNumeric, true, null, false],
     [Comparison::IsNumeric, [], null, false],
