@@ -113,7 +113,7 @@ test( 'test isNotEmpty method', function (): void {
 
 test( 'test resolveIterator with different types', function (): void {
     // Test with array
-    $collection = Filtron::make( [1, 2, 3] );
+    $collection = $this->getSmallArrayCollection();
     expect( $collection->count() )->toBe( 3 );
 
     // Test with lazy closure
