@@ -11,8 +11,10 @@ use Countable;
 use Exception;
 use Filtron\Enums\Comparison;
 use Filtron\Enums\GroupRelation;
+use Filtron\Exceptions\DeserializationException;
 use Filtron\Exceptions\InvalidJsonException;
 use Filtron\Exceptions\QueryException;
+use Filtron\Serializer\JsonDeserializer;
 use Filtron\Support\FilterGroupBuilder;
 use Filtron\Support\ValueExtractor;
 use Generator;
@@ -22,6 +24,7 @@ use IteratorIterator;
 use JetBrains\PhpStorm\Language;
 use JsonException;
 use LimitIterator;
+use ReflectionException;
 use Traversable;
 
 /**
@@ -38,11 +41,11 @@ use Traversable;
 final readonly class Filtron implements Countable, IteratorAggregate {
 
     /**
-     * Private constructor - use static factory methods.
-     *
-     * @param Closure|iterable<mixed>                             $source     Data source - Closure for rewindable generators, or iterable
-     * @param array{field: string, direction: string}|null $sortConfig
-     */
+         * Private constructor - use static factory methods.
+         *
+         * @param Closure|iterable<mixed>                      $source     Data source - Closure for rewindable generators, or iterable
+         * @param array{field: string, direction: string}|null $sortConfig
+         */
     private function __construct(
         private Closure|iterable $source,
         private ?array $sortConfig = null
@@ -349,6 +352,51 @@ final readonly class Filtron implements Countable, IteratorAggregate {
     }
 
     /**
+     * Map each array item to a strongly-typed object using MapField attributes.
+     *
+     * This method deserializes array data into objects of the specified class,
+     * using the MapField attribute to control field mapping, validation, and error handling.
+     *
+     * Example:
+     * ```php
+     * class User {
+     *     #[MapField('user_id', required: true)]
+     *     public int $id;
+     *
+     *     #[MapField('user.name', trim: true)]
+     *     public string $name;
+     * }
+     *
+     * $users = Filtron::make($data)->mapToClass(User::class)->toArray();
+     * ```
+     *
+     * @template T of object
+     *
+     * @param class-string<T> $className The fully qualified class name to deserialize to
+     *
+     * @return self A new Filtron instance with mapped objects
+     *
+     * @throws DeserializationException If strict validation fails and onError is set to Throw
+     * @throws ReflectionException      If the class cannot be reflected
+     */
+    public function mapToClass( string $className ): self {
+        $currentSource = $this->source;
+
+        $newSource = function () use ( $currentSource, $className ): Generator {
+            foreach ( $this->resolveIterator( $currentSource ) as $key => $value ) {
+                // Ensure value is array
+                if ( ! \is_array( $value ) ) {
+                    throw new DeserializationException( \sprintf( 'Cannot deserialize non-array value to class "%s". Got: %s', $className, get_debug_type( $value ) ) );
+                }
+
+                yield $key => JsonDeserializer::deserialize( $className, $value );
+            }
+        };
+
+        return new self( $newSource, $this->sortConfig );
+    }
+
+    /**
      * Map and flatten nested arrays/iterables.
      *
      * Example: Extract all 'stories' from nested structure
@@ -390,6 +438,7 @@ final readonly class Filtron implements Countable, IteratorAggregate {
      * If the key doesn't exist, returns an empty collection.
      *
      * @param string $key The key to extract from the collection
+     *
      * @return self A new collection containing the value for the specified key, or empty if key not found
      */
     public function extractKey( string $key ): self {
@@ -398,9 +447,15 @@ final readonly class Filtron implements Countable, IteratorAggregate {
             $iterator = $this->resolveIterator( $currentSource );
 
             // Check if the key exists in the collection
-            foreach ($iterator as $k => $value) {
-                if ($k === $key) {
-                    yield $k => $value;
+            foreach ( $iterator as $k => $value ) {
+                if ( $k === $key ) {
+
+                    if ( is_iterable( $value ) ) {
+                        yield from $value;
+                    } else {
+                        yield $k => $value;
+                    }
+
                     return; // Stop after finding the first match
                 }
             }
