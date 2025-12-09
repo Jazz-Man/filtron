@@ -4,6 +4,8 @@ declare( strict_types=1 );
 
 namespace Filtron\Enums;
 
+use Filtron\Support\TypeValidator;
+
 /**
  * Supported scalar types for property type casting.
  */
@@ -25,6 +27,24 @@ enum Type: string {
             self::String => (string) $value,
             self::Bool => (bool) $value,
             self::Array => (array) $value,
+        };
+    }
+
+    /**
+     * Validate if value can be safely cast to this type.
+     * Returns true if value is valid, false otherwise.
+     */
+    public function validate( mixed $value ): bool {
+        if ( null === $value ) {
+            return true; // Nullable is handled separately
+        }
+
+        return match ( $this ) {
+            self::Int => TypeValidator::isInt( $value ),
+            self::Float => TypeValidator::isFloat( $value ),
+            self::String => TypeValidator::isString( $value ),
+            self::Bool => TypeValidator::isBool( $value ),
+            self::Array => TypeValidator::isArray( $value ),
         };
     }
 
