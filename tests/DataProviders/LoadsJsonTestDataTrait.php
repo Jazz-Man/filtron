@@ -41,4 +41,22 @@ trait LoadsJsonTestDataTrait {
 
         return self::$jsonDataCache['packages'];
     }
+
+    protected function getStoriesData(): Filtron {
+        if ( ! isset( self::$jsonDataCache['stories'] ) ) {
+            $json = file_get_contents( \dirname( __DIR__ ).'/data/stories.json' );
+            self::$jsonDataCache['stories'] = Filtron::fromJson( $json );
+        }
+
+        return self::$jsonDataCache['stories'];
+    }
+
+    protected function getStoryData(): Filtron {
+        if ( ! isset( self::$jsonDataCache['story'] ) ) {
+            $json = file_get_contents( \dirname( __DIR__ ).'/data/story.json' );
+            self::$jsonDataCache['story'] = Filtron::fromJson( $json );
+        }
+
+        return self::$jsonDataCache['story'];
+    }
 }
