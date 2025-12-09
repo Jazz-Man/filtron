@@ -4,9 +4,9 @@ declare( strict_types=1 );
 
 use Filtron\Enums\Comparison;
 use Filtron\Filtron;
-use Filtron\Tests\DataProviders\LoadsJsonTestData;
+use Filtron\Tests\DataProviders\LoadsJsonTestDataTrait;
 
-uses( LoadsJsonTestData::class );
+uses( LoadsJsonTestDataTrait::class );
 
 test( 'test fromJson with simple array data', function (): void {
     // Test with a simple array JSON

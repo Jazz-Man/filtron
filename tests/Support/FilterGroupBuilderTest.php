@@ -6,7 +6,7 @@ use Filtron\Enums\Comparison;
 use Filtron\Enums\GroupRelation;
 use Filtron\Filtron;
 use Filtron\Support\FilterGroupBuilder;
-use Filtron\Tests\ProvidesTestDataTrait;
+use Filtron\Tests\DataProviders\ProvidesTestDataTrait;
 
 uses( ProvidesTestDataTrait::class );
 

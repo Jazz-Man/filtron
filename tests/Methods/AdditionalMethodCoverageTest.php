@@ -3,7 +3,7 @@
 declare( strict_types=1 );
 
 use Filtron\Filtron;
-use Filtron\Tests\ProvidesTestDataTrait;
+use Filtron\Tests\DataProviders\ProvidesTestDataTrait;
 
 uses( ProvidesTestDataTrait::class );
 
