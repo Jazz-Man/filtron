@@ -15,6 +15,7 @@ use Filtron\Exceptions\DeserializationException;
 use Filtron\Exceptions\InvalidJsonException;
 use Filtron\Exceptions\QueryException;
 use Filtron\Serializer\JsonDeserializer;
+use Filtron\Serializer\DynamicDeserializer;
 use Filtron\Support\FilterGroupBuilder;
 use Filtron\Support\ValueExtractor;
 use Generator;
@@ -110,6 +111,71 @@ final readonly class Filtron implements Countable, IteratorAggregate {
                     $value
                 )
             );
+        };
+
+        return new self( $newSource, $this->sortConfig );
+    }
+
+    /**
+     * Map each array item to a dynamic stdClass object using programmatic configuration.
+     *
+     * This method provides an alternative to mapToClass() that doesn't require PHP classes
+     * with attributes. Instead, field mapping and validation is configured programmatically
+     * through an array. Perfect for dynamic scenarios where field selection is determined
+     * at runtime (e.g., by editors through UI).
+     *
+     * Example:
+     * ```php
+     * $config = [
+     *     'id' => [
+     *         'field' => 'user_id',
+     *         'type' => 'int',
+     *         'required' => true,
+     *         'strict' => true,
+     *     ],
+     *     'name' => [
+     *         'field' => 'user.profile.name',
+     *         'type' => 'string',
+     *         'trim' => true,
+     *         'default' => 'Unknown',
+     *     ],
+     * ];
+     *
+     * $users = Filtron::make($data)->mapToDynamic($config)->toArray();
+     * // Each item is stdClass with $user->id and $user->name
+     * ```
+     *
+     * @param array<string, array{
+     *     field: string,
+     *     type?: string,
+     *     required?: bool,
+     *     strict?: bool,
+     *     trim?: bool,
+     *     convertEmptyToNull?: bool,
+     *     default?: mixed,
+     *     onError?: ErrorStrategy
+     * }> $config Field configuration map where keys are property names
+     *
+     * @return self A new Filtron instance with stdClass objects
+     *
+     * @throws DeserializationException If validation fails
+     */
+    public function mapToDynamic( array $config ): self {
+        $currentSource = $this->source;
+        $newSource = function () use ( $currentSource, $config ): Generator {
+            foreach ( $this->resolveIterator( $currentSource ) as $key => $value ) {
+                // Ensure value is array
+                if ( ! \is_array( $value ) ) {
+                    throw new DeserializationException(
+                        \sprintf(
+                            'Cannot deserialize non-array value to stdClass. Got: %s',
+                            get_debug_type( $value )
+                        )
+                    );
+                }
+
+                yield $key => DynamicDeserializer::deserialize( $value, $config );
+            }
         };
 
         return new self( $newSource, $this->sortConfig );
