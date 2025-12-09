@@ -12,7 +12,8 @@ trait LoadsJsonTestData {
 
     protected function getPostsData(): Filtron {
         if ( ! isset( self::$jsonDataCache['posts'] ) ) {
-            $json = file_get_contents( __DIR__.'/data/dummy-posts-30.json' );
+
+            $json = file_get_contents( \dirname( __DIR__ ).'/data/dummy-posts-30.json' );
             $decoded = json_decode( $json, true );
             self::$jsonDataCache['posts'] = Filtron::make( $decoded['posts'] );
         }
@@ -24,7 +25,7 @@ trait LoadsJsonTestData {
         $key = "commits_{$file}";
 
         if ( ! isset( self::$jsonDataCache[$key] ) ) {
-            $json = file_get_contents( __DIR__."/data/{$file}" );
+            $json = file_get_contents( \dirname( __DIR__ )."/data/{$file}" );
             self::$jsonDataCache[$key] = Filtron::make( json_decode( $json, true ) );
         }
 
@@ -33,7 +34,7 @@ trait LoadsJsonTestData {
 
     protected function getPackagesData(): Filtron {
         if ( ! isset( self::$jsonDataCache['packages'] ) ) {
-            $json = file_get_contents( __DIR__.'/data/dummy-composer.lock' );
+            $json = file_get_contents( \dirname( __DIR__ ).'/data/dummy-composer.lock' );
             $decoded = json_decode( $json, true );
             self::$jsonDataCache['packages'] = Filtron::make( $decoded['packages'] ?? [] );
         }
