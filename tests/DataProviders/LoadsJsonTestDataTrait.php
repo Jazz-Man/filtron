@@ -6,7 +6,7 @@ namespace Filtron\Tests\DataProviders;
 
 use Filtron\Filtron;
 
-trait LoadsJsonTestData {
+trait LoadsJsonTestDataTrait {
 
     private static array $jsonDataCache = [];
 
