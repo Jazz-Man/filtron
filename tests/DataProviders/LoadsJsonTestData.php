@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Filtron\Tests;
+namespace Filtron\Tests\DataProviders;
 
 use Filtron\Filtron;
 
