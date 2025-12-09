@@ -4,7 +4,7 @@ declare( strict_types=1 );
 
 use Filtron\Enums\Comparison;
 use Filtron\Filtron;
-use Filtron\Tests\LoadsJsonTestData;
+use Filtron\Tests\DataProviders\LoadsJsonTestData;
 
 uses( LoadsJsonTestData::class );
 
