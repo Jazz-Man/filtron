@@ -6,7 +6,7 @@ namespace Filtron\Tests;
 
 use Filtron\Filtron;
 
-trait ProvidesTestData {
+trait ProvidesTestDataTrait {
 
     /**
          * Provides a simple collection with names and ages.

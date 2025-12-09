@@ -3,9 +3,9 @@
 declare( strict_types=1 );
 
 use Filtron\Filtron;
-use Filtron\Tests\ProvidesTestData;
+use Filtron\Tests\ProvidesTestDataTrait;
 
-uses( ProvidesTestData::class );
+uses( ProvidesTestDataTrait::class );
 
 test( 'test flatten method', function (): void {
     $collection = $this->getNestedArraysCollection();
