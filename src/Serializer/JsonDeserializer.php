@@ -5,7 +5,9 @@ declare( strict_types=1 );
 namespace Filtron\Serializer;
 
 use Filtron\Attributes\MapField;
+use Filtron\Enums\ErrorStrategy;
 use Filtron\Enums\Type;
+use Filtron\Exceptions\DeserializationException;
 use Filtron\Exceptions\InvalidArgument;
 use Filtron\Support\ValueExtractor;
 use ReflectionClass;
@@ -19,15 +21,16 @@ use ReflectionProperty;
 final class JsonDeserializer {
 
     /**
-         * @template T of object
-         *
-         * @param class-string<T> $className
-         *
-         * @return T
-         *
-         * @throws InvalidArgument
-         * @throws ReflectionException
-         */
+     * @template T of object
+     *
+     * @param class-string<T> $className
+     *
+     * @return T
+     *
+     * @throws InvalidArgument
+     * @throws DeserializationException
+     * @throws ReflectionException
+     */
     public static function deserialize( string $className, array $data ): object {
         try {
             $reflection = new ReflectionClass( $className );
@@ -47,9 +50,16 @@ final class JsonDeserializer {
             /** @var MapField $mapField */
             $mapField = $attributes[0]->newInstance();
 
-            $value = self::extractValue( $data, $mapField, $property );
-
-            $property->setValue( $instance, $value );
+            try {
+                $value = self::extractValue( $data, $mapField, $property, $className );
+                $property->setValue( $instance, $value );
+            } catch ( DeserializationException $e ) {
+                // Handle based on error strategy
+                if ( ErrorStrategy::Throw === $mapField->onError ) {
+                    throw $e;
+                }
+                // Skip or UseDefault already handled in extractValue
+            }
         }
 
         return $instance;
@@ -57,10 +67,26 @@ final class JsonDeserializer {
 
     /**
      * Extract and transform value from data array.
+     *
+     * @throws DeserializationException
      */
-    private static function extractValue( array $data, MapField $mapField, ReflectionProperty $property ): mixed {
+    private static function extractValue(
+        array $data,
+        MapField $mapField,
+        ReflectionProperty $property,
+        string $className
+    ): mixed {
         // Extract value using dot notation
         $value = ValueExtractor::get( $data, $mapField->field );
+
+        // Check if field is required
+        if ( $mapField->required && null === $value ) {
+            if ( ErrorStrategy::UseDefault === $mapField->onError && null !== $mapField->default ) {
+                return $mapField->default;
+            }
+
+            throw DeserializationException::requiredFieldMissing( $className, $mapField->field );
+        }
 
         // If value is null and we have default, use it
         if ( null === $value && null !== $mapField->default ) {
@@ -75,6 +101,29 @@ final class JsonDeserializer {
 
             if ( $mapField->convertEmptyToNull && '' === $value ) {
                 $value = null;
+            }
+        }
+
+        // Strict type validation
+        if ( $mapField->strict && null !== $value ) {
+            $type = $property->getType();
+
+            if ( $type instanceof ReflectionNamedType ) {
+                $scalarType = Type::tryFromName( $type->getName() );
+
+                if ( null !== $scalarType && ! $scalarType->validate( $value ) ) {
+                    // Type validation failed
+                    if ( ErrorStrategy::UseDefault === $mapField->onError && null !== $mapField->default ) {
+                        return $mapField->default;
+                    }
+
+                    throw DeserializationException::invalidType(
+                        $className,
+                        $mapField->field,
+                        $type->getName(),
+                        $value
+                    );
+                }
             }
         }
 
