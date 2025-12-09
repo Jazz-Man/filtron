@@ -382,6 +382,35 @@ final readonly class Filtron implements Countable, IteratorAggregate {
     }
 
     /**
+     * Extract the value for a specific key from the collection.
+     *
+     * This is useful when the collection contains key-value pairs and you want
+     * to extract the value associated with a specific key (e.g., 'stories').
+     * If the key exists, returns a new collection with the value.
+     * If the key doesn't exist, returns an empty collection.
+     *
+     * @param string $key The key to extract from the collection
+     * @return self A new collection containing the value for the specified key, or empty if key not found
+     */
+    public function extractKey( string $key ): self {
+        $currentSource = $this->source;
+        $newSource = function () use ( $currentSource, $key ) {
+            $iterator = $this->resolveIterator( $currentSource );
+
+            // Check if the key exists in the collection
+            foreach ($iterator as $k => $value) {
+                if ($k === $key) {
+                    yield $k => $value;
+                    return; // Stop after finding the first match
+                }
+            }
+            // If key not found, we don't yield anything, creating an empty collection
+        };
+
+        return new self( $newSource, $this->sortConfig );
+    }
+
+    /**
      * Flatten nested arrays to specified depth.
      */
     public function flatten( int $depth = 1 ): self {
