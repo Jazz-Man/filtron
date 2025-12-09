@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Filtron\Serializer;
 
 use Filtron\Attributes\MapField;
+use Filtron\Enums\Type;
 use Filtron\Exceptions\InvalidArgument;
 use Filtron\Support\ValueExtractor;
 use ReflectionClass;
@@ -97,15 +98,8 @@ final class JsonDeserializer {
             return $value;
         }
 
-        $typeName = $type->getName();
+        $scalarType = Type::tryFromName( $type->getName() );
 
-        return match ( $typeName ) {
-            'int' => (int) $value,
-            'float' => (float) $value,
-            'string' => (string) $value,
-            'bool' => (bool) $value,
-            'array' => (array) $value,
-            default => $value,
-        };
+        return $scalarType?->cast( $value ) ?? $value;
     }
 }
