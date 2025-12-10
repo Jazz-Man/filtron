@@ -13,6 +13,7 @@ use Filtron\Constants\WhereInterface;
 use Filtron\Enums\Comparison;
 use Filtron\Enums\GroupRelation;
 use Filtron\Exceptions\DeserializationException;
+use Filtron\Exceptions\InvalidArgument;
 use Filtron\Exceptions\InvalidJsonException;
 use Filtron\Exceptions\QueryException;
 use Filtron\Serializer\DynamicDeserializer;
@@ -234,9 +235,15 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * @return self A new Filtron instance with mapped objects
      *
      * @throws DeserializationException If strict validation fails and onError is set to Throw
+     * @throws InvalidArgument      If the class cannot be reflected
      * @throws ReflectionException      If the class cannot be reflected
      */
     public function mapToClass( string $className ): self {
+        
+        if ( ! class_exists( $className ) ) {
+            throw new InvalidArgument( \sprintf( 'Class "%s" does not exist', $className ) );
+        }
+        
         $currentSource = $this->source;
 
         $newSource = function () use ( $currentSource, $className ): Generator {
@@ -258,6 +265,14 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * Example: Extract all 'stories' from nested structure
      * ->flatMap(fn($item) => $item['stories'] ?? [])
+     *
+     * @param callable(mixed $value, mixed $key): iterable|mixed $callback Callback function that transforms each element.
+     *    - Receives:
+     *        - mixed $value: The current element value
+     *        - mixed $key: The current element key
+     *    - Returns:
+     *        - iterable: Will be flattened (yielded from)
+     *        - mixed: Will be yielded as is
      */
     public function flatMap( callable $callback ): self {
         $currentSource = $this->source;
