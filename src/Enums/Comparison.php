@@ -6,6 +6,7 @@ namespace Filtron\Enums;
 
 use Filtron\Constants\ComparisonConstants;
 use Filtron\Exceptions\QueryException;
+use Filtron\Support\TypeValidator;
 use JetBrains\PhpStorm\ExpectedValues;
 
 enum Comparison: string {
@@ -109,25 +110,25 @@ enum Comparison: string {
             self::GreaterThanOrEqual => $subject >= $reference,
             self::LesserThan => $subject < $reference,
             self::LesserThanOrEqual => $subject <= $reference,
-            self::Between => $subject >= $reference[0] && $subject <= $reference[1],
+            self::Between => TypeValidator::between( $subject, $reference[0], $reference[1] ),
             /* @phpstan-ignore-line */
-            self::NotBetween => $subject < $reference[0] || $subject > $reference[1],
+            self::NotBetween => ! TypeValidator::between( $subject, $reference[0], $reference[1] ),
             /* @phpstan-ignore-line */
-            self::In => \in_array( $subject, $reference, self::isSingleValue( $subject ) ),
+            self::In => TypeValidator::inArray( $subject, $reference, self::isSingleValue( $subject ) ),
             /* @phpstan-ignore-line */
-            self::NotIn => ! \in_array( $subject, $reference, self::isSingleValue( $subject ) ),
+            self::NotIn => ! TypeValidator::inArray( $subject, $reference, self::isSingleValue( $subject ) ),
             /* @phpstan-ignore-line */
-            self::Regexp => \is_string( $subject ) && 1 === preg_match( $reference, $subject ),
+            self::Regexp => TypeValidator::matchesRegex( $subject, $reference ),
             /* @phpstan-ignore-line */
-            self::NotRegexp => \is_string( $subject ) && 1 !== preg_match( $reference, $subject ),
+            self::NotRegexp => ! TypeValidator::matchesRegex( $subject, $reference ),
             /* @phpstan-ignore-line */
-            self::Contains => \is_string( $subject ) && str_contains( $subject, $reference ),
+            self::Contains => TypeValidator::contains( $subject, $reference ),
             /* @phpstan-ignore-line */
-            self::NotContain => \is_string( $subject ) && ! str_contains( $subject, $reference ),
+            self::NotContain => ! TypeValidator::contains( $subject, $reference ),
             /* @phpstan-ignore-line */
-            self::StartsWith => \is_string( $subject ) && str_starts_with( $subject, $reference ),
+            self::StartsWith => TypeValidator::startsWith( $subject, $reference ),
             /* @phpstan-ignore-line */
-            self::EndsWith => \is_string( $subject ) && str_ends_with( $subject, $reference ),
+            self::EndsWith => TypeValidator::endsWith( $subject, $reference ),
             /* @phpstan-ignore-line */
 
             // Null checks
@@ -135,12 +136,12 @@ enum Comparison: string {
             self::IsNotNull => null !== $subject,
 
             // Number type checks
-            self::IsInt => false !== filter_var( $subject, FILTER_VALIDATE_INT ) && ! \is_bool( $subject ),
-            self::IsFloat => false !== filter_var( $subject, FILTER_VALIDATE_FLOAT ) && ! \is_bool( $subject ),
-            self::IsNumeric => is_numeric( $subject ) || ( \is_string( $subject ) && is_numeric( trim( $subject ) ) ),
-            self::IsNotInt => false === filter_var( $subject, FILTER_VALIDATE_INT ) || \is_bool( $subject ),
-            self::IsNotFloat => false === filter_var( $subject, FILTER_VALIDATE_FLOAT ) || \is_bool( $subject ),
-            self::IsNotNumeric => ! ( is_numeric( $subject ) || ( \is_string( $subject ) && is_numeric( trim( $subject ) ) ) ),
+            self::IsInt => TypeValidator::isInt( $subject ),
+            self::IsFloat => TypeValidator::isFloat( $subject ),
+            self::IsNumeric => TypeValidator::isNumeric( $subject ),
+            self::IsNotInt => ! TypeValidator::isInt( $subject ),
+            self::IsNotFloat => ! TypeValidator::isFloat( $subject ),
+            self::IsNotNumeric => ! TypeValidator::isNumeric( $subject ),
         };
     }
 
@@ -152,32 +153,19 @@ enum Comparison: string {
     public function accept( mixed $reference ): void {
         match ( $this ) {
             self::Between,
-            self::NotBetween => match ( true ) {
-                ! \is_array( $reference ),
-                ! array_is_list( $reference ),
-                2 !== \count( $reference ) => throw QueryException::dueToInvalidBetween( $this->name ),
-                default => true,
-            },
+            self::NotBetween => TypeValidator::isValidBetweenArray( $reference )
+                || throw QueryException::dueToInvalidBetween( $this->name ),
             self::In,
-            self::NotIn => match ( true ) {
-                ! \is_array( $reference ) => throw QueryException::dueToInvalidIn( $this->name ),
-                default => true,
-            },
+            self::NotIn => \is_array( $reference )
+                || throw QueryException::dueToInvalidIn( $this->name ),
             self::Regexp,
-            self::NotRegexp => match ( true ) {
-                ! \is_string( $reference ),
-                '' === $reference,
-                false === @preg_match( $reference, '' ) => throw QueryException::dueToInvalidRegexp( $this->name ),
-                default => true,
-            },
+            self::NotRegexp => TypeValidator::isValidRegexPattern( $reference )
+                || throw QueryException::dueToInvalidRegexp( $this->name ),
             self::Contains,
             self::NotContain,
             self::StartsWith,
-            self::EndsWith => match ( true ) {
-                ! \is_string( $reference ),
-                '' === $reference => throw QueryException::dueToInvalidContainsString( $this->name ),
-                default => true,
-            },
+            self::EndsWith => ( \is_string( $reference ) && '' !== $reference )
+                || throw QueryException::dueToInvalidContainsString( $this->name ),
             // Type checks - no reference validation needed
             self::IsNull,
             self::IsNotNull,
