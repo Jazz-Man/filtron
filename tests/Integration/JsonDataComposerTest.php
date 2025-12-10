@@ -3,9 +3,9 @@
 declare( strict_types=1 );
 
 use Filtron\Enums\Comparison;
-use Filtron\Tests\LoadsJsonTestData;
+use Filtron\Tests\DataProviders\LoadsJsonTestDataTrait;
 
-uses( LoadsJsonTestData::class );
+uses( LoadsJsonTestDataTrait::class );
 
 test( 'test with composer.lock data', function (): void {
     $packages = $this->getPackagesData();
