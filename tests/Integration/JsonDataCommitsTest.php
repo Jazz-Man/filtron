@@ -4,9 +4,9 @@ declare( strict_types=1 );
 
 use Filtron\Enums\Comparison;
 use Filtron\Filtron;
-use Filtron\Tests\LoadsJsonTestData;
+use Filtron\Tests\DataProviders\LoadsJsonTestDataTrait;
 
-uses( LoadsJsonTestData::class );
+uses( LoadsJsonTestDataTrait::class );
 
 test( 'test with commits data', function (): void {
     $commitsCollection = $this->getCommitsData( 'commits-10-p1.json' );

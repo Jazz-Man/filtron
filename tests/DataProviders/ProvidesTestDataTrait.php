@@ -2,11 +2,11 @@
 
 declare( strict_types=1 );
 
-namespace Filtron\Tests;
+namespace Filtron\Tests\DataProviders;
 
 use Filtron\Filtron;
 
-trait ProvidesTestData {
+trait ProvidesTestDataTrait {
 
     /**
          * Provides a simple collection with names and ages.

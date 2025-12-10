@@ -3,6 +3,7 @@
 declare( strict_types=1 );
 
 use Filtron\Support\ValueExtractor;
+use Filtron\Tests\DataProviders\TestMagicClass;
 
 test( 'get() with simple path', function (): void {
     $data = [
@@ -130,21 +131,7 @@ test( 'has() with object properties', function (): void {
 } );
 
 test( 'has() with object properties using magic isset', function (): void {
-    // Create a class that uses magic __isset and __get
-    class TestMagicClass {
-        private array $data = [
-            'name' => 'John',
-            'age' => 30
-        ];
-
-        public function __isset(string $name): bool {
-            return isset($this->data[$name]);
-        }
-
-        public function __get(string $name) {
-            return $this->data[$name] ?? null;
-        }
-    }
+    
 
     $obj = new TestMagicClass();
 
