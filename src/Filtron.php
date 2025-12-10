@@ -104,18 +104,14 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      */
     public function where( string $field, Comparison $operator, mixed $value = null ): self {
         // Create new instance with CallbackFilterIterator wrapping current source
-        $currentSource = $this->source;
-        $newSource = function () use ( $currentSource, $field, $operator, $value ) {
-            $iterator = $this->resolveIterator( $currentSource );
 
-            return new CallbackFilterIterator(
-                $iterator,
-                static fn ( $item ) => $operator->compare(
-                    ValueExtractor::get( $item, $field ),
-                    $value
-                )
-            );
-        };
+        $newSource = fn () => new CallbackFilterIterator(
+            $this->resolveIterator( $this->source ),
+            static fn ( $item ) => $operator->compare(
+                ValueExtractor::get( $item, $field ),
+                $value
+            )
+        );
 
         return new self( $newSource, $this->sortConfig );
     }
@@ -235,15 +231,15 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * @return self A new Filtron instance with mapped objects
      *
      * @throws DeserializationException If strict validation fails and onError is set to Throw
-     * @throws InvalidArgument      If the class cannot be reflected
+     * @throws InvalidArgument          If the class cannot be reflected
      * @throws ReflectionException      If the class cannot be reflected
      */
     public function mapToClass( string $className ): self {
-        
+
         if ( ! class_exists( $className ) ) {
             throw new InvalidArgument( \sprintf( 'Class "%s" does not exist', $className ) );
         }
-        
+
         $currentSource = $this->source;
 
         $newSource = function () use ( $currentSource, $className ): Generator {
@@ -267,12 +263,6 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * ->flatMap(fn($item) => $item['stories'] ?? [])
      *
      * @param callable(mixed $value, mixed $key): iterable|mixed $callback Callback function that transforms each element.
-     *    - Receives:
-     *        - mixed $value: The current element value
-     *        - mixed $key: The current element key
-     *    - Returns:
-     *        - iterable: Will be flattened (yielded from)
-     *        - mixed: Will be yielded as is
      */
     public function flatMap( callable $callback ): self {
         $currentSource = $this->source;
