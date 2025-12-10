@@ -6,9 +6,9 @@ use Filtron\Enums\Comparison;
 use Filtron\Enums\GroupRelation;
 use Filtron\Filtron;
 use Filtron\Support\FilterGroupBuilder;
-use Filtron\Tests\ProvidesTestData;
+use Filtron\Tests\DataProviders\ProvidesTestDataTrait;
 
-uses( ProvidesTestData::class );
+uses( ProvidesTestDataTrait::class );
 
 test( 'FilterGroupBuilder helper methods work correctly', function (): void {
     $collection = $this->getFilterGroupBuilderCollection();
