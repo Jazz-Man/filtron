@@ -28,7 +28,7 @@
         "jetbrains/phpstorm-attributes": "^1.2",
         "pestphp/pest": "^4.1",
         "roave/security-advisories": "@dev",
-        "symfony/var-dumper": "^8.0"
+        "symfony/var-dumper": "^7.4"
     },
     "autoload": {
         "psr-4": {
@@ -41,8 +41,8 @@
         }
     },
     "scripts": {
-        "test": "pest --parallel",
-        "test:watch": "pest --watch",
+        "tests": "pest --parallel",
+        "tests:watch": "pest --watch",
         "coverage": "pest --coverage",
         "coverage:html": "pest --coverage-html coverage",
         "coverage:xml": "pest --coverage-xml coverage-xml"
