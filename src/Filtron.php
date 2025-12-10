@@ -9,20 +9,21 @@ use CallbackFilterIterator;
 use Closure;
 use Countable;
 use Exception;
+use Filtron\Constants\WhereInterface;
 use Filtron\Enums\Comparison;
 use Filtron\Enums\GroupRelation;
 use Filtron\Exceptions\DeserializationException;
 use Filtron\Exceptions\InvalidJsonException;
 use Filtron\Exceptions\QueryException;
-use Filtron\Serializer\JsonDeserializer;
 use Filtron\Serializer\DynamicDeserializer;
+use Filtron\Serializer\JsonDeserializer;
 use Filtron\Support\FilterGroupBuilder;
 use Filtron\Support\ValueExtractor;
+use Filtron\Traits\WhereTrait;
 use Generator;
 use Iterator;
 use IteratorAggregate;
 use IteratorIterator;
-use JetBrains\PhpStorm\Language;
 use JsonException;
 use LimitIterator;
 use ReflectionException;
@@ -39,14 +40,16 @@ use Traversable;
  * - Lazy: operations execute only during iteration
  * - Composable: SPL iterators chain naturally
  */
-final readonly class Filtron implements Countable, IteratorAggregate {
+final readonly class Filtron implements Countable, IteratorAggregate, WhereInterface {
+
+    use WhereTrait;
 
     /**
-         * Private constructor - use static factory methods.
-         *
-         * @param Closure|iterable<mixed>                      $source     Data source - Closure for rewindable generators, or iterable
-         * @param array{field: string, direction: string}|null $sortConfig
-         */
+     * Private constructor - use static factory methods.
+     *
+     * @param Closure|iterable<mixed>                      $source     Data source - Closure for rewindable generators, or iterable
+     * @param array{field: string, direction: string}|null $sortConfig
+     */
     private function __construct(
         private Closure|iterable $source,
         private ?array $sortConfig = null
@@ -166,12 +169,7 @@ final readonly class Filtron implements Countable, IteratorAggregate {
             foreach ( $this->resolveIterator( $currentSource ) as $key => $value ) {
                 // Ensure value is array
                 if ( ! \is_array( $value ) ) {
-                    throw new DeserializationException(
-                        \sprintf(
-                            'Cannot deserialize non-array value to stdClass. Got: %s',
-                            get_debug_type( $value )
-                        )
-                    );
+                    throw new DeserializationException( \sprintf( 'Cannot deserialize non-array value to stdClass. Got: %s', get_debug_type( $value ) ) );
                 }
 
                 yield $key => DynamicDeserializer::deserialize( $value, $config );
@@ -192,213 +190,6 @@ final readonly class Filtron implements Countable, IteratorAggregate {
         );
 
         return new self( $newSource, $this->sortConfig );
-    }
-
-    /**
-     * Filter where field is null.
-     *
-     * @throws QueryException
-     */
-    public function whereNull( string $field ): self {
-        return $this->where( $field, Comparison::IsNull );
-    }
-
-    /**
-     * Filter where field is not null.
-     *
-     * @throws QueryException
-     */
-    public function whereNotNull( string $field ): self {
-        return $this->where( $field, Comparison::IsNotNull );
-    }
-
-    /**
-     * Filter where field is in array.
-     *
-     * @throws QueryException
-     */
-    public function whereIn( string $field, array $values ): self {
-        return $this->where( $field, Comparison::In, $values );
-    }
-
-    /**
-     * Filter where field is not in array.
-     *
-     * @throws QueryException
-     */
-    public function whereNotIn( string $field, array $values ): self {
-        return $this->where( $field, Comparison::NotIn, $values );
-    }
-
-    /**
-     * Filter where field is between min and max.
-     *
-     * @throws QueryException
-     */
-    public function whereBetween( string $field, mixed $min, mixed $max ): self {
-        return $this->where( $field, Comparison::Between, [$min, $max] );
-    }
-
-    /**
-     * Filter where field is not between min and max.
-     *
-     * @throws QueryException
-     */
-    public function whereNotBetween( string $field, mixed $min, mixed $max ): self {
-        return $this->where( $field, Comparison::NotBetween, [$min, $max] );
-    }
-
-    /**
-     * Filter where field matches regular expression.
-     *
-     * @throws QueryException
-     */
-    public function whereRegexp( string $field, #[Language( 'regex' )] string $pattern ): self {
-        return $this->where( $field, Comparison::Regexp, $pattern );
-    }
-
-    /**
-     * Filter where field does not match regular expression.
-     *
-     * @throws QueryException
-     */
-    public function whereNotRegexp( string $field, #[Language( 'regex' )] string $pattern ): self {
-        return $this->where( $field, Comparison::NotRegexp, $pattern );
-    }
-
-    /**
-     * Filter where field contains substring.
-     *
-     * @throws QueryException
-     */
-    public function whereContains( string $field, string $substring ): self {
-        return $this->where( $field, Comparison::Contains, $substring );
-    }
-
-    /**
-     * Filter where field does not contain substring.
-     *
-     * @throws QueryException
-     */
-    public function whereNotContains( string $field, string $substring ): self {
-        return $this->where( $field, Comparison::NotContain, $substring );
-    }
-
-    /**
-     * Filter where field starts with substring.
-     *
-     * @throws QueryException
-     */
-    public function whereStartsWith( string $field, string $substring ): self {
-        return $this->where( $field, Comparison::StartsWith, $substring );
-    }
-
-    /**
-     * Filter where field ends with substring.
-     *
-     * @throws QueryException
-     */
-    public function whereEndsWith( string $field, string $substring ): self {
-        return $this->where( $field, Comparison::EndsWith, $substring );
-    }
-
-    /**
-     * Filter where field is integer.
-     *
-     * @throws QueryException
-     */
-    public function whereIsInt( string $field ): self {
-        return $this->where( $field, Comparison::IsInt );
-    }
-
-    /**
-     * Filter where field is float.
-     *
-     * @throws QueryException
-     */
-    public function whereIsFloat( string $field ): self {
-        return $this->where( $field, Comparison::IsFloat );
-    }
-
-    /**
-     * Filter where field is numeric.
-     *
-     * @throws QueryException
-     */
-    public function whereIsNumeric( string $field ): self {
-        return $this->where( $field, Comparison::IsNumeric );
-    }
-
-    /**
-     * Filter where field is not integer.
-     *
-     * @throws QueryException
-     */
-    public function whereIsNotInt( string $field ): self {
-        return $this->where( $field, Comparison::IsNotInt );
-    }
-
-    /**
-     * Filter where field is not float.
-     *
-     * @throws QueryException
-     */
-    public function whereIsNotFloat( string $field ): self {
-        return $this->where( $field, Comparison::IsNotFloat );
-    }
-
-    /**
-     * Filter where field is not numeric.
-     *
-     * @throws QueryException
-     */
-    public function whereIsNotNumeric( string $field ): self {
-        return $this->where( $field, Comparison::IsNotNumeric );
-    }
-
-    /**
-     * Filter where field is greater than value.
-     *
-     * @throws QueryException
-     */
-    public function whereGreaterThan( string $field, mixed $value ): self {
-        return $this->where( $field, Comparison::GreaterThan, $value );
-    }
-
-    /**
-     * Filter where field is greater than or equal to value.
-     *
-     * @throws QueryException
-     */
-    public function whereGreaterThanOrEqual( string $field, mixed $value ): self {
-        return $this->where( $field, Comparison::GreaterThanOrEqual, $value );
-    }
-
-    /**
-     * Filter where field is lesser than value.
-     *
-     * @throws QueryException
-     */
-    public function whereLesserThan( string $field, mixed $value ): self {
-        return $this->where( $field, Comparison::LesserThan, $value );
-    }
-
-    /**
-     * Filter where field is lesser than or equal to value.
-     *
-     * @throws QueryException
-     */
-    public function whereLesserThanOrEqual( string $field, mixed $value ): self {
-        return $this->where( $field, Comparison::LesserThanOrEqual, $value );
-    }
-
-    /**
-     * Filter where field is not equal to value.
-     *
-     * @throws QueryException
-     */
-    public function whereNotEquals( string $field, mixed $value ): self {
-        return $this->where( $field, Comparison::NotEquals, $value );
     }
 
     /**
