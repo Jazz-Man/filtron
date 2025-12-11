@@ -271,3 +271,45 @@ test('isDomain returns false for invalid domain names', function () {
     expect(TypeValidator::isDomain(''))->toBeFalse();
     expect(TypeValidator::isDomain(123))->toBeFalse();
 });
+
+test('isIntWithRange returns true for integers within range', function () {
+    expect(TypeValidator::isIntWithRange(5, 1, 10))->toBeTrue();
+    expect(TypeValidator::isIntWithRange(1, 1, 10))->toBeTrue(); // min boundary
+    expect(TypeValidator::isIntWithRange(10, 1, 10))->toBeTrue(); // max boundary
+    expect(TypeValidator::isIntWithRange(-5, -10, 0))->toBeTrue();
+});
+
+test('isIntWithRange returns false for integers outside range', function () {
+    expect(TypeValidator::isIntWithRange(0, 1, 10))->toBeFalse();
+    expect(TypeValidator::isIntWithRange(11, 1, 10))->toBeFalse();
+    expect(TypeValidator::isIntWithRange(5, null, 4))->toBeFalse(); // only max limit
+    expect(TypeValidator::isIntWithRange(5, 6, null))->toBeFalse(); // only min limit
+});
+
+test('isIntWithRange handles null range parameters', function () {
+    expect(TypeValidator::isIntWithRange(5, null, 10))->toBeTrue(); // no min limit
+    expect(TypeValidator::isIntWithRange(15, 10, null))->toBeTrue(); // no max limit
+    expect(TypeValidator::isIntWithRange(5, null, null))->toBeTrue(); // no limits
+    expect(TypeValidator::isIntWithRange('not_int', 1, 10))->toBeFalse(); // not an int
+});
+
+test('isFloatWithRange returns true for floats within range', function () {
+    expect(TypeValidator::isFloatWithRange(5.5, 1.0, 10.0))->toBeTrue();
+    expect(TypeValidator::isFloatWithRange(1.0, 1.0, 10.0))->toBeTrue(); // min boundary
+    expect(TypeValidator::isFloatWithRange(10.0, 1.0, 10.0))->toBeTrue(); // max boundary
+    expect(TypeValidator::isFloatWithRange(-5.5, -10.0, 0.0))->toBeTrue();
+});
+
+test('isFloatWithRange returns false for floats outside range', function () {
+    expect(TypeValidator::isFloatWithRange(0.5, 1.0, 10.0))->toBeFalse();
+    expect(TypeValidator::isFloatWithRange(10.5, 1.0, 10.0))->toBeFalse();
+    expect(TypeValidator::isFloatWithRange(5.5, null, 4.0))->toBeFalse(); // only max limit
+    expect(TypeValidator::isFloatWithRange(5.5, 6.0, null))->toBeFalse(); // only min limit
+});
+
+test('isFloatWithRange handles null range parameters', function () {
+    expect(TypeValidator::isFloatWithRange(5.5, null, 10.0))->toBeTrue(); // no min limit
+    expect(TypeValidator::isFloatWithRange(15.5, 10.0, null))->toBeTrue(); // no max limit
+    expect(TypeValidator::isFloatWithRange(5.5, null, null))->toBeTrue(); // no limits
+    expect(TypeValidator::isFloatWithRange('not_float', 1.0, 10.0))->toBeFalse(); // not a float
+});
