@@ -190,8 +190,8 @@ final class TypeValidator {
             return false;
         }
 
-        // Additional check: domain names should not contain spaces
-        if (str_contains($value, ' ')) {
+        // Additional checks: domain names should not be empty and should not contain spaces
+        if ($value === '' || str_contains($value, ' ')) {
             return false;
         }
 
