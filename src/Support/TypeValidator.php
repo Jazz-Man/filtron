@@ -133,6 +133,72 @@ final class TypeValidator {
     }
 
     // ============================================================================
+    // FILTER VALIDATION METHODS
+    // ============================================================================
+
+    /**
+     * Check if value is a valid email address using FILTER_VALIDATE_EMAIL.
+     */
+    public static function isEmail( mixed $value ): bool {
+        return \is_string( $value ) && false !== filter_var( $value, FILTER_VALIDATE_EMAIL );
+    }
+
+    /**
+     * Check if value is a valid URL using FILTER_VALIDATE_URL.
+     */
+    public static function isUrl( mixed $value ): bool {
+        return \is_string( $value ) && false !== filter_var( $value, FILTER_VALIDATE_URL );
+    }
+
+    /**
+     * Check if value is a valid IP address using FILTER_VALIDATE_IP.
+     */
+    public static function isIp( mixed $value ): bool {
+        return \is_string( $value ) && false !== filter_var( $value, FILTER_VALIDATE_IP );
+    }
+
+    /**
+     * Check if value is a valid MAC address using FILTER_VALIDATE_MAC.
+     */
+    public static function isMac( mixed $value ): bool {
+        return \is_string( $value ) && false !== filter_var( $value, FILTER_VALIDATE_MAC );
+    }
+
+    /**
+     * Check if value matches a given regular expression pattern using FILTER_VALIDATE_REGEXP.
+     */
+    public static function isRegexp( mixed $value, string $pattern ): bool {
+        if (!\is_string($value) || !\is_string($pattern)) {
+            return false;
+        }
+
+        // First check if the pattern itself is valid
+        if (false === @preg_match($pattern, '')) {
+            return false; // Invalid pattern
+        }
+
+        // Use FILTER_VALIDATE_REGEXP to validate if the value matches the pattern
+        $options = ['options' => ['regexp' => $pattern]];
+        return false !== filter_var($value, FILTER_VALIDATE_REGEXP, $options);
+    }
+
+    /**
+     * Check if value is a valid domain name using FILTER_VALIDATE_DOMAIN.
+     */
+    public static function isDomain( mixed $value ): bool {
+        if (!\is_string($value)) {
+            return false;
+        }
+
+        // Additional check: domain names should not contain spaces
+        if (str_contains($value, ' ')) {
+            return false;
+        }
+
+        return false !== filter_var( $value, FILTER_VALIDATE_DOMAIN );
+    }
+
+    // ============================================================================
     // REGEX PATTERN VALIDATION
     // ============================================================================
 

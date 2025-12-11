@@ -192,3 +192,82 @@ test('isValidRegexPattern returns false for invalid regex patterns', function ()
     expect(TypeValidator::isValidRegexPattern('not a pattern'))->toBeFalse();
     expect(TypeValidator::isValidRegexPattern(123))->toBeFalse();
 });
+
+test('isEmail returns true for valid emails', function () {
+    expect(TypeValidator::isEmail('test@example.com'))->toBeTrue();
+    expect(TypeValidator::isEmail('user.name+tag@example.co.uk'))->toBeTrue();
+    expect(TypeValidator::isEmail('user@sub.example.com'))->toBeTrue();
+});
+
+test('isEmail returns false for invalid emails', function () {
+    expect(TypeValidator::isEmail('invalid-email'))->toBeFalse();
+    expect(TypeValidator::isEmail('@example.com'))->toBeFalse();
+    expect(TypeValidator::isEmail('user@'))->toBeFalse();
+    expect(TypeValidator::isEmail(''))->toBeFalse();
+    expect(TypeValidator::isEmail(123))->toBeFalse();
+    expect(TypeValidator::isEmail([]))->toBeFalse();
+    expect(TypeValidator::isEmail(new stdClass()))->toBeFalse();
+});
+
+test('isUrl returns true for valid URLs', function () {
+    expect(TypeValidator::isUrl('https://example.com'))->toBeTrue();
+    expect(TypeValidator::isUrl('http://example.org'))->toBeTrue();
+    expect(TypeValidator::isUrl('ftp://files.example.com'))->toBeTrue();
+});
+
+test('isUrl returns false for invalid URLs', function () {
+    expect(TypeValidator::isUrl('not-a-url'))->toBeFalse();
+    expect(TypeValidator::isUrl('http://'))->toBeFalse();
+    expect(TypeValidator::isUrl(''))->toBeFalse();
+    expect(TypeValidator::isUrl(123))->toBeFalse();
+});
+
+test('isIp returns true for valid IP addresses', function () {
+    expect(TypeValidator::isIp('192.168.1.1'))->toBeTrue();
+    expect(TypeValidator::isIp('10.0.0.1'))->toBeTrue();
+    expect(TypeValidator::isIp('2001:0db8:85a3:0000:0000:8a2e:0370:7334'))->toBeTrue(); // IPv6
+});
+
+test('isIp returns false for invalid IP addresses', function () {
+    expect(TypeValidator::isIp('999.999.999.999'))->toBeFalse();
+    expect(TypeValidator::isIp('invalid-ip'))->toBeFalse();
+    expect(TypeValidator::isIp(''))->toBeFalse();
+    expect(TypeValidator::isIp(123))->toBeFalse();
+});
+
+test('isMac returns true for valid MAC addresses', function () {
+    expect(TypeValidator::isMac('00:11:22:33:44:55'))->toBeTrue();
+    expect(TypeValidator::isMac('aa:bb:cc:dd:ee:ff'))->toBeTrue();
+    expect(TypeValidator::isMac('AA:BB:CC:DD:EE:FF'))->toBeTrue();
+});
+
+test('isMac returns false for invalid MAC addresses', function () {
+    expect(TypeValidator::isMac('invalid-mac'))->toBeFalse();
+    expect(TypeValidator::isMac('00:11:22:33:44'))->toBeFalse(); // incomplete
+    expect(TypeValidator::isMac(''))->toBeFalse();
+    expect(TypeValidator::isMac(123))->toBeFalse();
+});
+
+test('isRegexp returns true when value matches pattern', function () {
+    expect(TypeValidator::isRegexp('hello', '/^h/'))->toBeTrue();
+    expect(TypeValidator::isRegexp('world', '/w.*d/'))->toBeTrue();
+});
+
+test('isRegexp returns false when value does not match pattern', function () {
+    expect(TypeValidator::isRegexp('hello', '/^w/'))->toBeFalse();
+    expect(TypeValidator::isRegexp('hello', '/^w.*$/'))->toBeFalse(); // value doesn't match pattern
+    expect(TypeValidator::isRegexp(123, '/^.*$/'))->toBeFalse(); // non-string value
+    expect(TypeValidator::isRegexp('hello', 123))->toBeFalse(); // non-string pattern
+});
+
+test('isDomain returns true for valid domain names', function () {
+    expect(TypeValidator::isDomain('example.com'))->toBeTrue();
+    expect(TypeValidator::isDomain('sub.example.com'))->toBeTrue();
+    expect(TypeValidator::isDomain('example'))->toBeTrue();
+});
+
+test('isDomain returns false for invalid domain names', function () {
+    expect(TypeValidator::isDomain('invalid domain'))->toBeFalse();
+    expect(TypeValidator::isDomain(''))->toBeFalse();
+    expect(TypeValidator::isDomain(123))->toBeFalse();
+});
