@@ -1,0 +1,191 @@
+<?php
+
+use Filtron\Support\TypeValidator;
+
+// Test the existing TypeValidator functionality before refactoring
+test('isInt returns true for valid integers', function () {
+    expect(TypeValidator::isInt(42))->toBeTrue();
+    expect(TypeValidator::isInt(0))->toBeTrue();
+    expect(TypeValidator::isInt(-42))->toBeTrue();
+    expect(TypeValidator::isInt('123'))->toBeTrue();
+    expect(TypeValidator::isInt('0'))->toBeTrue();
+    expect(TypeValidator::isInt('-123'))->toBeTrue();
+});
+
+test('isInt returns false for invalid integers', function () {
+    expect(TypeValidator::isInt('abc'))->toBeFalse();
+    expect(TypeValidator::isInt('12.3'))->toBeFalse();
+    expect(TypeValidator::isInt(''))->toBeFalse();
+    expect(TypeValidator::isInt([]))->toBeFalse();
+    expect(TypeValidator::isInt(new stdClass()))->toBeFalse();
+    expect(TypeValidator::isInt(true))->toBeFalse();
+    expect(TypeValidator::isInt(false))->toBeFalse();
+});
+
+test('isFloat returns true for valid floats', function () {
+    expect(TypeValidator::isFloat(42.5))->toBeTrue();
+    expect(TypeValidator::isFloat(0.0))->toBeTrue();
+    expect(TypeValidator::isFloat(-42.5))->toBeTrue();
+    expect(TypeValidator::isFloat('12.3'))->toBeTrue();
+    expect(TypeValidator::isFloat('0.0'))->toBeTrue();
+    expect(TypeValidator::isFloat('-12.3'))->toBeTrue();
+});
+
+test('isFloat returns false for invalid floats', function () {
+    expect(TypeValidator::isFloat('abc'))->toBeFalse();
+    expect(TypeValidator::isFloat('12.3.4'))->toBeFalse();
+    expect(TypeValidator::isFloat(''))->toBeFalse();
+    expect(TypeValidator::isFloat([]))->toBeFalse();
+    expect(TypeValidator::isFloat(new stdClass()))->toBeFalse();
+    expect(TypeValidator::isFloat(true))->toBeFalse();
+    expect(TypeValidator::isFloat(false))->toBeFalse();
+});
+
+test('isBool returns true for valid booleans', function () {
+    expect(TypeValidator::isBool(true))->toBeTrue();
+    expect(TypeValidator::isBool(false))->toBeTrue();
+    expect(TypeValidator::isBool('true'))->toBeTrue();
+    expect(TypeValidator::isBool('false'))->toBeTrue();
+    expect(TypeValidator::isBool('1'))->toBeTrue();
+    expect(TypeValidator::isBool('0'))->toBeTrue();
+    expect(TypeValidator::isBool('yes'))->toBeTrue();
+    expect(TypeValidator::isBool('no'))->toBeTrue();
+    expect(TypeValidator::isBool(1))->toBeTrue();
+    expect(TypeValidator::isBool(0))->toBeTrue();
+});
+
+test('isBool returns false for invalid booleans', function () {
+    expect(TypeValidator::isBool('maybe'))->toBeFalse();
+    expect(TypeValidator::isBool('2'))->toBeFalse();
+    expect(TypeValidator::isBool(''))->toBeFalse();
+    expect(TypeValidator::isBool([]))->toBeFalse();
+    expect(TypeValidator::isBool(new stdClass()))->toBeFalse();
+});
+
+test('isNumeric returns true for valid numeric values', function () {
+    expect(TypeValidator::isNumeric(42))->toBeTrue();
+    expect(TypeValidator::isNumeric(42.5))->toBeTrue();
+    expect(TypeValidator::isNumeric('123'))->toBeTrue();
+    expect(TypeValidator::isNumeric('12.3'))->toBeTrue();
+    expect(TypeValidator::isNumeric('0'))->toBeTrue();
+    expect(TypeValidator::isNumeric('-42'))->toBeTrue();
+});
+
+test('isNumeric returns false for non-numeric values', function () {
+    expect(TypeValidator::isNumeric('abc'))->toBeFalse();
+    expect(TypeValidator::isNumeric([]))->toBeFalse();
+    expect(TypeValidator::isNumeric(new stdClass()))->toBeFalse();
+    expect(TypeValidator::isNumeric(true))->toBeFalse();
+    expect(TypeValidator::isNumeric(false))->toBeFalse();
+});
+
+test('isString returns true for valid string values', function () {
+    expect(TypeValidator::isString('hello'))->toBeTrue();
+    expect(TypeValidator::isString(42))->toBeTrue();
+    expect(TypeValidator::isString(42.5))->toBeTrue();
+    expect(TypeValidator::isString(0))->toBeTrue();
+});
+
+test('isString returns false for boolean values', function () {
+    expect(TypeValidator::isString(true))->toBeFalse();
+    expect(TypeValidator::isString(false))->toBeFalse();
+});
+
+test('isString returns false for non-string values', function () {
+    expect(TypeValidator::isString([]))->toBeFalse();
+    expect(TypeValidator::isString(new stdClass()))->toBeFalse();
+});
+
+test('isArray returns true for arrays', function () {
+    expect(TypeValidator::isArray([]))->toBeTrue();
+    expect(TypeValidator::isArray([1, 2, 3]))->toBeTrue();
+});
+
+test('isArray returns false for non-arrays', function () {
+    expect(TypeValidator::isArray('string'))->toBeFalse();
+    expect(TypeValidator::isArray(42))->toBeFalse();
+    expect(TypeValidator::isArray(new stdClass()))->toBeFalse();
+});
+
+test('matchesRegex returns true for matching regex', function () {
+    expect(TypeValidator::matchesRegex('hello', '/^h/'))->toBeTrue();
+    expect(TypeValidator::matchesRegex('world', '/w.*d/'))->toBeTrue();
+});
+
+test('matchesRegex returns false for non-matching regex', function () {
+    expect(TypeValidator::matchesRegex('hello', '/^w/'))->toBeFalse();
+    expect(TypeValidator::matchesRegex(123, '/^h/'))->toBeFalse(); // Non-string should return false
+});
+
+test('contains returns true when subject contains needle', function () {
+    expect(TypeValidator::contains('hello world', 'world'))->toBeTrue();
+    expect(TypeValidator::contains('hello world', 'hello'))->toBeTrue();
+});
+
+test('contains returns false when subject does not contain needle', function () {
+    expect(TypeValidator::contains('hello world', 'universe'))->toBeFalse();
+    expect(TypeValidator::contains(123, 'hello'))->toBeFalse(); // Non-string should return false
+});
+
+test('startsWith returns true when subject starts with prefix', function () {
+    expect(TypeValidator::startsWith('hello world', 'hello'))->toBeTrue();
+    expect(TypeValidator::startsWith('world', 'w'))->toBeTrue();
+});
+
+test('startsWith returns false when subject does not start with prefix', function () {
+    expect(TypeValidator::startsWith('hello world', 'world'))->toBeFalse();
+    expect(TypeValidator::startsWith(123, 'h'))->toBeFalse(); // Non-string should return false
+});
+
+test('endsWith returns true when subject ends with suffix', function () {
+    expect(TypeValidator::endsWith('hello world', 'world'))->toBeTrue();
+    expect(TypeValidator::endsWith('hello', 'o'))->toBeTrue();
+});
+
+test('endsWith returns false when subject does not end with suffix', function () {
+    expect(TypeValidator::endsWith('hello world', 'hello'))->toBeFalse();
+    expect(TypeValidator::endsWith(123, 'o'))->toBeFalse(); // Non-string should return false
+});
+
+test('inArray returns true when value is in array', function () {
+    expect(TypeValidator::inArray('a', ['a', 'b', 'c']))->toBeTrue();
+    expect(TypeValidator::inArray(1, [1, 2, 3]))->toBeTrue();
+});
+
+test('inArray returns false when value is not in array', function () {
+    expect(TypeValidator::inArray('d', ['a', 'b', 'c']))->toBeFalse();
+    expect(TypeValidator::inArray(4, [1, 2, 3]))->toBeFalse();
+});
+
+test('between returns true when value is between min and max', function () {
+    expect(TypeValidator::between(5, 1, 10))->toBeTrue();
+    expect(TypeValidator::between(1, 1, 10))->toBeTrue(); // inclusive
+    expect(TypeValidator::between(10, 1, 10))->toBeTrue(); // inclusive
+});
+
+test('between returns false when value is not between min and max', function () {
+    expect(TypeValidator::between(0, 1, 10))->toBeFalse();
+    expect(TypeValidator::between(11, 1, 10))->toBeFalse();
+});
+
+test('isValidBetweenArray returns true for valid between arrays', function () {
+    expect(TypeValidator::isValidBetweenArray([1, 10]))->toBeTrue();
+    expect(TypeValidator::isValidBetweenArray(['a', 'z']))->toBeTrue();
+});
+
+test('isValidBetweenArray returns false for invalid between arrays', function () {
+    expect(TypeValidator::isValidBetweenArray([1]))->toBeFalse();
+    expect(TypeValidator::isValidBetweenArray([1, 2, 3]))->toBeFalse();
+    expect(TypeValidator::isValidBetweenArray('not array'))->toBeFalse();
+});
+
+test('isValidRegexPattern returns true for valid regex patterns', function () {
+    expect(TypeValidator::isValidRegexPattern('/test/'))->toBeTrue();
+    expect(TypeValidator::isValidRegexPattern('/^.*$/'))->toBeTrue();
+});
+
+test('isValidRegexPattern returns false for invalid regex patterns', function () {
+    expect(TypeValidator::isValidRegexPattern(''))->toBeFalse();
+    expect(TypeValidator::isValidRegexPattern('not a pattern'))->toBeFalse();
+    expect(TypeValidator::isValidRegexPattern(123))->toBeFalse();
+});
