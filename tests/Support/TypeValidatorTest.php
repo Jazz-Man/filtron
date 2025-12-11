@@ -313,3 +313,18 @@ test('isFloatWithRange handles null range parameters', function () {
     expect(TypeValidator::isFloatWithRange(5.5, null, null))->toBeTrue(); // no limits
     expect(TypeValidator::isFloatWithRange('not_float', 1.0, 10.0))->toBeFalse(); // not a float
 });
+
+test('between returns true when subject is between min and max (inclusive)', function () {
+    expect(TypeValidator::between(5, 1, 10))->toBeTrue();
+    expect(TypeValidator::between(1, 1, 10))->toBeTrue(); // inclusive min
+    expect(TypeValidator::between(10, 1, 10))->toBeTrue(); // inclusive max
+    expect(TypeValidator::between(5.5, 1.0, 10.0))->toBeTrue(); // floats
+    expect(TypeValidator::between(-1, -5, 5))->toBeTrue(); // negative numbers
+});
+
+test('between returns false when subject is not between min and max', function () {
+    expect(TypeValidator::between(0, 1, 10))->toBeFalse();
+    expect(TypeValidator::between(11, 1, 10))->toBeFalse();
+    expect(TypeValidator::between(5.5, 6.0, 10.0))->toBeFalse(); // float outside range
+    expect(TypeValidator::between('not_numeric', 1, 10))->toBeTrue(); // string comparison still works
+});
