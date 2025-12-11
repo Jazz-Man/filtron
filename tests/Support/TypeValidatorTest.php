@@ -41,23 +41,26 @@ test('isFloat returns false for invalid floats', function () {
     expect(TypeValidator::isFloat(false))->toBeFalse();
 });
 
-test('isBool returns true for valid booleans', function () {
+test('isBool returns true for valid booleans according to FILTER_VALIDATE_BOOLEAN', function () {
     expect(TypeValidator::isBool(true))->toBeTrue();
     expect(TypeValidator::isBool(false))->toBeTrue();
     expect(TypeValidator::isBool('true'))->toBeTrue();
     expect(TypeValidator::isBool('false'))->toBeTrue();
     expect(TypeValidator::isBool('1'))->toBeTrue();
     expect(TypeValidator::isBool('0'))->toBeTrue();
-    expect(TypeValidator::isBool('yes'))->toBeTrue();
-    expect(TypeValidator::isBool('no'))->toBeTrue();
-    expect(TypeValidator::isBool(1))->toBeTrue();
-    expect(TypeValidator::isBool(0))->toBeTrue();
+    expect(TypeValidator::isBool('yes'))->toBeTrue();  // FILTER_VALIDATE_BOOLEAN recognizes 'yes'
+    expect(TypeValidator::isBool('no'))->toBeTrue();   // FILTER_VALIDATE_BOOLEAN recognizes 'no'
+    expect(TypeValidator::isBool('on'))->toBeTrue();   // FILTER_VALIDATE_BOOLEAN recognizes 'on'
+    expect(TypeValidator::isBool('off'))->toBeTrue();  // FILTER_VALIDATE_BOOLEAN recognizes 'off'
+    expect(TypeValidator::isBool(''))->toBeTrue();     // FILTER_VALIDATE_BOOLEAN recognizes ''
+    expect(TypeValidator::isBool(1))->toBeFalse();     // Non-string values need to be handled differently
+    expect(TypeValidator::isBool(0))->toBeFalse();     // Non-string values need to be handled differently
 });
 
 test('isBool returns false for invalid booleans', function () {
     expect(TypeValidator::isBool('maybe'))->toBeFalse();
     expect(TypeValidator::isBool('2'))->toBeFalse();
-    expect(TypeValidator::isBool(''))->toBeFalse();
+    expect(TypeValidator::isBool('hello'))->toBeFalse();
     expect(TypeValidator::isBool([]))->toBeFalse();
     expect(TypeValidator::isBool(new stdClass()))->toBeFalse();
 });

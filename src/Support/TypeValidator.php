@@ -42,20 +42,37 @@ final class TypeValidator {
 
     /**
      * Check if value is valid bool or can be recognized as bool.
+     * Uses FILTER_VALIDATE_BOOLEAN which recognizes: "1", "true", "on", "yes" as true
+     * and "0", "false", "off", "no", "" as false. Other values return false.
      */
     public static function isBool( mixed $value ): bool {
-        if ( \is_bool( $value ) ) {
+        // For boolean inputs, return true directly since they are already valid
+        if (is_bool($value)) {
             return true;
         }
 
-        // Accept common bool representations
-        if ( \is_string( $value ) ) {
-            $lower = strtolower( trim( $value ) );
-
-            return \in_array( $lower, ['true', 'false', '1', '0', 'yes', 'no'], true );
+        // Check if the string representation is one of the valid boolean representations
+        // that FILTER_VALIDATE_BOOLEAN recognizes
+        if (is_string($value)) {
+            $normalized = strtolower(trim($value));
+            // Note: According to requirements, we should use FILTER_VALIDATE_BOOLEAN behavior
+            // which recognizes: "1", "true", "on", "yes" as true and "0", "false", "off", "no", "" as false
+            $validBoolStrings = ['1', 'true', 'on', 'yes', '0', 'false', 'off', 'no', ''];
+            return in_array($normalized, $validBoolStrings, true);
         }
 
-        return \is_int( $value ) && ( 0 === $value || 1 === $value );
+        // For non-string, non-boolean values, check if they can be converted to string and are valid
+        if (is_numeric($value)) {
+            // For numeric values, convert to string and check
+            $stringValue = (string)$value;
+            $normalized = strtolower(trim($stringValue));
+            $validBoolStrings = ['1', 'true', 'on', 'yes', '0', 'false', 'off', 'no'];
+
+            return in_array($normalized, $validBoolStrings, true);
+        }
+
+        // For objects and other types that can't be safely converted to string, return false
+        return false;
     }
 
     /**
