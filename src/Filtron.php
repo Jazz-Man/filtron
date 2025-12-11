@@ -11,6 +11,7 @@ use Countable;
 use Exception;
 use Filtron\Constants\WhereInterface;
 use Filtron\Enums\Comparison;
+use Filtron\Enums\ErrorStrategy;
 use Filtron\Enums\GroupRelation;
 use Filtron\Exceptions\DeserializationException;
 use Filtron\Exceptions\InvalidArgument;
@@ -19,6 +20,8 @@ use Filtron\Exceptions\QueryException;
 use Filtron\Serializer\DynamicDeserializer;
 use Filtron\Serializer\JsonDeserializer;
 use Filtron\Support\FilterGroupBuilder;
+use Filtron\Support\LoaderRegistry;
+use Filtron\Support\ValueExtractionContext;
 use Filtron\Support\ValueExtractor;
 use Filtron\Traits\WhereTrait;
 use Generator;
@@ -46,15 +49,33 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     use WhereTrait;
 
     /**
+     * Field configurations for external and regular fields.
+     *
+     * @var array<string, array>|null
+     */
+    private ?array $fieldConfigs;
+
+    /**
+     * Loader registry for external data sources.
+     */
+    private ?LoaderRegistry $loaderRegistry;
+
+    /**
      * Private constructor - use static factory methods.
      *
-     * @param Closure|iterable<mixed>                      $source     Data source - Closure for rewindable generators, or iterable
+     * @param Closure|iterable<mixed>                      $source       Data source - Closure for rewindable generators, or iterable
      * @param array{field: string, direction: string}|null $sortConfig
+     * @param array<string, array>|null                    $fieldConfigs
      */
     private function __construct(
         private Closure|iterable $source,
-        private ?array $sortConfig = null
-    ) {}
+        private ?array $sortConfig = null,
+        ?array $fieldConfigs = null,
+        ?LoaderRegistry $loaderRegistry = null
+    ) {
+        $this->fieldConfigs = $fieldConfigs;
+        $this->loaderRegistry = $loaderRegistry;
+    }
 
     /**
      * Create Filtron from array or iterable.
@@ -95,6 +116,40 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     }
 
     /**
+     * Configure field mappings including external data sources.
+     *
+     * @param array<string, array{
+     *     field: string,
+     *     type?: string,
+     *     required?: bool,
+     *     strict?: bool,
+     *     trim?: bool,
+     *     convertEmptyToNull?: bool,
+     *     default?: mixed,
+     *     onError?: ErrorStrategy,
+     *     external?: bool,
+     *     loader?: string|callable,
+     *     identifier?: string
+     * }> $config Field configuration array
+     * @param LoaderRegistry|null $registry Optional loader registry (creates new if not provided)
+     *
+     * @return self New Filtron instance with field configurations
+     */
+    public function withFieldConfigs(
+        array $config,
+        ?LoaderRegistry $registry = null
+    ): self {
+        $loaderRegistry = $registry ?? new LoaderRegistry();
+
+        return new self(
+            $this->source,
+            $this->sortConfig,
+            $config,
+            $loaderRegistry
+        );
+    }
+
+    /**
      * Filter items using field, operator, and value
      * Uses CallbackFilterIterator for SPL-based filtering.
      *
@@ -105,12 +160,22 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     public function where( string $field, Comparison $operator, mixed $value = null ): self {
         // Create new instance with CallbackFilterIterator wrapping current source
 
+        $fieldConfigs = $this->fieldConfigs;
+        $loaderRegistry = $this->loaderRegistry;
+
         $newSource = fn () => new CallbackFilterIterator(
             $this->resolveIterator( $this->source ),
-            static fn ( $item ) => $operator->compare(
-                ValueExtractor::get( $item, $field ),
-                $value
-            )
+            static function ( $item ) use ( $field, $operator, $value, $fieldConfigs, $loaderRegistry ) {
+                $context = null;
+
+                if ( null !== $fieldConfigs && null !== $loaderRegistry ) {
+                    $context = new ValueExtractionContext( $fieldConfigs, $loaderRegistry );
+                }
+
+                $fieldValue = ValueExtractor::get( $item, $field, null, '.', $context );
+
+                return $operator->compare( $fieldValue, $value );
+            }
         );
 
         return new self( $newSource, $this->sortConfig );
@@ -162,14 +227,16 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      */
     public function mapToDynamic( array $config ): self {
         $currentSource = $this->source;
-        $newSource = function () use ( $currentSource, $config ): Generator {
+        $loaderRegistry = $this->loaderRegistry;
+
+        $newSource = function () use ( $currentSource, $config, $loaderRegistry ): Generator {
             foreach ( $this->resolveIterator( $currentSource ) as $key => $value ) {
                 // Ensure value is array
                 if ( ! \is_array( $value ) ) {
                     throw new DeserializationException( \sprintf( 'Cannot deserialize non-array value to stdClass. Got: %s', get_debug_type( $value ) ) );
                 }
 
-                yield $key => DynamicDeserializer::deserialize( $value, $config );
+                yield $key => DynamicDeserializer::deserialize( $value, $config, $loaderRegistry );
             }
         };
 
@@ -262,7 +329,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * Example: Extract all 'stories' from nested structure
      * ->flatMap(fn($item) => $item['stories'] ?? [])
      *
-     * @param callable(mixed $value, mixed $key): iterable|mixed $callback Callback function that transforms each element.
+     * @param callable(mixed $value, mixed $key): iterable|mixed $callback callback function that transforms each element
      */
     public function flatMap( callable $callback ): self {
         $currentSource = $this->source;
@@ -288,7 +355,18 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * ->pluck('content.image.filename')
      */
     public function pluck( string $field ): self {
-        return $this->map( static fn ( $item ) => ValueExtractor::get( $item, $field ) );
+        $fieldConfigs = $this->fieldConfigs;
+        $loaderRegistry = $this->loaderRegistry;
+
+        return $this->map( static function ( $item ) use ( $field, $fieldConfigs, $loaderRegistry ) {
+            $context = null;
+
+            if ( null !== $fieldConfigs && null !== $loaderRegistry ) {
+                $context = new ValueExtractionContext( $fieldConfigs, $loaderRegistry );
+            }
+
+            return ValueExtractor::get( $item, $field, null, '.', $context );
+        } );
     }
 
     /**
@@ -352,11 +430,20 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * Example: ->select('id', 'name', 'content.image.filename')
      */
     public function select( string ...$fields ): self {
-        return $this->map( static function ( $item ) use ( $fields ) {
+        $fieldConfigs = $this->fieldConfigs;
+        $loaderRegistry = $this->loaderRegistry;
+
+        return $this->map( static function ( $item ) use ( $fields, $fieldConfigs, $loaderRegistry ) {
             $result = [];
 
+            $context = null;
+
+            if ( null !== $fieldConfigs && null !== $loaderRegistry ) {
+                $context = new ValueExtractionContext( $fieldConfigs, $loaderRegistry );
+            }
+
             foreach ( $fields as $field ) {
-                $result[$field] = ValueExtractor::get( $item, $field );
+                $result[$field] = ValueExtractor::get( $item, $field, null, '.', $context );
             }
 
             return $result;
@@ -411,10 +498,15 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * NOTE: Sorting requires materialization.
      */
     public function orderBy( string $field, string $direction = 'asc' ): self {
-        return new self( $this->source, [
-            'field' => $field,
-            'direction' => strtolower( $direction ) === 'desc' ? 'desc' : 'asc',
-        ] );
+        return new self(
+            $this->source,
+            [
+                'field' => $field,
+                'direction' => strtolower( $direction ) === 'desc' ? 'desc' : 'asc',
+            ],
+            $this->fieldConfigs,
+            $this->loaderRegistry
+        );
     }
 
     /**
@@ -563,11 +655,23 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
             return $this;
         }
 
+        // Prepare context for field extraction
+        $fieldConfigs = $this->fieldConfigs;
+        $loaderRegistry = $this->loaderRegistry;
+
         // Wrap in CallbackFilterIterator
         $currentSource = $this->source;
         $newSource = fn () => new CallbackFilterIterator(
             $this->resolveIterator( $currentSource ),
-            static fn ( $item ) => $builder->matches( $item )
+            static function ( $item ) use ( $builder, $fieldConfigs, $loaderRegistry ) {
+                $context = null;
+
+                if ( null !== $fieldConfigs && null !== $loaderRegistry ) {
+                    $context = new ValueExtractionContext( $fieldConfigs, $loaderRegistry );
+                }
+
+                return $builder->matches( $item, $context );
+            }
         );
 
         return new self( $newSource, $this->sortConfig );
@@ -607,9 +711,18 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         $direction = $this->sortConfig['direction'];
         $multiplier = 'asc' === $direction ? 1 : -1;
 
-        uasort( $items, static function ( $a, $b ) use ( $field, $multiplier ) {
-            $valueA = ValueExtractor::get( $a, $field );
-            $valueB = ValueExtractor::get( $b, $field );
+        $fieldConfigs = $this->fieldConfigs;
+        $loaderRegistry = $this->loaderRegistry;
+
+        uasort( $items, static function ( $a, $b ) use ( $field, $multiplier, $fieldConfigs, $loaderRegistry ) {
+            $context = null;
+
+            if ( null !== $fieldConfigs && null !== $loaderRegistry ) {
+                $context = new ValueExtractionContext( $fieldConfigs, $loaderRegistry );
+            }
+
+            $valueA = ValueExtractor::get( $a, $field, null, '.', $context );
+            $valueB = ValueExtractor::get( $b, $field, null, '.', $context );
 
             return $multiplier * ( $valueA <=> $valueB );
         } );
