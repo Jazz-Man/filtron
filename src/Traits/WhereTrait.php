@@ -31,6 +31,13 @@ trait WhereTrait {
     /**
      * @throws QueryException
      */
+    public function whereNotIn( string $field, array $values ): self {
+        return $this->where( $field, Comparison::NotIn, $values );
+    }
+
+    /**
+     * @throws QueryException
+     */
     public function whereBetween( string $field, mixed $min, mixed $max ): self {
         return $this->where( $field, Comparison::Between, [$min, $max] );
     }
@@ -62,6 +69,10 @@ trait WhereTrait {
      * @throws QueryException
      */
     public function whereIsFloat( string $field ): self {
+        return $this->where( $field, Comparison::IsFloat );
+    }
+    
+    public function whereFloat( string $field ): self {
         return $this->where( $field, Comparison::IsFloat );
     }
 
