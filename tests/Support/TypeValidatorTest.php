@@ -326,5 +326,10 @@ test('between returns false when subject is not between min and max', function (
     expect(TypeValidator::between(0, 1, 10))->toBeFalse();
     expect(TypeValidator::between(11, 1, 10))->toBeFalse();
     expect(TypeValidator::between(5.5, 6.0, 10.0))->toBeFalse(); // float outside range
-    expect(TypeValidator::between('not_numeric', 1, 10))->toBeTrue(); // string comparison still works
+    expect(TypeValidator::between('not_numeric', 1, 10))->toBeFalse(); // string comparison: 'not_numeric' converts to 0, so 0 is not between 1 and 10
+});
+
+test('between handles mixed string comparisons', function () {
+    expect(TypeValidator::between('b', 'a', 'c'))->toBeTrue(); // string comparison still works
+    expect(TypeValidator::between('x', 'a', 'c'))->toBeFalse(); // string comparison still works
 });

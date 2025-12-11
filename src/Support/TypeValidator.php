@@ -118,8 +118,61 @@ final class TypeValidator {
 
     /**
      * Check if value is between min and max (inclusive).
+     * For numeric values, uses appropriate numeric validation with range options.
+     * For non-numeric values, falls back to standard comparison.
      */
     public static function between( mixed $subject, mixed $min, mixed $max ): bool {
+        // Check if all values are numeric (int or float)
+        $subjectIsNumeric = is_numeric($subject);
+        $minIsNumeric = is_numeric($min);
+        $maxIsNumeric = is_numeric($max);
+
+        if ($subjectIsNumeric && $minIsNumeric && $maxIsNumeric) {
+            // Convert to numbers for proper numeric comparison
+            $subjectNum = $subject + 0; // This converts to int or float appropriately
+            $minNum = $min + 0;
+            $maxNum = $max + 0;
+
+            // Determine if we're working with integers or floats
+            $allInts = !is_float($subjectNum) && !is_float($minNum) && !is_float($maxNum) &&
+                       $subjectNum == (int)$subjectNum &&
+                       $minNum == (int)$minNum &&
+                       $maxNum == (int)$maxNum;
+
+            if ($allInts) {
+                // Use integer validation with range
+                $subjectInt = (int)$subjectNum;
+                $minInt = (int)$minNum;
+                $maxInt = (int)$maxNum;
+
+                // Validate that the subject is within the integer range
+                $options = [
+                    'options' => [
+                        'min_range' => $minInt,
+                        'max_range' => $maxInt
+                    ]
+                ];
+
+                return false !== filter_var($subjectInt, FILTER_VALIDATE_INT, $options);
+            } else {
+                // Use float validation with range
+                $subjectFloat = (float)$subjectNum;
+                $minFloat = (float)$minNum;
+                $maxFloat = (float)$maxNum;
+
+                // Validate that the subject is within the float range
+                $options = [
+                    'options' => [
+                        'min_range' => $minFloat,
+                        'max_range' => $maxFloat
+                    ]
+                ];
+
+                return false !== filter_var($subjectFloat, FILTER_VALIDATE_FLOAT, $options);
+            }
+        }
+
+        // For non-numeric values, use the original comparison
         return $subject >= $min && $subject <= $max;
     }
 
