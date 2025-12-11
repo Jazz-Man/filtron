@@ -261,37 +261,28 @@ final class TypeValidator {
      * Check if value is a valid integer within the specified range using FILTER_VALIDATE_INT with options.
      */
     public static function isIntWithRange( mixed $value, ?int $min = null, ?int $max = null ): bool {
-        // First check if the value is a valid integer
-        if ( false === filter_var( $value, FILTER_VALIDATE_INT ) ) {
-            return false;
-        }
-
-        // Set up options for range validation
-        $options = [];
-
-        if ( null !== $min ) {
-            $options['min_range'] = $min;
-        }
-
-        if ( null !== $max ) {
-            $options['max_range'] = $max;
-        }
-
-        // If no range constraints, just validate that it's an integer
-        if ( empty( $options ) ) {
-            return true;
-        }
-
-        // Apply range validation
-        return false !== filter_var( $value, FILTER_VALIDATE_INT, ['options' => $options] );
+        return self::validateNumericWithRange( $value, FILTER_VALIDATE_INT, $min, $max );
     }
 
     /**
      * Check if value is a valid float within the specified range using FILTER_VALIDATE_FLOAT with options.
      */
     public static function isFloatWithRange( mixed $value, ?float $min = null, ?float $max = null ): bool {
-        // First check if the value is a valid float
-        if ( false === filter_var( $value, FILTER_VALIDATE_FLOAT ) ) {
+        return self::validateNumericWithRange( $value, FILTER_VALIDATE_FLOAT, $min, $max );
+    }
+
+    /**
+     * Private helper method to validate numeric values with optional range constraints.
+     *
+     * @param mixed $value The value to validate
+     * @param int $filter The filter constant to use (FILTER_VALIDATE_INT or FILTER_VALIDATE_FLOAT)
+     * @param int|float|null $min The minimum value constraint
+     * @param int|float|null $max The maximum value constraint
+     * @return bool True if the value is valid and within range (if specified), false otherwise
+     */
+    private static function validateNumericWithRange( mixed $value, int $filter, mixed $min, mixed $max ): bool {
+        // First check if the value is a valid number according to the specified filter
+        if ( false === filter_var( $value, $filter ) ) {
             return false;
         }
 
@@ -306,13 +297,13 @@ final class TypeValidator {
             $options['max_range'] = $max;
         }
 
-        // If no range constraints, just validate that it's a float
+        // If no range constraints, just validate that it's the correct numeric type
         if ( empty( $options ) ) {
             return true;
         }
 
         // Apply range validation
-        return false !== filter_var( $value, FILTER_VALIDATE_FLOAT, ['options' => $options] );
+        return false !== filter_var( $value, $filter, ['options' => $options] );
     }
 
     // ============================================================================
