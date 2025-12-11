@@ -199,6 +199,64 @@ final class TypeValidator {
     }
 
     // ============================================================================
+    // RANGE VALIDATION METHODS
+    // ============================================================================
+
+    /**
+     * Check if value is a valid integer within the specified range using FILTER_VALIDATE_INT with options.
+     */
+    public static function isIntWithRange(mixed $value, ?int $min = null, ?int $max = null): bool {
+        // First check if the value is a valid integer
+        if (false === filter_var($value, FILTER_VALIDATE_INT)) {
+            return false;
+        }
+
+        // Set up options for range validation
+        $options = [];
+        if (null !== $min) {
+            $options['min_range'] = $min;
+        }
+        if (null !== $max) {
+            $options['max_range'] = $max;
+        }
+
+        // If no range constraints, just validate that it's an integer
+        if (empty($options)) {
+            return true;
+        }
+
+        // Apply range validation
+        return false !== filter_var($value, FILTER_VALIDATE_INT, ['options' => $options]);
+    }
+
+    /**
+     * Check if value is a valid float within the specified range using FILTER_VALIDATE_FLOAT with options.
+     */
+    public static function isFloatWithRange(mixed $value, ?float $min = null, ?float $max = null): bool {
+        // First check if the value is a valid float
+        if (false === filter_var($value, FILTER_VALIDATE_FLOAT)) {
+            return false;
+        }
+
+        // Set up options for range validation
+        $options = [];
+        if (null !== $min) {
+            $options['min_range'] = $min;
+        }
+        if (null !== $max) {
+            $options['max_range'] = $max;
+        }
+
+        // If no range constraints, just validate that it's a float
+        if (empty($options)) {
+            return true;
+        }
+
+        // Apply range validation
+        return false !== filter_var($value, FILTER_VALIDATE_FLOAT, ['options' => $options]);
+    }
+
+    // ============================================================================
     // REGEX PATTERN VALIDATION
     // ============================================================================
 
