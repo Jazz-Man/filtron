@@ -11,8 +11,8 @@ namespace Filtron\Support;
 final class TypeValidator {
 
     /**
-     * Check if value is valid integer or can be safely cast to int.
-     */
+         * Check if value is valid integer or can be safely cast to int.
+         */
     public static function isInt( mixed $value ): bool {
         return false !== filter_var( $value, FILTER_VALIDATE_INT ) && ! \is_bool( $value );
     }
@@ -36,7 +36,7 @@ final class TypeValidator {
      */
     public static function isString( mixed $value ): bool {
         return \is_string( $value )
-            || \is_numeric( $value )
+            || is_numeric( $value )
             || ( \is_object( $value ) && method_exists( $value, '__toString' ) );
     }
 
@@ -47,18 +47,19 @@ final class TypeValidator {
      */
     public static function isBool( mixed $value ): bool {
         // For boolean inputs, return true directly since they are already valid
-        if (is_bool($value)) {
+        if ( \is_bool( $value ) ) {
             return true;
         }
 
         // Check if the string representation is one of the valid boolean representations
         // that FILTER_VALIDATE_BOOLEAN recognizes
-        if (is_string($value)) {
-            $normalized = strtolower(trim($value));
+        if ( \is_string( $value ) ) {
+            $normalized = strtolower( trim( $value ) );
             // Note: According to requirements, we should use FILTER_VALIDATE_BOOLEAN behavior
             // which recognizes: "1", "true", "on", "yes" as true and "0", "false", "off", "no", "" as false
             $validBoolStrings = ['1', 'true', 'on', 'yes', '0', 'false', 'off', 'no', ''];
-            return in_array($normalized, $validBoolStrings, true);
+
+            return \in_array( $normalized, $validBoolStrings, true );
         }
 
         // For non-string, non-boolean values, return false since they are not string representations
@@ -123,53 +124,53 @@ final class TypeValidator {
      */
     public static function between( mixed $subject, mixed $min, mixed $max ): bool {
         // Check if all values are numeric (int or float)
-        $subjectIsNumeric = is_numeric($subject);
-        $minIsNumeric = is_numeric($min);
-        $maxIsNumeric = is_numeric($max);
+        $subjectIsNumeric = is_numeric( $subject );
+        $minIsNumeric = is_numeric( $min );
+        $maxIsNumeric = is_numeric( $max );
 
-        if ($subjectIsNumeric && $minIsNumeric && $maxIsNumeric) {
+        if ( $subjectIsNumeric && $minIsNumeric && $maxIsNumeric ) {
             // Convert to numbers for proper numeric comparison
             $subjectNum = $subject + 0; // This converts to int or float appropriately
             $minNum = $min + 0;
             $maxNum = $max + 0;
 
             // Determine if we're working with integers or floats
-            $allInts = !is_float($subjectNum) && !is_float($minNum) && !is_float($maxNum) &&
-                       $subjectNum == (int)$subjectNum &&
-                       $minNum == (int)$minNum &&
-                       $maxNum == (int)$maxNum;
+            $allInts = ! \is_float( $subjectNum ) && ! \is_float( $minNum ) && ! \is_float( $maxNum )
+                       && (int) $subjectNum === $subjectNum
+                       && (int) $minNum === $minNum
+                       && (int) $maxNum === $maxNum;
 
-            if ($allInts) {
+            if ( $allInts ) {
                 // Use integer validation with range
-                $subjectInt = (int)$subjectNum;
-                $minInt = (int)$minNum;
-                $maxInt = (int)$maxNum;
+                $subjectInt = (int) $subjectNum;
+                $minInt = (int) $minNum;
+                $maxInt = (int) $maxNum;
 
                 // Validate that the subject is within the integer range
                 $options = [
                     'options' => [
                         'min_range' => $minInt,
-                        'max_range' => $maxInt
-                    ]
+                        'max_range' => $maxInt,
+                    ],
                 ];
 
-                return false !== filter_var($subjectInt, FILTER_VALIDATE_INT, $options);
-            } else {
-                // Use float validation with range
-                $subjectFloat = (float)$subjectNum;
-                $minFloat = (float)$minNum;
-                $maxFloat = (float)$maxNum;
-
-                // Validate that the subject is within the float range
-                $options = [
-                    'options' => [
-                        'min_range' => $minFloat,
-                        'max_range' => $maxFloat
-                    ]
-                ];
-
-                return false !== filter_var($subjectFloat, FILTER_VALIDATE_FLOAT, $options);
+                return false !== filter_var( $subjectInt, FILTER_VALIDATE_INT, $options );
             }
+            // Use float validation with range
+            $subjectFloat = (float) $subjectNum;
+            $minFloat = (float) $minNum;
+            $maxFloat = (float) $maxNum;
+
+            // Validate that the subject is within the float range
+            $options = [
+                'options' => [
+                    'min_range' => $minFloat,
+                    'max_range' => $maxFloat,
+                ],
+            ];
+
+            return false !== filter_var( $subjectFloat, FILTER_VALIDATE_FLOAT, $options );
+
         }
 
         // For non-numeric values, use the original comparison
@@ -221,30 +222,31 @@ final class TypeValidator {
      * Check if value matches a given regular expression pattern using FILTER_VALIDATE_REGEXP.
      */
     public static function isRegexp( mixed $value, string $pattern ): bool {
-        if (!\is_string($value) || !\is_string($pattern)) {
+        if ( ! \is_string( $value ) ) {
             return false;
         }
 
         // First check if the pattern itself is valid
-        if (false === @preg_match($pattern, '')) {
+        if ( false === @preg_match( $pattern, '' ) ) {
             return false; // Invalid pattern
         }
 
         // Use FILTER_VALIDATE_REGEXP to validate if the value matches the pattern
         $options = ['options' => ['regexp' => $pattern]];
-        return false !== filter_var($value, FILTER_VALIDATE_REGEXP, $options);
+
+        return false !== filter_var( $value, FILTER_VALIDATE_REGEXP, $options );
     }
 
     /**
      * Check if value is a valid domain name using FILTER_VALIDATE_DOMAIN.
      */
     public static function isDomain( mixed $value ): bool {
-        if (!\is_string($value)) {
+        if ( ! \is_string( $value ) ) {
             return false;
         }
 
         // Additional checks: domain names should not be empty and should not contain spaces
-        if ($value === '' || str_contains($value, ' ')) {
+        if ( '' === $value || str_contains( $value, ' ' ) ) {
             return false;
         }
 
@@ -258,55 +260,59 @@ final class TypeValidator {
     /**
      * Check if value is a valid integer within the specified range using FILTER_VALIDATE_INT with options.
      */
-    public static function isIntWithRange(mixed $value, ?int $min = null, ?int $max = null): bool {
+    public static function isIntWithRange( mixed $value, ?int $min = null, ?int $max = null ): bool {
         // First check if the value is a valid integer
-        if (false === filter_var($value, FILTER_VALIDATE_INT)) {
+        if ( false === filter_var( $value, FILTER_VALIDATE_INT ) ) {
             return false;
         }
 
         // Set up options for range validation
         $options = [];
-        if (null !== $min) {
+
+        if ( null !== $min ) {
             $options['min_range'] = $min;
         }
-        if (null !== $max) {
+
+        if ( null !== $max ) {
             $options['max_range'] = $max;
         }
 
         // If no range constraints, just validate that it's an integer
-        if (empty($options)) {
+        if ( empty( $options ) ) {
             return true;
         }
 
         // Apply range validation
-        return false !== filter_var($value, FILTER_VALIDATE_INT, ['options' => $options]);
+        return false !== filter_var( $value, FILTER_VALIDATE_INT, ['options' => $options] );
     }
 
     /**
      * Check if value is a valid float within the specified range using FILTER_VALIDATE_FLOAT with options.
      */
-    public static function isFloatWithRange(mixed $value, ?float $min = null, ?float $max = null): bool {
+    public static function isFloatWithRange( mixed $value, ?float $min = null, ?float $max = null ): bool {
         // First check if the value is a valid float
-        if (false === filter_var($value, FILTER_VALIDATE_FLOAT)) {
+        if ( false === filter_var( $value, FILTER_VALIDATE_FLOAT ) ) {
             return false;
         }
 
         // Set up options for range validation
         $options = [];
-        if (null !== $min) {
+
+        if ( null !== $min ) {
             $options['min_range'] = $min;
         }
-        if (null !== $max) {
+
+        if ( null !== $max ) {
             $options['max_range'] = $max;
         }
 
         // If no range constraints, just validate that it's a float
-        if (empty($options)) {
+        if ( empty( $options ) ) {
             return true;
         }
 
         // Apply range validation
-        return false !== filter_var($value, FILTER_VALIDATE_FLOAT, ['options' => $options]);
+        return false !== filter_var( $value, FILTER_VALIDATE_FLOAT, ['options' => $options] );
     }
 
     // ============================================================================
