@@ -61,17 +61,8 @@ final class TypeValidator {
             return in_array($normalized, $validBoolStrings, true);
         }
 
-        // For non-string, non-boolean values, check if they can be converted to string and are valid
-        if (is_numeric($value)) {
-            // For numeric values, convert to string and check
-            $stringValue = (string)$value;
-            $normalized = strtolower(trim($stringValue));
-            $validBoolStrings = ['1', 'true', 'on', 'yes', '0', 'false', 'off', 'no'];
-
-            return in_array($normalized, $validBoolStrings, true);
-        }
-
-        // For objects and other types that can't be safely converted to string, return false
+        // For non-string, non-boolean values, return false since they are not string representations
+        // of booleans that FILTER_VALIDATE_BOOLEAN would process
         return false;
     }
 
