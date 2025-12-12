@@ -54,7 +54,8 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      */
     private function __construct(
         private Closure|iterable $source,
-        private ?array $sortConfig = null
+        private ?array $sortConfig = null,
+        private readonly ?array $fieldConfigs = null
     ) {}
 
     /**
@@ -64,6 +65,28 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      */
     public static function make( iterable $data ): self {
         return new self( $data );
+    }
+
+    /**
+     * Configure field mappings with FieldConfig instances.
+     *
+     * @param array<string, \Filtron\FieldConfig> $configs Field configurations indexed by name
+     *
+     * @return self New Filtron instance with configs
+     *
+     * @throws \Filtron\Exceptions\QueryException If any config value is not FieldConfig instance
+     */
+    public function withFieldConfigs(array $configs): self {
+        // Validate all values are FieldConfig instances
+        foreach ($configs as $key => $config) {
+            if (!$config instanceof \Filtron\FieldConfig) {
+                throw new \Filtron\Exceptions\QueryException(
+                    sprintf('All config values must be FieldConfig instances. Invalid config at key "%s"', $key)
+                );
+            }
+        }
+
+        return new self($this->source, $this->sortConfig, $configs);
     }
 
     /**
@@ -108,13 +131,17 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
 
         $newSource = fn () => new CallbackFilterIterator(
             $this->resolveIterator( $this->source ),
-            static fn ( $item ) => $operator->compare(
-                ValueExtractor::get( $item, $field ),
-                $value
-            )
+            function ( $item ) use ( $field, $operator, $value ) {
+                // Look up FieldConfig if field configs are available
+                $fieldConfig = $this->fieldConfigs[$field] ?? null;
+
+                $fieldValue = ValueExtractor::get( $item, $field, null, '.', $fieldConfig );
+
+                return $operator->compare( $fieldValue, $value );
+            }
         );
 
-        return new self( $newSource, $this->sortConfig );
+        return new self( $newSource, $this->sortConfig, $this->fieldConfigs );
     }
 
     /**
