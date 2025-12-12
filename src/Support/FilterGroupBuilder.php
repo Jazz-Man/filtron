@@ -15,7 +15,7 @@ use Filtron\Traits\WhereTrait;
  * Used internally by Filtron to collect filters within a group.
  */
 final class FilterGroupBuilder implements WhereInterface {
-    
+
     use WhereTrait;
 
     /**
@@ -41,7 +41,7 @@ final class FilterGroupBuilder implements WhereInterface {
     /**
      * Evaluate if an item matches this group's filters.
      */
-    public function matches( mixed $item ): bool {
+    public function matches( mixed $item, ?ValueExtractionContext $context = null ): bool {
         if ( empty( $this->filters ) ) {
             return true;
         }
@@ -49,10 +49,8 @@ final class FilterGroupBuilder implements WhereInterface {
         $results = [];
 
         foreach ( $this->filters as $filter ) {
-            $results[] = $filter->comparison->compare(
-                ValueExtractor::get( $item, $filter->field ),
-                $filter->values
-            );
+            $fieldValue = ValueExtractor::get( $item, $filter->field, null, '.', $context );
+            $results[] = $filter->comparison->compare( $fieldValue, $filter->values );
         }
 
         return match ( $this->relation ) {
