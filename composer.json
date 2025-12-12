@@ -37,7 +37,8 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Filtron\\Tests\\": "tests/"
+            "Filtron\\Tests\\": "tests/",
+            "Filtron\\Tests\\MockData\\": "tests/MockData/"
         }
     },
     "scripts": {
