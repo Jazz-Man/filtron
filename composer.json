@@ -41,7 +41,7 @@
         }
     },
     "scripts": {
-        "tests": "pest --parallel",
+        "tests": "pest --parallel --bail",
         "tests:watch": "pest --watch",
         "coverage": "pest --coverage",
         "coverage:html": "pest --coverage-html coverage",
