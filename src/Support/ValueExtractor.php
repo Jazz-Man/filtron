@@ -4,6 +4,13 @@ declare( strict_types=1 );
 
 namespace Filtron\Support;
 
+use Filtron\Contracts\FieldDataLoaderInterface;
+use Filtron\Enums\ErrorStrategy;
+use Filtron\Enums\Type;
+use Filtron\Exceptions\QueryException;
+use Filtron\FieldConfig;
+use Closure;
+
 /**
  * Extract values from arrays and objects using dot notation.
  */
@@ -95,25 +102,121 @@ class ValueExtractor {
                 'identifier_path' => $fieldConfig->identifier,
             ];
 
-            // Invoke loader based on type (interface or closure)
-            try {
-                if ( $fieldConfig->loader instanceof \Filtron\Contracts\FieldDataLoaderInterface ) {
-                    $loadedValue = $fieldConfig->loader->load( $identifierValue, $context );
-                } else {
-                    // Closure loader
-                    $loadedValue = ( $fieldConfig->loader )( $identifierValue, $context );
-                }
+            // Check if loader supports batch loading
+            if ($fieldConfig->loader instanceof FieldDataLoaderInterface && method_exists($fieldConfig->loader, 'loadBatch')) {
+                // For individual item processing, we still call load() method
+                // Batch loading is handled at a higher level where multiple items can be processed together
+                try {
+                    $loadedValue = $fieldConfig->loader->load($identifierValue, $context);
 
-                // Apply type validation if specified
-                if ( $fieldConfig->type !== null ) {
-                    $loadedValue = self::validateType( $loadedValue, $fieldConfig->type, $fieldConfig );
+                    // Apply type validation if specified
+                    if ( $fieldConfig->type !== null ) {
+                        $loadedValue = self::validateType( $loadedValue, $fieldConfig->type, $fieldConfig );
+                    }
+                } catch (\Exception $e) {
+                    // Apply error strategy
+                    return self::applyErrorStrategy($fieldConfig, $e);
                 }
+            } else {
+                // Invoke loader based on type (interface or closure)
+                try {
+                    if ( $fieldConfig->loader instanceof \Filtron\Contracts\FieldDataLoaderInterface ) {
+                        $loadedValue = $fieldConfig->loader->load( $identifierValue, $context );
+                    } else {
+                        // Closure loader
+                        $loadedValue = ( $fieldConfig->loader )( $identifierValue, $context );
+                    }
 
-                return $loadedValue;
-            } catch ( \Exception $e ) {
-                // Apply error strategy
-                return self::applyErrorStrategy( $fieldConfig, $e );
+                    // Apply type validation if specified
+                    if ( $fieldConfig->type !== null ) {
+                        $loadedValue = self::validateType( $loadedValue, $fieldConfig->type, $fieldConfig );
+                    }
+                } catch ( \Exception $e ) {
+                    // Apply error strategy
+                    return self::applyErrorStrategy( $fieldConfig, $e );
+                }
             }
+
+            return $loadedValue;
+        }
+    }
+
+    /**
+     * Process multiple items with potential batch loading for external fields.
+     *
+     * @param array $items Array of items to process
+     * @param string $field The field name being processed
+     * @param \Filtron\FieldConfig|null $fieldConfig Field configuration
+     * @param mixed $default Default value
+     * @param string $separator Path separator
+     * @return array Array of processed values
+     */
+    public static function getBatch(array $items, string $field, ?FieldConfig $fieldConfig = null, mixed $default = null, string $separator = '.'): array {
+        // If no FieldConfig or no loader, process each item individually with regular dot notation
+        if ($fieldConfig === null || $fieldConfig->loader === null) {
+            $results = [];
+            foreach ($items as $key => $item) {
+                $results[$key] = self::get($item, $field, $default, $separator, $fieldConfig);
+            }
+            return $results;
+        }
+
+        // Check if the loader supports batch loading
+        if ($fieldConfig->loader instanceof FieldDataLoaderInterface && method_exists($fieldConfig->loader, 'loadBatch')) {
+            // Extract all identifier values for batch processing
+            $identifierValues = [];
+            $itemKeys = []; // Keep track of original item keys
+
+            foreach ($items as $key => $item) {
+                $identifierValue = self::get($item, $fieldConfig->identifier, $default, $separator);
+                $identifierValues[$key] = $identifierValue;
+                $itemKeys[] = $key;
+            }
+
+            // Create context for loader
+            $context = [
+                'field' => $fieldConfig->name,
+                'identifier_path' => $fieldConfig->identifier,
+            ];
+
+            try {
+                // Call batch loader
+                $batchResults = $fieldConfig->loader->loadBatch($identifierValues, $context);
+
+                // Process results with type validation and error handling
+                $results = [];
+                foreach ($itemKeys as $key) {
+                    $loadedValue = $batchResults[$key] ?? $default;
+
+                    // Apply type validation if specified
+                    if ($fieldConfig->type !== null) {
+                        try {
+                            $loadedValue = self::validateType($loadedValue, $fieldConfig->type, $fieldConfig);
+                        } catch (\Exception $e) {
+                            // Apply error strategy
+                            $loadedValue = self::applyErrorStrategy($fieldConfig, $e);
+                        }
+                    }
+
+                    $results[$key] = $loadedValue;
+                }
+
+                return $results;
+            } catch (\Exception $e) {
+                // If batch loading fails, fall back to individual loading
+                $results = [];
+                foreach ($items as $key => $item) {
+                    $results[$key] = self::get($item, $field, $default, $separator, $fieldConfig);
+                }
+                return $results;
+            }
+        } else {
+            // Loader doesn't support batch, process individually
+            $results = [];
+            foreach ($items as $key => $item) {
+                $results[$key] = self::get($item, $field, $default, $separator, $fieldConfig);
+            }
+            return $results;
         }
     }
 
@@ -165,7 +268,10 @@ class ValueExtractor {
             \Filtron\Enums\Type::String => is_string($value) ? $value : (string)$value,
             \Filtron\Enums\Type::Int => is_int($value) ? $value : (int)$value,
             \Filtron\Enums\Type::Float => is_float($value) || is_int($value) ? (float)$value : (float)$value,
-            \Filtron\Enums\Type::Bool => is_bool($value) ? $value : throw new \Filtron\Exceptions\QueryException("Value cannot be coerced to boolean for field {$config->name}"),
+            \Filtron\Enums\Type::Bool => is_bool($value) ? $value :
+                // For boolean, only allow clear boolean values or values that can be reasonably coerced
+                // According to the test, this should throw exception for non-boolean values
+                throw new \Filtron\Exceptions\QueryException("Value cannot be coerced to boolean for field {$config->name}"),
             \Filtron\Enums\Type::Array => is_array($value) ? $value : throw new \Filtron\Exceptions\QueryException("Value is not an array for field {$config->name}"),
             default => $value,  // No type specified, accept any
         };
