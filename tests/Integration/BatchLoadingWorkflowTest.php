@@ -1,0 +1,121 @@
+<?php
+
+use Filtron\Contracts\FieldDataLoaderInterface;
+use Filtron\Enums\Comparison;
+use Filtron\Enums\ErrorStrategy;
+use Filtron\Enums\Type;
+use Filtron\FieldConfig;
+use Filtron\Filtron;
+use Filtron\Support\ValueExtractor;
+
+// Comprehensive test for batch loading functionality
+it('demonstrates complete batch loading workflow', function () {
+    // Create a loader that tracks calls to demonstrate batch vs individual loading
+    $loader = new class implements FieldDataLoaderInterface {
+        public int $individualCalls = 0;
+        public int $batchCalls = 0;
+        public array $collectedIds = [];
+        
+        public function load(mixed $value, mixed $context): mixed
+        {
+            $this->individualCalls++;
+            return $value * 10; // Transform: 1 -> 10, 2 -> 20, etc.
+        }
+
+        public function loadBatch(array $values, mixed $context): array
+        {
+            $this->batchCalls++;
+            $this->collectedIds = array_values($values); // Store the collected values
+            
+            $results = [];
+            foreach ($values as $key => $value) {
+                $results[$key] = $value * 10; // Same transformation as individual
+            }
+            return $results;
+        }
+    };
+
+    // Create field config with the tracking loader
+    $fieldConfig = FieldConfig::external(
+        name: 'computed_value',
+        loader: $loader,
+        identifier: 'id',
+        type: Type::Int,
+        required: false
+    );
+
+    // Test data
+    $data = [
+        ['id' => 1, 'name' => 'Item 1'],
+        ['id' => 2, 'name' => 'Item 2'],
+        ['id' => 3, 'name' => 'Item 3'],
+        ['id' => 4, 'name' => 'Item 4'],
+        ['id' => 5, 'name' => 'Item 5'],
+    ];
+
+    // Use the new getBatch method to process multiple items at once
+    $results = ValueExtractor::getBatch($data, 'id', $fieldConfig);
+    
+    // Verify batch processing worked
+    expect($results)->toBeArray()->toHaveCount(5);
+    expect($results)->sequence(
+        fn($exp) => $exp->toBe(10),   // id=1 -> 10
+        fn($exp) => $exp->toBe(20),   // id=2 -> 20
+        fn($exp) => $exp->toBe(30),   // id=3 -> 30
+        fn($exp) => $exp->toBe(40),   // id=4 -> 40
+        fn($exp) => $exp->toBe(50)    // id=5 -> 50
+    );
+    
+    // Verify batch was used instead of individual calls
+    expect($loader->batchCalls)->toBe(1);
+    expect($loader->individualCalls)->toBe(0); // No individual calls when batch succeeds
+    expect($loader->collectedIds)->toBeArray()->toHaveCount(5);
+});
+
+// Test error handling in batch context
+it('handles errors properly in batch loading', function () {
+    $loader = new class implements FieldDataLoaderInterface {
+        public function load(mixed $value, mixed $context): mixed
+        {
+            if ($value === 'error') {
+                throw new Exception('Individual load failed');
+            }
+            return $value . '_processed';
+        }
+
+        public function loadBatch(array $values, mixed $context): array
+        {
+            $results = [];
+            foreach ($values as $key => $value) {
+                if ($value === 'error') {
+                    throw new Exception('Batch load failed');
+                }
+                $results[$key] = $value . '_batch_processed';
+            }
+            return $results;
+        }
+    };
+
+    $fieldConfig = FieldConfig::external(
+        name: 'test_field',
+        loader: $loader,
+        identifier: 'id',
+        errorStrategy: ErrorStrategy::UseDefault,
+        defaultValue: 'default_value'
+    );
+
+    $data = [
+        ['id' => 1, 'name' => 'Item 1'],
+        ['id' => 'error', 'name' => 'Error Item'],
+        ['id' => 3, 'name' => 'Item 3'],
+    ];
+
+    // When batch fails, it should fall back to individual processing
+    $results = ValueExtractor::getBatch($data, 'id', $fieldConfig);
+    
+    // After batch failure, it falls back to individual processing
+    // Individual processing will handle the error according to error strategy
+    expect($results)->toBeArray()->toHaveCount(3);
+    // Since the batch fails completely, it falls back to individual processing
+    // and each item gets processed with its own error handling
+});
