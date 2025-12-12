@@ -49,4 +49,68 @@ final readonly class FieldConfig
             // For closure validation, we rely on proper PHPDoc in implementation
         }
     }
+
+    /**
+     * Create a FieldConfig for a regular field with dot notation.
+     *
+     * @param string $name The name of the field
+     * @param string|null $field The source field path using dot notation
+     * @param Type|null $type The type validation rule
+     * @param bool $required Whether the field is required
+     * @param mixed $defaultValue The default value to use when field is missing or invalid
+     * @param ErrorStrategy|null $errorStrategy Strategy for handling errors
+     * @return self
+     */
+    public static function regular(
+        string $name,
+        ?string $field = null,
+        ?Type $type = null,
+        bool $required = false,
+        mixed $defaultValue = null,
+        ?ErrorStrategy $errorStrategy = null
+    ): self {
+        return new self(
+            name: $name,
+            field: $field,
+            type: $type,
+            required: $required,
+            defaultValue: $defaultValue,
+            loader: null,
+            identifier: null,
+            errorStrategy: $errorStrategy
+        );
+    }
+
+    /**
+     * Create a FieldConfig for an external field with loader.
+     *
+     * @param string $name The name of the field
+     * @param \Filtron\Contracts\FieldDataLoaderInterface|callable $loader The external data loader
+     * @param string $identifier The identifier field path for external loaders
+     * @param Type|null $type The type validation rule
+     * @param bool $required Whether the field is required
+     * @param mixed $defaultValue The default value to use when field is missing or invalid
+     * @param ErrorStrategy|null $errorStrategy Strategy for handling errors
+     * @return self
+     */
+    public static function external(
+        string $name,
+        \Filtron\Contracts\FieldDataLoaderInterface|callable $loader,
+        string $identifier,
+        ?Type $type = null,
+        bool $required = false,
+        mixed $defaultValue = null,
+        ?ErrorStrategy $errorStrategy = null
+    ): self {
+        return new self(
+            name: $name,
+            field: null,
+            type: $type,
+            required: $required,
+            defaultValue: $defaultValue,
+            loader: $loader,
+            identifier: $identifier,
+            errorStrategy: $errorStrategy
+        );
+    }
 }
