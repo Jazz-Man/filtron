@@ -169,16 +169,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * // Each item is stdClass with $user->id and $user->name
      * ```
      *
-     * @param array<string, array{
-     *     field: string,
-     *     type?: string,
-     *     required?: bool,
-     *     strict?: bool,
-     *     trim?: bool,
-     *     convertEmptyToNull?: bool,
-     *     default?: mixed,
-     *     onError?: ErrorStrategy
-     * }> $config Field configuration map where keys are property names
+     * @param array<string, FieldConfig> $config Field configuration map where keys are property names
      *
      * @return self A new Filtron instance with stdClass objects
      *
