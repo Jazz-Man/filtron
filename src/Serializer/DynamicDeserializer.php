@@ -7,7 +7,9 @@ namespace Filtron\Serializer;
 use Filtron\Enums\ErrorStrategy;
 use Filtron\Enums\Type;
 use Filtron\Exceptions\DeserializationException;
+use Filtron\FieldConfig;
 use Filtron\Support\ValueExtractor;
+use InvalidArgumentException;
 use stdClass;
 
 /**
@@ -40,28 +42,19 @@ use stdClass;
 final class DynamicDeserializer {
 
     /**
-     * Deserialize array data to stdClass using programmatic configuration.
-     *
-     * @param array<string, mixed> $data Source data
-     * @param array<string, array{
-     *     field: string,
-     *     type?: string,
-     *     required?: bool,
-     *     strict?: bool,
-     *     trim?: bool,
-     *     convertEmptyToNull?: bool,
-     *     default?: mixed,
-     *     onError?: ErrorStrategy
-     * }> $config Field configuration map
-     *
-     * @throws DeserializationException
-     */
+         * Deserialize array data to stdClass using programmatic configuration.
+         *
+         * @param array<string, mixed>       $data   Source data
+         * @param array<string, FieldConfig> $config Field configuration map
+         *
+         * @throws DeserializationException
+         */
     public static function deserialize( array $data, array $config ): stdClass {
         $object = new stdClass();
 
         foreach ( $config as $propertyName => $fieldConfig ) {
             try {
-                $value = self::extractValue( $data, $propertyName, $fieldConfig );
+                $value = self::extractValue( data: $data, propertyName: $propertyName, fieldConfig: $fieldConfig );
 
                 // Set property on stdClass
                 $object->{$propertyName} = $value;
@@ -86,32 +79,78 @@ final class DynamicDeserializer {
     }
 
     /**
-     * Extract and validate value from data array.
+     * Convert array configuration to FieldConfig instances.
      *
-     * @param array<string, mixed> $fieldConfig
+     * @param array<string, array{
+     *     field: string,
+     *     type?: string,
+     *     required?: bool,
+     *     strict?: bool,
+     *     trim?: bool,
+     *     convertEmptyToNull?: bool,
+     *     default?: mixed,
+     *     onError?: ErrorStrategy
+     * }> $config Field configuration map
+     *
+     * @return array<string, FieldConfig> Array of FieldConfig instances indexed by field name
+     */
+    public static function convertToFieldConfigs( array $config ): array {
+        $fieldConfigs = [];
+
+        foreach ( $config as $propertyName => $fieldConfig ) {
+            // Extract configuration values
+            $fieldPath = $fieldConfig['field'] ?? null;
+            $typeName = $fieldConfig['type'] ?? null;
+            $required = $fieldConfig['required'] ?? false;
+            $default = $fieldConfig['default'] ?? null;
+            $errorStrategy = $fieldConfig['onError'] ?? null;
+
+            // Convert type name to Type enum
+            $type = null;
+
+            if ( null !== $typeName ) {
+                $type = Type::tryFromName( $typeName );
+
+                if ( null === $type ) {
+                    throw new InvalidArgumentException( "Invalid type name: {$typeName}" );
+                }
+            }
+
+            // Create FieldConfig instance
+            $fieldConfigs[$propertyName] = FieldConfig::regular(
+                name: $propertyName,
+                field: $fieldPath,
+                type: $type,
+                required: $required,
+                defaultValue: $default,
+                errorStrategy: $errorStrategy
+            );
+        }
+
+        return $fieldConfigs;
+    }
+
+    /**
+     * Extract and validate value from data array.
      *
      * @throws DeserializationException
      */
-    private static function extractValue( array $data, string $propertyName, array $fieldConfig ): mixed {
+    private static function extractValue( array $data, string $propertyName, FieldConfig $fieldConfig ): mixed {
         $field = $fieldConfig['field'];
-        $value = ValueExtractor::get( $data, $field );
+        $value = ValueExtractor::get( $data, $fieldConfig->field );
 
-        // Check if field is required
-        $required = $fieldConfig['required'] ?? false;
+        if ( $fieldConfig->required && null === $value ) {
 
-        if ( $required && null === $value ) {
-            $onError = $fieldConfig['onError'] ?? ErrorStrategy::UseDefault;
-
-            if ( ErrorStrategy::UseDefault === $onError && \array_key_exists( 'default', $fieldConfig ) ) {
-                return $fieldConfig['default'];
+            if ( $fieldConfig->hasUseDefault() ) {
+                return $fieldConfig->defaultValue;
             }
 
-            throw DeserializationException::requiredFieldMissing( 'stdClass', $field );
+            throw DeserializationException::requiredFieldMissing( 'stdClass', $fieldConfig->field );
         }
 
         // If value is null and we have default, use it
-        if ( null === $value && \array_key_exists( 'default', $fieldConfig ) ) {
-            return $fieldConfig['default'];
+        if ( null === $value && isset( $fieldConfig->defaultValue ) ) {
+            return $fieldConfig->defaultValue;
         }
 
         // Apply transformations
@@ -133,11 +172,10 @@ final class DynamicDeserializer {
             $scalarType = Type::tryFromName( $typeName );
 
             if ( null !== $scalarType && ! $scalarType->validate( $value ) ) {
-                $onError = $fieldConfig['onError'] ?? ErrorStrategy::UseDefault;
 
                 // Type validation failed
-                if ( ErrorStrategy::UseDefault === $onError && \array_key_exists( 'default', $fieldConfig ) ) {
-                    return $fieldConfig['default'];
+                if ( $fieldConfig->hasUseDefault() ) {
+                    return $fieldConfig->defaultValue;
                 }
 
                 throw DeserializationException::invalidType( 'stdClass', $field, $typeName, $value );
@@ -152,55 +190,5 @@ final class DynamicDeserializer {
         }
 
         return $value;
-    }
-
-    /**
-     * Convert array configuration to FieldConfig instances.
-     *
-     * @param array<string, array{
-     *     field: string,
-     *     type?: string,
-     *     required?: bool,
-     *     strict?: bool,
-     *     trim?: bool,
-     *     convertEmptyToNull?: bool,
-     *     default?: mixed,
-     *     onError?: ErrorStrategy
-     * }> $config Field configuration map
-     *
-     * @return array<string, \Filtron\FieldConfig> Array of FieldConfig instances indexed by field name
-     */
-    public static function convertToFieldConfigs(array $config): array {
-        $fieldConfigs = [];
-
-        foreach ($config as $propertyName => $fieldConfig) {
-            // Extract configuration values
-            $fieldPath = $fieldConfig['field'] ?? null;
-            $typeName = $fieldConfig['type'] ?? null;
-            $required = $fieldConfig['required'] ?? false;
-            $default = $fieldConfig['default'] ?? null;
-            $errorStrategy = $fieldConfig['onError'] ?? null;
-
-            // Convert type name to Type enum
-            $type = null;
-            if ($typeName !== null) {
-                $type = Type::tryFromName($typeName);
-                if ($type === null) {
-                    throw new \InvalidArgumentException("Invalid type name: $typeName");
-                }
-            }
-
-            // Create FieldConfig instance
-            $fieldConfigs[$propertyName] = \Filtron\FieldConfig::regular(
-                name: $propertyName,
-                field: $fieldPath,
-                type: $type,
-                required: $required,
-                defaultValue: $default,
-                errorStrategy: $errorStrategy
-            );
-        }
-
-        return $fieldConfigs;
     }
 }
