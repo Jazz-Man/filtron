@@ -102,39 +102,22 @@ class ValueExtractor {
                 'identifier_path' => $fieldConfig->identifier,
             ];
 
-            // Check if loader supports batch loading
-            if ($fieldConfig->loader instanceof FieldDataLoaderInterface && method_exists($fieldConfig->loader, 'loadBatch')) {
-                // For individual item processing, we still call load() method
-                // Batch loading is handled at a higher level where multiple items can be processed together
-                try {
-                    $loadedValue = $fieldConfig->loader->load($identifierValue, $context);
-
-                    // Apply type validation if specified
-                    if ( $fieldConfig->type !== null ) {
-                        $loadedValue = self::validateType( $loadedValue, $fieldConfig->type, $fieldConfig );
-                    }
-                } catch (\Exception $e) {
-                    // Apply error strategy
-                    return self::applyErrorStrategy($fieldConfig, $e);
+            // Invoke loader based on type (interface or closure)
+            try {
+                if ( $fieldConfig->loader instanceof \Filtron\Contracts\FieldDataLoaderInterface ) {
+                    $loadedValue = $fieldConfig->loader->load( $identifierValue, $context );
+                } else {
+                    // Closure loader
+                    $loadedValue = ( $fieldConfig->loader )( $identifierValue, $context );
                 }
-            } else {
-                // Invoke loader based on type (interface or closure)
-                try {
-                    if ( $fieldConfig->loader instanceof \Filtron\Contracts\FieldDataLoaderInterface ) {
-                        $loadedValue = $fieldConfig->loader->load( $identifierValue, $context );
-                    } else {
-                        // Closure loader
-                        $loadedValue = ( $fieldConfig->loader )( $identifierValue, $context );
-                    }
 
-                    // Apply type validation if specified
-                    if ( $fieldConfig->type !== null ) {
-                        $loadedValue = self::validateType( $loadedValue, $fieldConfig->type, $fieldConfig );
-                    }
-                } catch ( \Exception $e ) {
-                    // Apply error strategy
-                    return self::applyErrorStrategy( $fieldConfig, $e );
+                // Apply type validation if specified
+                if ( $fieldConfig->type !== null ) {
+                    $loadedValue = self::validateType( $loadedValue, $fieldConfig->type, $fieldConfig );
                 }
+            } catch ( \Exception $e ) {
+                // Apply error strategy
+                return self::applyErrorStrategy( $fieldConfig, $e );
             }
 
             return $loadedValue;
@@ -268,13 +251,43 @@ class ValueExtractor {
             \Filtron\Enums\Type::String => is_string($value) ? $value : (string)$value,
             \Filtron\Enums\Type::Int => is_int($value) ? $value : (int)$value,
             \Filtron\Enums\Type::Float => is_float($value) || is_int($value) ? (float)$value : (float)$value,
-            \Filtron\Enums\Type::Bool => is_bool($value) ? $value :
-                // For boolean, only allow clear boolean values or values that can be reasonably coerced
-                // According to the test, this should throw exception for non-boolean values
-                throw new \Filtron\Exceptions\QueryException("Value cannot be coerced to boolean for field {$config->name}"),
+            \Filtron\Enums\Type::Bool => self::validateBoolean($value, $config),
             \Filtron\Enums\Type::Array => is_array($value) ? $value : throw new \Filtron\Exceptions\QueryException("Value is not an array for field {$config->name}"),
             default => $value,  // No type specified, accept any
         };
+    }
+
+    /**
+     * Validate boolean value with appropriate coercion
+     *
+     * @param mixed $value The value to validate
+     * @param \Filtron\FieldConfig $config The field configuration
+     * @return bool The validated boolean value
+     * @throws \Filtron\Exceptions\QueryException on type validation failure
+     */
+    private static function validateBoolean(mixed $value, \Filtron\FieldConfig $config): bool {
+        if (is_bool($value)) {
+            return $value;
+        }
+
+        // Allow for common boolean representations
+        if (is_int($value) && in_array($value, [0, 1], true)) {
+            return (bool)$value;
+        }
+
+        // Allow for string representations of boolean
+        if (is_string($value)) {
+            $lowerValue = strtolower($value);
+            if (in_array($lowerValue, ['true', '1', 'yes', 'on'], true)) {
+                return true;
+            }
+            if (in_array($lowerValue, ['false', '0', 'no', 'off'], true)) {
+                return false;
+            }
+        }
+
+        // For strict boolean validation, throw exception for non-boolean values
+        throw new \Filtron\Exceptions\QueryException("Value cannot be coerced to boolean for field {$config->name}");
     }
 
     /**
