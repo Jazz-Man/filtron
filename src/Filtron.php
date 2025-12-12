@@ -11,6 +11,7 @@ use Countable;
 use Exception;
 use Filtron\Constants\WhereInterface;
 use Filtron\Enums\Comparison;
+use Filtron\Enums\ErrorStrategy;
 use Filtron\Enums\GroupRelation;
 use Filtron\Exceptions\DeserializationException;
 use Filtron\Exceptions\InvalidArgument;
