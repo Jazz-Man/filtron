@@ -51,11 +51,13 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @param Closure|iterable<mixed>                      $source     Data source - Closure for rewindable generators, or iterable
      * @param array{field: string, direction: string}|null $sortConfig
+     * @param array<int, array{field: string, operator: Comparison, value: mixed}> $queuedFilters
      */
     private function __construct(
         private Closure|iterable $source,
         private ?array $sortConfig = null,
-        private readonly ?array $fieldConfigs = null
+        private readonly ?array $fieldConfigs = null,
+        private array $queuedFilters = []
     ) {}
 
     /**
@@ -120,28 +122,22 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
 
     /**
      * Filter items using field, operator, and value
-     * Uses CallbackFilterIterator for SPL-based filtering.
+     * Queues filters for optimized application during iteration.
      *
      * @param string $field Field name (supports dot notation)
      *
      * @throws QueryException
      */
     public function where( string $field, Comparison $operator, mixed $value = null ): self {
-        // Create new instance with CallbackFilterIterator wrapping current source
+        // Queue the filter instead of immediately applying it
+        $queuedFilters = $this->queuedFilters;
+        $queuedFilters[] = [
+            'field' => $field,
+            'operator' => $operator,
+            'value' => $value
+        ];
 
-        $newSource = fn () => new CallbackFilterIterator(
-            $this->resolveIterator( $this->source ),
-            function ( $item ) use ( $field, $operator, $value ) {
-                // Look up FieldConfig if field configs are available
-                $fieldConfig = $this->fieldConfigs[$field] ?? null;
-
-                $fieldValue = ValueExtractor::get( $item, $field, null, '.', $fieldConfig );
-
-                return $operator->compare( $fieldValue, $value );
-            }
-        );
-
-        return new self( $newSource, $this->sortConfig, $this->fieldConfigs );
+        return new self( $this->source, $this->sortConfig, $this->fieldConfigs, $queuedFilters );
     }
 
     /**
@@ -189,8 +185,11 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * @throws DeserializationException If validation fails
      */
     public function mapToDynamic( array $config ): self {
+        // Convert array configuration to FieldConfig instances internally
+        $fieldConfigs = DynamicDeserializer::convertToFieldConfigs($config);
+
         $currentSource = $this->source;
-        $newSource = function () use ( $currentSource, $config ): Generator {
+        $newSource = function () use ( $currentSource, $config, $fieldConfigs ): Generator {
             foreach ( $this->resolveIterator( $currentSource ) as $key => $value ) {
                 // Ensure value is array
                 if ( ! \is_array( $value ) ) {
@@ -201,7 +200,8 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
             }
         };
 
-        return new self( $newSource, $this->sortConfig );
+        // Create a new Filtron instance with the field configs for consistent internal processing
+        return new self( $newSource, $this->sortConfig, $fieldConfigs );
     }
 
     /**
@@ -316,7 +316,12 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * ->pluck('content.image.filename')
      */
     public function pluck( string $field ): self {
-        return $this->map( static fn ( $item ) => ValueExtractor::get( $item, $field ) );
+        return $this->map( function ( $item ) use ( $field ) {
+            // Look up FieldConfig if field configs are available
+            $fieldConfig = $this->fieldConfigs[$field] ?? null;
+
+            return ValueExtractor::get( $item, $field, null, '.', $fieldConfig );
+        } );
     }
 
     /**
@@ -380,11 +385,14 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * Example: ->select('id', 'name', 'content.image.filename')
      */
     public function select( string ...$fields ): self {
-        return $this->map( static function ( $item ) use ( $fields ) {
+        return $this->map( function ( $item ) use ( $fields ) {
             $result = [];
 
             foreach ( $fields as $field ) {
-                $result[$field] = ValueExtractor::get( $item, $field );
+                // Look up FieldConfig if field configs are available
+                $fieldConfig = $this->fieldConfigs[$field] ?? null;
+
+                $result[$field] = ValueExtractor::get( $item, $field, null, '.', $fieldConfig );
             }
 
             return $result;
@@ -530,6 +538,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     /**
      * Get iterator for foreach support
      * This is where the magic happens - SPL chain + generators execute here.
+     * Applies queued filters in optimized order (regular before external) to reduce external loader calls.
      *
      * @return Traversable<int, mixed>
      *
@@ -537,6 +546,11 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      */
     public function getIterator(): Traversable {
         $iterator = $this->resolveIterator( $this->source );
+
+        // Apply queued filters in optimized order (regular before external)
+        if (!empty($this->queuedFilters)) {
+            $iterator = $this->applyOptimizedFilters($iterator, $this->queuedFilters);
+        }
 
         // If sorting required, must materialize
         if ( null !== $this->sortConfig ) {
@@ -593,12 +607,13 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
 
         // Wrap in CallbackFilterIterator
         $currentSource = $this->source;
+        $fieldConfigs = $this->fieldConfigs; // Capture fieldConfigs to use in closure
         $newSource = fn () => new CallbackFilterIterator(
             $this->resolveIterator( $currentSource ),
-            static fn ( $item ) => $builder->matches( $item )
+            fn ( $item ) => $builder->matches( $item, $fieldConfigs )
         );
 
-        return new self( $newSource, $this->sortConfig );
+        return new self( $newSource, $this->sortConfig, $this->fieldConfigs );
     }
 
     /**
@@ -626,6 +641,69 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     }
 
     /**
+     * Apply queued filters in optimized order (regular filters before external filters).
+     * This optimization reduces external loader calls by filtering the dataset with
+     * regular filters first, so fewer items need to have their external data loaded.
+     *
+     * @param Iterator $iterator
+     * @param array<int, array{field: string, operator: Comparison, value: mixed}> $filters
+     * @return Iterator
+     */
+    private function applyOptimizedFilters(Iterator $iterator, array $filters): Iterator {
+        // Separate regular and external filters
+        $regularFilters = [];
+        $externalFilters = [];
+
+        foreach ($filters as $filter) {
+            $field = $filter['field'];
+            // Check if this field has an external loader configured
+            $isExternal = isset($this->fieldConfigs[$field]) &&
+                         $this->fieldConfigs[$field] !== null &&
+                         $this->fieldConfigs[$field]->loader !== null;
+
+            if ($isExternal) {
+                $externalFilters[] = $filter;
+            } else {
+                $regularFilters[] = $filter;
+            }
+        }
+
+        // Apply regular filters first to reduce the dataset
+        $filteredIterator = $iterator;
+        foreach ($regularFilters as $filter) {
+            $filteredIterator = new CallbackFilterIterator(
+                $filteredIterator,
+                function ($item) use ($filter) {
+                    // Look up FieldConfig if field configs are available
+                    $fieldConfig = $this->fieldConfigs[$filter['field']] ?? null;
+
+                    $fieldValue = ValueExtractor::get($item, $filter['field'], null, '.', $fieldConfig);
+
+                    return $filter['operator']->compare($fieldValue, $filter['value']);
+                }
+            );
+        }
+
+        // Then apply external filters to the smaller dataset
+        // For now, continue with individual processing, but the architecture allows for future
+        // batch loading improvements that maintain lazy evaluation without materializing the full dataset
+        foreach ($externalFilters as $filter) {
+            $field = $filter['field'];
+            $fieldConfig = $this->fieldConfigs[$field] ?? null;
+
+            $filteredIterator = new CallbackFilterIterator(
+                $filteredIterator,
+                function ($item) use ($filter, $fieldConfig) {
+                    $fieldValue = ValueExtractor::get($item, $filter['field'], null, '.', $fieldConfig);
+                    return $filter['operator']->compare($fieldValue, $filter['value']);
+                }
+            );
+        }
+
+        return $filteredIterator;
+    }
+
+    /**
      * Apply sorting (requires materialization).
      */
     private function applySorting( Iterator $iterator ): Generator {
@@ -635,9 +713,12 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         $direction = $this->sortConfig['direction'];
         $multiplier = 'asc' === $direction ? 1 : -1;
 
-        uasort( $items, static function ( $a, $b ) use ( $field, $multiplier ) {
-            $valueA = ValueExtractor::get( $a, $field );
-            $valueB = ValueExtractor::get( $b, $field );
+        uasort( $items, function ( $a, $b ) use ( $field, $multiplier ) {
+            // Look up FieldConfig if field configs are available
+            $fieldConfig = $this->fieldConfigs[$field] ?? null;
+
+            $valueA = ValueExtractor::get( $a, $field, null, '.', $fieldConfig );
+            $valueB = ValueExtractor::get( $b, $field, null, '.', $fieldConfig );
 
             return $multiplier * ( $valueA <=> $valueB );
         } );
