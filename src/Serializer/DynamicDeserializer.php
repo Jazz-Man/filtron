@@ -4,12 +4,9 @@ declare( strict_types=1 );
 
 namespace Filtron\Serializer;
 
-use Exception;
 use Filtron\Enums\ErrorStrategy;
 use Filtron\Enums\Type;
 use Filtron\Exceptions\DeserializationException;
-use Filtron\Support\LoaderRegistry;
-use Filtron\Support\ValueExtractionContext;
 use Filtron\Support\ValueExtractor;
 use stdClass;
 
@@ -54,44 +51,17 @@ final class DynamicDeserializer {
          *     trim?: bool,
          *     convertEmptyToNull?: bool,
          *     default?: mixed,
-         *     onError?: ErrorStrategy,
-         *     external?: bool,
-         *     loader?: string|callable,
-         *     identifier?: string
+         *     onError?: ErrorStrategy
          * }> $config Field configuration map
-         * @param LoaderRegistry|null $loaderRegistry Optional loader registry for external fields
          *
          * @throws DeserializationException
          */
-    public static function deserialize(
-        array $data,
-        array $config,
-        ?LoaderRegistry $loaderRegistry = null
-    ): stdClass {
+    public static function deserialize( array $data, array $config ): stdClass {
         $object = new stdClass();
-
-        // Create context if we have external fields and a loader registry
-        $context = null;
-
-        if ( null !== $loaderRegistry ) {
-            $hasExternalFields = false;
-
-            foreach ( $config as $fieldConfig ) {
-                if ( true === ( $fieldConfig['external'] ?? false ) ) {
-                    $hasExternalFields = true;
-
-                    break;
-                }
-            }
-
-            if ( $hasExternalFields ) {
-                $context = new ValueExtractionContext( $config, $loaderRegistry );
-            }
-        }
 
         foreach ( $config as $propertyName => $fieldConfig ) {
             try {
-                $value = self::extractValue( $data, $propertyName, $fieldConfig, $context );
+                $value = self::extractValue( $data, $propertyName, $fieldConfig );
 
                 // Set property on stdClass
                 $object->{$propertyName} = $value;
@@ -118,67 +88,13 @@ final class DynamicDeserializer {
     /**
      * Extract and validate value from data array.
      *
-     * @param array<string, mixed>        $fieldConfig
-     * @param ValueExtractionContext|null $context     Optional context for external field resolution
+     * @param array<string, mixed> $fieldConfig
      *
      * @throws DeserializationException
      */
-    private static function extractValue(
-        array $data,
-        string $propertyName,
-        array $fieldConfig,
-        ?ValueExtractionContext $context = null
-    ): mixed {
-        // Check if it's an external field
-        if ( true === ( $fieldConfig['external'] ?? false ) ) {
-            // For external fields, we need to use the identifier to get the external data
-            $identifierPath = $fieldConfig['identifier'] ?? $fieldConfig['field'] ?? $propertyName;
-            $identifier = ValueExtractor::get( $data, $identifierPath );
-
-            // Get the loader
-            $loader = $fieldConfig['loader'] ?? null;
-
-            if ( \is_string( $loader ) && null !== $context ) {
-                // Get loader from registry by name
-                $loaderInstance = $context->loaderRegistry->getLoader( $loader );
-            } elseif ( \is_callable( $loader ) ) {
-                // Use the loader directly if it's a callable
-                $loaderInstance = $loader;
-            } else {
-                throw new DeserializationException( "Invalid loader configuration for field '{$propertyName}'. Expected string name or callable." );
-            }
-
-            // Load the value
-            $value = null;
-            $loadFailed = false;
-
-            try {
-                if ( \is_object( $loaderInstance ) && method_exists( $loaderInstance, 'load' ) ) {
-                    $value = $loaderInstance->load( $identifier );
-                } else {
-                    // If it's a callable, invoke it directly
-                    $value = $loaderInstance( $identifier );
-                }
-            } catch ( Exception $e ) {
-                $loadFailed = true;
-            }
-
-            // Handle loading failure according to error strategy
-            if ( $loadFailed ) {
-                $errorStrategy = $fieldConfig['onError'] ?? ErrorStrategy::UseDefault;
-
-                if ( ErrorStrategy::Throw === $errorStrategy ) {
-                    throw new DeserializationException( "External loader failed for field '{$propertyName}' with identifier '{$identifier}': ".$e->getMessage(), 0, $e );
-                }
-
-                // Use default value or null
-                $value = $fieldConfig['default'] ?? null;
-            }
-        } else {
-            // Regular field - extract using dot notation
-            $field = $fieldConfig['field'];
-            $value = ValueExtractor::get( $data, $field, null, '.', $context );
-        }
+    private static function extractValue( array $data, string $propertyName, array $fieldConfig ): mixed {
+        $field = $fieldConfig['field'];
+        $value = ValueExtractor::get( $data, $field );
 
         // Check if field is required
         $required = $fieldConfig['required'] ?? false;
@@ -190,7 +106,7 @@ final class DynamicDeserializer {
                 return $fieldConfig['default'];
             }
 
-            throw DeserializationException::requiredFieldMissing( 'stdClass', $fieldConfig['field'] ?? $propertyName );
+            throw DeserializationException::requiredFieldMissing( 'stdClass', $field );
         }
 
         // If value is null and we have default, use it
@@ -224,7 +140,7 @@ final class DynamicDeserializer {
                     return $fieldConfig['default'];
                 }
 
-                throw DeserializationException::invalidType( 'stdClass', $fieldConfig['field'] ?? $propertyName, $typeName, $value );
+                throw DeserializationException::invalidType( 'stdClass', $field, $typeName, $value );
             }
         }
 
