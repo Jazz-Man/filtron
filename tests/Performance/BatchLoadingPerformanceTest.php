@@ -52,7 +52,7 @@ it('should demonstrate batch loading optimization', function () {
     // This is necessary for the lazy evaluation and SPL iterator chain
     $result = Filtron::make($data)
         ->withFieldConfigs(['doubled_value' => $fieldConfig])
-        ->where('doubled_value', \Filtron\Enums\Comparison::Gt, 4) // Filter for values > 4 (so id 3,4,5 = doubled_value 6,8,10)
+        ->where('doubled_value', \Filtron\Enums\Comparison::GreaterThan, 4) // Filter for values > 4 (so id 3,4,5 = doubled_value 6,8,10)
         ->toArray();
 
     // With current architecture, individual calls are made for each item during filtering
