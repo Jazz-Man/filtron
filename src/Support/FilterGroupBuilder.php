@@ -40,8 +40,11 @@ final class FilterGroupBuilder implements WhereInterface {
 
     /**
      * Evaluate if an item matches this group's filters.
+     *
+     * @param mixed $item The item to evaluate
+     * @param array<string, \Filtron\FieldConfig>|null $fieldConfigs Optional field configurations for external data resolution
      */
-    public function matches( mixed $item ): bool {
+    public function matches( mixed $item, ?array $fieldConfigs = null ): bool {
         if ( empty( $this->filters ) ) {
             return true;
         }
@@ -49,8 +52,13 @@ final class FilterGroupBuilder implements WhereInterface {
         $results = [];
 
         foreach ( $this->filters as $filter ) {
+            // Look up FieldConfig if field configs are available
+            $fieldConfig = $fieldConfigs[$filter->field] ?? null;
+
+            $fieldValue = ValueExtractor::get( $item, $filter->field, null, '.', $fieldConfig );
+
             $results[] = $filter->comparison->compare(
-                ValueExtractor::get( $item, $filter->field ),
+                $fieldValue,
                 $filter->values
             );
         }
