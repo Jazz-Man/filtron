@@ -11,7 +11,6 @@ use Countable;
 use Exception;
 use Filtron\Constants\WhereInterface;
 use Filtron\Enums\Comparison;
-use Filtron\Enums\ErrorStrategy;
 use Filtron\Enums\GroupRelation;
 use Filtron\Exceptions\DeserializationException;
 use Filtron\Exceptions\InvalidArgument;
@@ -49,8 +48,8 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     /**
      * Private constructor - use static factory methods.
      *
-     * @param Closure|iterable<mixed>                      $source     Data source - Closure for rewindable generators, or iterable
-     * @param array{field: string, direction: string}|null $sortConfig
+     * @param Closure|iterable<mixed>                                              $source        Data source - Closure for rewindable generators, or iterable
+     * @param array{field: string, direction: string}|null                         $sortConfig
      * @param array<int, array{field: string, operator: Comparison, value: mixed}> $queuedFilters
      */
     private function __construct(
@@ -72,23 +71,21 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     /**
      * Configure field mappings with FieldConfig instances.
      *
-     * @param array<string, \Filtron\FieldConfig> $configs Field configurations indexed by name
+     * @param array<string, FieldConfig> $configs Field configurations indexed by name
      *
      * @return self New Filtron instance with configs
      *
-     * @throws \Filtron\Exceptions\QueryException If any config value is not FieldConfig instance
+     * @throws QueryException If any config value is not FieldConfig instance
      */
-    public function withFieldConfigs(array $configs): self {
+    public function withFieldConfigs( array $configs ): self {
         // Validate all values are FieldConfig instances
-        foreach ($configs as $key => $config) {
-            if (!$config instanceof \Filtron\FieldConfig) {
-                throw new \Filtron\Exceptions\QueryException(
-                    sprintf('All config values must be FieldConfig instances. Invalid config at key "%s"', $key)
-                );
+        foreach ( $configs as $key => $config ) {
+            if ( ! $config instanceof FieldConfig ) {
+                throw new QueryException( \sprintf( 'All config values must be FieldConfig instances. Invalid config at key "%s"', $key ) );
             }
         }
 
-        return new self($this->source, $this->sortConfig, $configs);
+        return new self( $this->source, $this->sortConfig, $configs );
     }
 
     /**
@@ -134,7 +131,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         $queuedFilters[] = [
             'field' => $field,
             'operator' => $operator,
-            'value' => $value
+            'value' => $value,
         ];
 
         return new self( $this->source, $this->sortConfig, $this->fieldConfigs, $queuedFilters );
@@ -174,10 +171,9 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * @throws DeserializationException If validation fails
      */
     public function mapToDynamic( array $fieldConfigs ): self {
-        
 
         $currentSource = $this->source;
-        $newSource = function () use ( $currentSource,  $fieldConfigs ): Generator {
+        $newSource = function () use ( $currentSource, $fieldConfigs ): Generator {
             foreach ( $this->resolveIterator( $currentSource ) as $key => $value ) {
                 // Ensure value is array
                 if ( ! \is_array( $value ) ) {
@@ -278,7 +274,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * Example: Extract all 'stories' from nested structure
      * ->flatMap(fn($item) => $item['stories'] ?? [])
      *
-     * @param callable(mixed $value, mixed $key): iterable|mixed $callback Callback function that transforms each element.
+     * @param callable(mixed $value, mixed $key): iterable|mixed $callback callback function that transforms each element
      */
     public function flatMap( callable $callback ): self {
         $currentSource = $this->source;
@@ -438,7 +434,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         return new self( $this->source, [
             'field' => $field,
             'direction' => strtolower( $direction ) === 'desc' ? 'desc' : 'asc',
-        ], $this->fieldConfigs );
+        ], $this->fieldConfigs, $this->queuedFilters );
     }
 
     /**
@@ -536,8 +532,8 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         $iterator = $this->resolveIterator( $this->source );
 
         // Apply queued filters in optimized order (regular before external)
-        if (!empty($this->queuedFilters)) {
-            $iterator = $this->applyOptimizedFilters($iterator, $this->queuedFilters);
+        if ( ! empty( $this->queuedFilters ) ) {
+            $iterator = $this->applyOptimizedFilters( $iterator, $this->queuedFilters );
         }
 
         // If sorting required, must materialize
@@ -598,7 +594,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         $fieldConfigs = $this->fieldConfigs; // Capture fieldConfigs to use in closure
         $newSource = fn () => new CallbackFilterIterator(
             $this->resolveIterator( $currentSource ),
-            fn ( $item ) => $builder->matches( $item, $fieldConfigs )
+            static fn ( $item ) => $builder->matches( $item, $fieldConfigs )
         );
 
         return new self( $newSource, $this->sortConfig, $this->fieldConfigs );
@@ -633,23 +629,21 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * This optimization reduces external loader calls by filtering the dataset with
      * regular filters first, so fewer items need to have their external data loaded.
      *
-     * @param Iterator $iterator
      * @param array<int, array{field: string, operator: Comparison, value: mixed}> $filters
-     * @return Iterator
      */
-    private function applyOptimizedFilters(Iterator $iterator, array $filters): Iterator {
+    private function applyOptimizedFilters( Iterator $iterator, array $filters ): Iterator {
         // Separate regular and external filters
         $regularFilters = [];
         $externalFilters = [];
 
-        foreach ($filters as $filter) {
+        foreach ( $filters as $filter ) {
             $field = $filter['field'];
             // Check if this field has an external loader configured
-            $isExternal = isset($this->fieldConfigs[$field]) &&
-                         $this->fieldConfigs[$field] !== null &&
-                         $this->fieldConfigs[$field]->loader !== null;
+            $isExternal = isset( $this->fieldConfigs[$field] )
+                         && null !== $this->fieldConfigs[$field]
+                         && null !== $this->fieldConfigs[$field]->loader;
 
-            if ($isExternal) {
+            if ( $isExternal ) {
                 $externalFilters[] = $filter;
             } else {
                 $regularFilters[] = $filter;
@@ -658,16 +652,17 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
 
         // Apply regular filters first to reduce the dataset
         $filteredIterator = $iterator;
-        foreach ($regularFilters as $filter) {
+
+        foreach ( $regularFilters as $filter ) {
             $filteredIterator = new CallbackFilterIterator(
                 $filteredIterator,
-                function ($item) use ($filter) {
+                function ( $item ) use ( $filter ) {
                     // Look up FieldConfig if field configs are available
                     $fieldConfig = $this->fieldConfigs[$filter['field']] ?? null;
 
-                    $fieldValue = ValueExtractor::get($item, $filter['field'], null, '.', $fieldConfig);
+                    $fieldValue = ValueExtractor::get( $item, $filter['field'], null, '.', $fieldConfig );
 
-                    return $filter['operator']->compare($fieldValue, $filter['value']);
+                    return $filter['operator']->compare( $fieldValue, $filter['value'] );
                 }
             );
         }
@@ -675,15 +670,16 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         // Then apply external filters to the smaller dataset
         // For now, continue with individual processing, but the architecture allows for future
         // batch loading improvements that maintain lazy evaluation without materializing the full dataset
-        foreach ($externalFilters as $filter) {
+        foreach ( $externalFilters as $filter ) {
             $field = $filter['field'];
             $fieldConfig = $this->fieldConfigs[$field] ?? null;
 
             $filteredIterator = new CallbackFilterIterator(
                 $filteredIterator,
-                function ($item) use ($filter, $fieldConfig) {
-                    $fieldValue = ValueExtractor::get($item, $filter['field'], null, '.', $fieldConfig);
-                    return $filter['operator']->compare($fieldValue, $filter['value']);
+                static function ( $item ) use ( $filter, $fieldConfig ) {
+                    $fieldValue = ValueExtractor::get( $item, $filter['field'], null, '.', $fieldConfig );
+
+                    return $filter['operator']->compare( $fieldValue, $filter['value'] );
                 }
             );
         }
