@@ -136,7 +136,6 @@ final class DynamicDeserializer {
      * @throws DeserializationException
      */
     private static function extractValue( array $data, string $propertyName, FieldConfig $fieldConfig ): mixed {
-        $field = $fieldConfig['field'];
         $value = ValueExtractor::get( $data, $fieldConfig->field );
 
         if ( $fieldConfig->required && null === $value ) {
@@ -178,7 +177,7 @@ final class DynamicDeserializer {
                     return $fieldConfig->defaultValue;
                 }
 
-                throw DeserializationException::invalidType( 'stdClass', $field, $typeName, $value );
+                throw DeserializationException::invalidType( 'stdClass', $fieldConfig->field, $typeName, $value );
             }
         }
 
