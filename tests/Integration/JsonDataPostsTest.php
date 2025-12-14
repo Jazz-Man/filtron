@@ -100,7 +100,7 @@ test( 'test posts data sorting', function (): void {
     $postsCollection = $this->getPostsData();
 
     // Sort by views descending
-    $sortedByViews = $postsCollection->orderByDesc( 'views' )->toArray();
+    $sortedByViews = $postsCollection->orderBy( 'views', 'desc' )->toArray();
     expect( $sortedByViews[0]['views'] )->toBeGreaterThanOrEqual( $sortedByViews[1]['views'] ?? 0 );
 
     // Sort by id ascending

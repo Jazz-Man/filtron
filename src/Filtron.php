@@ -444,12 +444,6 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         );
     }
 
-    /**
-     * Sort results descending.
-     */
-    public function orderByDesc( string $field ): self {
-        return $this->orderBy( $field, 'desc' );
-    }
 
     /**
      * Get first item that matches filters.
