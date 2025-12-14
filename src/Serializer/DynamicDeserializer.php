@@ -9,7 +9,6 @@ use Filtron\Enums\Type;
 use Filtron\Exceptions\DeserializationException;
 use Filtron\FieldConfig;
 use Filtron\Support\ValueExtractor;
-use InvalidArgumentException;
 use stdClass;
 
 /**
@@ -76,58 +75,6 @@ final class DynamicDeserializer {
         }
 
         return $object;
-    }
-
-    /**
-     * Convert array configuration to FieldConfig instances.
-     *
-     * @param array<string, array{
-     *     field: string,
-     *     type?: string,
-     *     required?: bool,
-     *     strict?: bool,
-     *     trim?: bool,
-     *     convertEmptyToNull?: bool,
-     *     default?: mixed,
-     *     onError?: ErrorStrategy
-     * }> $config Field configuration map
-     *
-     * @return array<string, FieldConfig> Array of FieldConfig instances indexed by field name
-     */
-    public static function convertToFieldConfigs( array $config ): array {
-        $fieldConfigs = [];
-
-        foreach ( $config as $propertyName => $fieldConfig ) {
-            // Extract configuration values
-            $fieldPath = $fieldConfig['field'] ?? null;
-            $typeName = $fieldConfig['type'] ?? null;
-            $required = $fieldConfig['required'] ?? false;
-            $default = $fieldConfig['default'] ?? null;
-            $errorStrategy = $fieldConfig['onError'] ?? null;
-
-            // Convert type name to Type enum
-            $type = null;
-
-            if ( null !== $typeName ) {
-                $type = Type::tryFromName( $typeName );
-
-                if ( null === $type ) {
-                    throw new InvalidArgumentException( "Invalid type name: {$typeName}" );
-                }
-            }
-
-            // Create FieldConfig instance
-            $fieldConfigs[$propertyName] = FieldConfig::regular(
-                name: $propertyName,
-                field: $fieldPath,
-                type: $type,
-                required: $required,
-                defaultValue: $default,
-                errorStrategy: $errorStrategy
-            );
-        }
-
-        return $fieldConfigs;
     }
 
     /**

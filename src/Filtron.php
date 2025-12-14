@@ -175,19 +175,18 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @throws DeserializationException If validation fails
      */
-    public function mapToDynamic( array $config ): self {
-        // Convert array configuration to FieldConfig instances internally
-        $fieldConfigs = DynamicDeserializer::convertToFieldConfigs($config);
+    public function mapToDynamic( array $fieldConfigs ): self {
+        
 
         $currentSource = $this->source;
-        $newSource = function () use ( $currentSource, $config, $fieldConfigs ): Generator {
+        $newSource = function () use ( $currentSource,  $fieldConfigs ): Generator {
             foreach ( $this->resolveIterator( $currentSource ) as $key => $value ) {
                 // Ensure value is array
                 if ( ! \is_array( $value ) ) {
                     throw new DeserializationException( \sprintf( 'Cannot deserialize non-array value to stdClass. Got: %s', get_debug_type( $value ) ) );
                 }
 
-                yield $key => DynamicDeserializer::deserialize( $value, $config );
+                yield $key => DynamicDeserializer::deserialize( $value, $fieldConfigs );
             }
         };
 

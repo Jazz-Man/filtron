@@ -17,14 +17,16 @@ test( 'mapToDynamic internally converts array config to FieldConfig and maintain
     ];
 
     $arrayConfig = [
-        'id' => [
-            'field' => 'user_id',
-            'type' => 'int',
-        ],
-        'name' => [
-            'field' => 'profile.name',
-            'type' => 'string',
-        ],
+        'id' => new FieldConfig(
+            name: 'id',
+            field: 'user_id.name',
+            type: Type::Int,
+        ),
+        'name' => new FieldConfig(
+            name: 'name',
+            field: 'profile.name',
+            type: Type::String,
+        ),
     ];
 
     $filtron = Filtron::make( $data )->mapToDynamic( $arrayConfig );
@@ -266,5 +268,6 @@ test( 'mapToDynamic handles error strategies', function (): void {
         ->and( $result[0]->name )
         ->toBe( 'John' )
         ->and( $result[1]->name )
-        ->toBe( 'Anonymous' );
+        ->toBe( 'Anonymous' )
+    ;
 } );
