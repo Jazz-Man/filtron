@@ -46,11 +46,13 @@ use Traversable;
 final readonly class Filtron implements Countable, IteratorAggregate, WhereInterface {
 
     use WhereTrait;
-
+    
     /**
      * Private constructor - use static factory methods.
      *
-     * @param Closure|iterable<mixed>                                              $source        Data source - Closure for rewindable generators, or iterable
+     * @param Closure|iterable $source Data source - Closure for rewindable generators, or iterable
+     * @param SortConfig|null $sortConfig
+     * @param array<string, FieldConfig> $fieldConfigs Field configurations indexed by name
      * @param array<int, array{field: string, operator: Comparison, value: mixed}> $queuedFilters
      */
     private function __construct(
