@@ -5,40 +5,8 @@ use Filtron\Enums\ErrorStrategy;
 use Filtron\Enums\Type;
 use Filtron\FieldConfig;
 use Filtron\Support\ValueExtractor;
-
-class BatchLoaderForTest implements FieldDataLoaderInterface
-{
-    public function load(mixed $value, mixed $context): mixed
-    {
-        return $value . '_individual';
-    }
-
-    public function loadBatch(array $values, mixed $context): array
-    {
-        $results = [];
-        foreach ($values as $key => $value) {
-            if ($value === 'error') {
-                $results[$key] = null;
-            } else {
-                $results[$key] = $value . '_batch';
-            }
-        }
-        return $results;
-    }
-}
-
-class FailingBatchLoaderForTest implements FieldDataLoaderInterface
-{
-    public function load(mixed $value, mixed $context): mixed
-    {
-        return $value . '_individual';
-    }
-
-    public function loadBatch(array $values, mixed $context): array
-    {
-        throw new Exception('Batch loading failed');
-    }
-}
+use Filtron\Tests\MockData\Simple\BatchLoaderForTest;
+use Filtron\Tests\MockData\Simple\FailingBatchLoaderForTest;
 
 it('detects batch loading capability', function () {
     $loader = new BatchLoaderForTest();
