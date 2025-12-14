@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare( strict_types=1 );
 
 namespace Filtron\Tests\MockData\Realistic;
 
@@ -9,12 +9,11 @@ use Filtron\Contracts\FieldDataLoaderInterface;
 /**
  * Realistic mock loader that simulates database access.
  */
-class DatabaseLoader implements FieldDataLoaderInterface
-{
+class DatabaseLoader implements FieldDataLoaderInterface {
+
     private array $database;
 
-    public function __construct(array $initialData = [])
-    {
+    public function __construct( array $initialData = [] ) {
         $this->database = $initialData ?: [
             1 => ['name' => 'John Doe', 'email' => 'john@example.com', 'role' => 'admin'],
             2 => ['name' => 'Jane Smith', 'email' => 'jane@example.com', 'role' => 'user'],
@@ -22,25 +21,23 @@ class DatabaseLoader implements FieldDataLoaderInterface
         ];
     }
 
-    public function load(mixed $value, mixed $context): mixed
-    {
+    public function load( mixed $value, mixed $context ): mixed {
         // Simulate database query time
-        usleep(1000); // 1ms delay
-        
+        usleep( 1000 ); // 1ms delay
+
         return $this->database[$value] ?? null;
     }
 
-    public function loadBatch(array $values, mixed $context): array
-    {
+    public function loadBatch( array $values, mixed $context ): array {
         $results = [];
-        
+
         // Simulate more efficient batch database query
-        usleep(2000); // 2ms for batch (vs 1ms * count for individual)
-        
-        foreach ($values as $key => $value) {
+        usleep( 2000 ); // 2ms for batch (vs 1ms * count for individual)
+
+        foreach ( $values as $key => $value ) {
             $results[$key] = $this->database[$value] ?? null;
         }
-        
+
         return $results;
     }
 }
