@@ -19,12 +19,14 @@ use Filtron\Exceptions\QueryException;
 use Filtron\Serializer\DynamicDeserializer;
 use Filtron\Serializer\JsonDeserializer;
 use Filtron\Support\FilterGroupBuilder;
+use Filtron\Support\SortConfig;
 use Filtron\Support\ValueExtractor;
 use Filtron\Traits\WhereTrait;
 use Generator;
 use Iterator;
 use IteratorAggregate;
 use IteratorIterator;
+use JetBrains\PhpStorm\ExpectedValues;
 use JsonException;
 use LimitIterator;
 use ReflectionException;
@@ -49,12 +51,11 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * Private constructor - use static factory methods.
      *
      * @param Closure|iterable<mixed>                                              $source        Data source - Closure for rewindable generators, or iterable
-     * @param array{field: string, direction: string}|null                         $sortConfig
      * @param array<int, array{field: string, operator: Comparison, value: mixed}> $queuedFilters
      */
     private function __construct(
         private Closure|iterable $source,
-        private ?array $sortConfig = null,
+        private ?SortConfig $sortConfig = null,
         private readonly ?array $fieldConfigs = null,
         private array $queuedFilters = []
     ) {}
@@ -430,11 +431,17 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * Sort results by field
      * NOTE: Sorting requires materialization.
      */
-    public function orderBy( string $field, string $direction = 'asc' ): self {
-        return new self( $this->source, [
-            'field' => $field,
-            'direction' => strtolower( $direction ) === 'desc' ? 'desc' : 'asc',
-        ], $this->fieldConfigs, $this->queuedFilters );
+    public function orderBy( string $field, #[ExpectedValues( valuesFromClass: SortConfig::class )] string $direction = SortConfig::SORT_ASC ): self {
+
+        return new self(
+            source: $this->source,
+            sortConfig: new SortConfig(
+                field: $field,
+                direction: $direction
+            ),
+            fieldConfigs: $this->fieldConfigs,
+            queuedFilters: $this->queuedFilters
+        );
     }
 
     /**
@@ -693,9 +700,9 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     private function applySorting( Iterator $iterator ): Generator {
         $items = iterator_to_array( $iterator, true );
 
-        $field = $this->sortConfig['field'];
-        $direction = $this->sortConfig['direction'];
-        $multiplier = 'asc' === $direction ? 1 : -1;
+        $field = $this->sortConfig->field;
+        $direction = $this->sortConfig->direction;
+        $multiplier = SortConfig::SORT_ASC === $direction ? 1 : -1;
 
         uasort( $items, function ( $a, $b ) use ( $field, $multiplier ) {
             // Look up FieldConfig if field configs are available
