@@ -111,8 +111,8 @@ it( 'handles errors properly in batch loading', function (): void {
         name: 'test_field',
         loader: $loader,
         identifier: 'id',
-        errorStrategy: ErrorStrategy::UseDefault,
-        defaultValue: 'default_value'
+        defaultValue: 'default_value',
+        errorStrategy: ErrorStrategy::UseDefault
     );
 
     $data = [
