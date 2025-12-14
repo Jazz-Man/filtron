@@ -2,6 +2,7 @@
 
 namespace Filtron\Tests\MockData\Simple;
 
+use Exception;
 use Filtron\Contracts\FieldDataLoaderInterface;
 
 class FailingBatchLoaderForTest implements FieldDataLoaderInterface
