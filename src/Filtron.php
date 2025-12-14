@@ -150,22 +150,20 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * Example:
      * ```php
-     * $config = [
-     *     'id' => [
-     *         'field' => 'user_id',
-     *         'type' => 'int',
-     *         'required' => true,
-     *         'strict' => true,
-     *     ],
-     *     'name' => [
-     *         'field' => 'user.profile.name',
-     *         'type' => 'string',
-     *         'trim' => true,
-     *         'default' => 'Unknown',
-     *     ],
+     * $arrayConfig = [
+     *     'id' => new FieldConfig(
+     *         name: 'id',
+     *         field: 'user_id.name',
+     *         type: Type::Int,
+     *     ),
+     *     'name' => new FieldConfig(
+     *         name: 'name',
+     *         field: 'profile.name',
+     *         type: Type::String,
+     *     ),
      * ];
      *
-     * $users = Filtron::make($data)->mapToDynamic($config)->toArray();
+     * $users = Filtron::make($data)->mapToDynamic($arrayConfig)->toArray();
      * // Each item is stdClass with $user->id and $user->name
      * ```
      *
