@@ -207,7 +207,7 @@ $sorted = $collection->orderBy('age')->toArray();
 $sorted = $collection->orderBy('age', 'desc')->toArray();
 
 // Or using shorthand method
-$sorted = $collection->orderByDesc('name')->toArray();
+$sorted = $collection->orderBy('name', 'desc')->toArray();
 ```
 
 ### Working with Nested Data

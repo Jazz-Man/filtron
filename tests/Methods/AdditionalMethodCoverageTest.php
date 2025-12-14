@@ -184,10 +184,10 @@ test( 'test whereIn method', function (): void {
     ;
 } );
 
-test( 'test orderByDesc method', function (): void {
+test( 'test orderBy method with desc direction', function (): void {
     $collection = $this->getNamesAgesCollection();
 
-    $result = $collection->orderByDesc( 'age' )->toArray();
+    $result = $collection->orderBy( 'age', 'desc' )->toArray();
 
     expect( $result )->toHaveCount( 4 )
         ->and( $result[0]['name'] )->toBe( 'Alice' ) // 35
