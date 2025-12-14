@@ -263,7 +263,7 @@ class ValueExtractor {
         return match ( $type ) {
             Type::String => \is_string( $value ) ? $value : (string) $value,
             Type::Int => \is_int( $value ) ? $value : (int) $value,
-            Type::Float => \is_float( $value ) || \is_int( $value ) ? (float) $value : (float) $value,
+            Type::Float => (float) $value,
             Type::Bool => self::validateBoolean( $value, $config ),
             Type::Array => \is_array( $value ) ? $value : throw new QueryException( "Value is not an array for field {$config->name}" ),
             default => $value,  // No type specified, accept any
@@ -285,8 +285,8 @@ class ValueExtractor {
             return $value;
         }
 
-        // Allow for common boolean representations
-        if ( \is_int( $value ) && \in_array( $value, [0, 1], true ) ) {
+        // Allow for common boolean representations (0 and 1)
+        if ( \in_array( $value, [0, 1], true ) ) {
             return (bool) $value;
         }
 
