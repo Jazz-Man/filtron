@@ -44,7 +44,7 @@ final class DynamicDeserializer {
          * Deserialize array data to stdClass using programmatic configuration.
          *
          * @param array<string, mixed>       $data   Source data
-         * @param array<string, FieldConfig> $config Field configuration map
+         * @param array<string, array|FieldConfig> $config Field configuration map (supports both old array format and new FieldConfig format)
          *
          * @throws DeserializationException
          */
@@ -58,7 +58,14 @@ final class DynamicDeserializer {
                 // Set property on stdClass
                 $object->{$propertyName} = $value;
             } catch ( DeserializationException $e ) {
-                $onError = $fieldConfig['onError'] ?? ErrorStrategy::UseDefault;
+                // Determine the error strategy based on the config format
+                $onError = null;
+
+                if ($fieldConfig instanceof FieldConfig) {
+                    $onError = $fieldConfig->errorStrategy ?? ErrorStrategy::UseDefault;
+                } else {
+                    $onError = $fieldConfig['onError'] ?? ErrorStrategy::UseDefault;
+                }
 
                 // Handle based on error strategy
                 if ( ErrorStrategy::Throw === $onError ) {
@@ -80,57 +87,81 @@ final class DynamicDeserializer {
     /**
      * Extract and validate value from data array.
      *
+     * @param array|FieldConfig $fieldConfig Field configuration (supports both old array format and new FieldConfig format)
      * @throws DeserializationException
      */
-    private static function extractValue( array $data, string $propertyName, FieldConfig $fieldConfig ): mixed {
-        $value = ValueExtractor::get( $data, $fieldConfig->field );
+    private static function extractValue( array $data, string $propertyName, array|FieldConfig $fieldConfig ): mixed {
+        // Determine the field path based on the config format
+        $fieldPath = null;
+        $isRequired = false;
+        $defaultValue = null;
+        $type = null;
+        $trim = false;
+        $convertEmptyToNull = false;
+        $strict = false;
 
-        if ( $fieldConfig->required && null === $value ) {
+        if ($fieldConfig instanceof FieldConfig) {
+            $fieldPath = $fieldConfig->field;
+            $isRequired = $fieldConfig->required;
+            $defaultValue = $fieldConfig->defaultValue;
+            $type = $fieldConfig->type;
+            $trim = $fieldConfig->trim;
+            $convertEmptyToNull = $fieldConfig->convertEmptyToNull;
+            $strict = $fieldConfig->strict;
+        } else {
+            $fieldPath = $fieldConfig['field'] ?? $propertyName;
+            $isRequired = $fieldConfig['required'] ?? false;
+            $defaultValue = $fieldConfig['default'] ?? null;
+            $type = $fieldConfig['type'] ?? null;
+            $trim = $fieldConfig['trim'] ?? false;
+            $convertEmptyToNull = $fieldConfig['convertEmptyToNull'] ?? false;
+            $strict = $fieldConfig['strict'] ?? false;
+        }
 
-            if ( $fieldConfig->hasUseDefault() ) {
-                return $fieldConfig->defaultValue;
+        $value = ValueExtractor::get( $data, $fieldPath );
+
+        if ( $isRequired && null === $value ) {
+            if ((is_object($fieldConfig) && $fieldConfig->hasUseDefault()) ||
+                (is_array($fieldConfig) && isset($fieldConfig['default']))) {
+                return $defaultValue;
             }
 
-            throw DeserializationException::requiredFieldMissing( 'stdClass', $fieldConfig->field );
+            throw DeserializationException::requiredFieldMissing( 'stdClass', $fieldPath );
         }
 
         // If value is null and we have default, use it
-        if ( null === $value && isset( $fieldConfig->defaultValue ) ) {
-            return $fieldConfig->defaultValue;
+        if ( null === $value && null !== $defaultValue ) {
+            return $defaultValue;
         }
 
         // Apply transformations
         if ( \is_string( $value ) ) {
-            if ( $fieldConfig['trim'] ?? false ) {
+            if ( $trim ) {
                 $value = trim( $value );
             }
 
-            if ( ( $fieldConfig['convertEmptyToNull'] ?? false ) && '' === $value ) {
+            if ( $convertEmptyToNull && '' === $value ) {
                 $value = null;
             }
         }
 
         // Strict type validation
-        $strict = $fieldConfig['strict'] ?? false;
-        $typeName = $fieldConfig['type'] ?? null;
+        if ( $strict && null !== $value && null !== $type ) {
+            $scalarType = $type instanceof Type ? $type : Type::tryFromName($type);
 
-        if ( $strict && null !== $value && null !== $typeName ) {
-            $scalarType = Type::tryFromName( $typeName );
-
-            if ( null !== $scalarType && ! $scalarType->validate( $value ) ) {
-
-                // Type validation failed
-                if ( $fieldConfig->hasUseDefault() ) {
-                    return $fieldConfig->defaultValue;
+            if ( $scalarType !== null && ! $scalarType->validate( $value ) ) {
+                if ((is_object($fieldConfig) && $fieldConfig->hasUseDefault()) ||
+                    (is_array($fieldConfig) && isset($fieldConfig['default']))) {
+                    return $defaultValue;
                 }
 
-                throw DeserializationException::invalidType( 'stdClass', $fieldConfig->field, $typeName, $value );
+                throw DeserializationException::invalidType( 'stdClass', $fieldPath, $type, $value );
             }
         }
 
         // Cast to type if specified
-        if ( null !== $typeName && null !== $value ) {
-            $scalarType = Type::tryFromName( $typeName );
+        if ( null !== $type && null !== $value ) {
+            $scalarType = $type instanceof Type ? $type : Type::tryFromName($type);
 
             return $scalarType?->cast( $value ) ?? $value;
         }
