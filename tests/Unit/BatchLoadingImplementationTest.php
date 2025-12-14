@@ -156,22 +156,22 @@ it('demonstrates batch loading performance benefits', function () {
         }
     };
 
-    $config = FieldConfig::external('doubled_value', $loader, 'id');
-    
+    $config = FieldConfig::external('doubled_value', $loader, 'id', Type::Int);
+
     $items = [];
     for ($i = 1; $i <= 5; $i++) {
         $items[] = ['id' => $i, 'name' => "Item $i"];
     }
-    
+
     // Process with batch loading
     $results = ValueExtractor::getBatch($items, 'id', $config);
-    
+
     // Verify results
     expect($results)->toBeArray()->toHaveCount(5);
     for ($i = 0; $i < 5; $i++) {
         expect($results[$i])->toBe(($i + 1) * 2);
     }
-    
+
     // Should have made 1 batch call instead of 5 individual calls
     expect($loader->batchCalls)->toBe(1);
     expect($loader->individualCalls)->toBe(0); // No individual calls when batch succeeds
