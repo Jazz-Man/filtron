@@ -202,7 +202,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
             $callback
         );
 
-        return new self( $newSource, $this->sortConfig );
+        return new self( $newSource, $this->sortConfig, $this->fieldConfigs, $this->queuedFilters );
     }
 
     /**
@@ -294,7 +294,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
             }
         };
 
-        return new self( $newSource, $this->sortConfig );
+        return new self( $newSource, $this->sortConfig, $this->fieldConfigs, $this->queuedFilters );
     }
 
     /**
@@ -398,7 +398,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
             max( 0, $count )
         );
 
-        return new self( $newSource, $this->sortConfig );
+        return new self( $newSource, $this->sortConfig, $this->fieldConfigs, $this->queuedFilters );
     }
 
     /**
@@ -413,7 +413,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
             max( 0, $count )
         );
 
-        return new self( $newSource, $this->sortConfig );
+        return new self( $newSource, $this->sortConfig, $this->fieldConfigs, $this->queuedFilters );
     }
 
     /**
