@@ -28,6 +28,9 @@ final readonly class FieldConfig
      * @param FieldDataLoaderInterface|Closure|null $loader The external data loader (for external fields)
      * @param string|null $identifier The identifier field path for external loaders
      * @param ErrorStrategy|null $errorStrategy Strategy for handling errors (defaults to UseDefault for non-required, Throw for required)
+     * @param bool $trim Whether to trim string values
+     * @param bool $convertEmptyToNull Whether to convert empty strings to null
+     * @param bool $strict Whether to enforce strict type validation
      */
     public function __construct(
         public string $name,
@@ -37,7 +40,10 @@ final readonly class FieldConfig
         public mixed $defaultValue = null,
         public Closure|FieldDataLoaderInterface|null $loader = null,
         public ?string $identifier = null,
-        public ?ErrorStrategy $errorStrategy = null
+        public ?ErrorStrategy $errorStrategy = null,
+        public bool $trim = false,
+        public bool $convertEmptyToNull = false,
+        public bool $strict = false
     ) {
         if ('' === $this->name) {
             throw new InvalidArgumentException('Name must be a non-empty string');
@@ -67,6 +73,9 @@ final readonly class FieldConfig
      * @param bool $required Whether the field is required
      * @param mixed $defaultValue The default value to use when field is missing or invalid
      * @param ErrorStrategy|null $errorStrategy Strategy for handling errors
+     * @param bool $trim Whether to trim string values
+     * @param bool $convertEmptyToNull Whether to convert empty strings to null
+     * @param bool $strict Whether to enforce strict type validation
      *
      * @return FieldConfig
      */
@@ -76,7 +85,10 @@ final readonly class FieldConfig
         Type $type = Type::String,
         bool $required = false,
         mixed $defaultValue = null,
-        ?ErrorStrategy $errorStrategy = null
+        ?ErrorStrategy $errorStrategy = null,
+        bool $trim = false,
+        bool $convertEmptyToNull = false,
+        bool $strict = false
     ): self {
         return new self(
             name: $name,
@@ -86,7 +98,10 @@ final readonly class FieldConfig
             defaultValue: $defaultValue,
             loader: null,
             identifier: null,
-            errorStrategy: $errorStrategy
+            errorStrategy: $errorStrategy,
+            trim: $trim,
+            convertEmptyToNull: $convertEmptyToNull,
+            strict: $strict
         );
     }
     
@@ -100,6 +115,9 @@ final readonly class FieldConfig
      * @param bool $required Whether the field is required
      * @param mixed $defaultValue The default value to use when field is missing or invalid
      * @param ErrorStrategy|null $errorStrategy Strategy for handling errors
+     * @param bool $trim Whether to trim string values
+     * @param bool $convertEmptyToNull Whether to convert empty strings to null
+     * @param bool $strict Whether to enforce strict type validation
      *
      * @return FieldConfig
      */
@@ -110,7 +128,10 @@ final readonly class FieldConfig
         Type $type = Type::String,
         bool $required = false,
         mixed $defaultValue = null,
-        ?ErrorStrategy $errorStrategy = null
+        ?ErrorStrategy $errorStrategy = null,
+        bool $trim = false,
+        bool $convertEmptyToNull = false,
+        bool $strict = false
     ): self {
         return new self(
             name: $name,
@@ -120,7 +141,10 @@ final readonly class FieldConfig
             defaultValue: $defaultValue,
             loader: $loader,
             identifier: $identifier,
-            errorStrategy: $errorStrategy
+            errorStrategy: $errorStrategy,
+            trim: $trim,
+            convertEmptyToNull: $convertEmptyToNull,
+            strict: $strict
         );
     }
 }
