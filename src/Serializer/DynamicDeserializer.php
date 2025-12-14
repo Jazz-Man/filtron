@@ -18,19 +18,19 @@ use stdClass;
  * Example:
  * ```php
  * $config = [
- *     'id' => [
- *         'field' => 'user_id',
- *         'type' => 'int',
- *         'required' => true,
- *         'strict' => true,
- *         'onError' => ErrorStrategy::Throw,
- *     ],
- *     'name' => [
- *         'field' => 'user.profile.name',
- *         'type' => 'string',
- *         'trim' => true,
- *         'default' => 'Unknown',
- *     ],
+ *     'id' => new FieldConfig(
+ *         name: 'id',
+ *         field: 'user_id',
+ *         type: Type::Int,
+ *         required: true,
+ *     ),
+ *     'name' => new FieldConfig(
+ *         name: 'name',
+ *         field: 'user.profile.name',
+ *         type: Type::String,
+ *         trim: true,
+ *         defaultValue: 'Unknown',
+ *     ),
  * ];
  *
  * $user = DynamicDeserializer::deserialize($data, $config);
