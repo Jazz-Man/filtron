@@ -135,10 +135,9 @@ final class TypeValidator {
             $maxNum = $max + 0;
 
             // Determine if we're working with integers or floats
-            $allInts = ! \is_float( $subjectNum ) && ! \is_float( $minNum ) && ! \is_float( $maxNum )
-                       && (int) $subjectNum === $subjectNum
-                       && (int) $minNum === $minNum
-                       && (int) $maxNum === $maxNum;
+            $allInts = (int) $subjectNum === $subjectNum
+                    && (int) $minNum === $minNum
+                    && (int) $maxNum === $maxNum;
 
             if ( $allInts ) {
                 // Use integer validation with range
@@ -271,13 +270,29 @@ final class TypeValidator {
         return self::validateNumericWithRange( $value, FILTER_VALIDATE_FLOAT, $min, $max );
     }
 
+    // ============================================================================
+    // REGEX PATTERN VALIDATION
+    // ============================================================================
+
+    /**
+     * Check if string is a valid regex pattern.
+     */
+    public static function isValidRegexPattern( mixed $value ): bool {
+        if ( ! \is_string( $value ) || '' === $value ) {
+            return false;
+        }
+
+        return false !== @preg_match( $value, '' );
+    }
+
     /**
      * Private helper method to validate numeric values with optional range constraints.
      *
-     * @param mixed $value The value to validate
-     * @param int $filter The filter constant to use (FILTER_VALIDATE_INT or FILTER_VALIDATE_FLOAT)
-     * @param int|float|null $min The minimum value constraint
-     * @param int|float|null $max The maximum value constraint
+     * @param mixed          $value  The value to validate
+     * @param int            $filter The filter constant to use (FILTER_VALIDATE_INT or FILTER_VALIDATE_FLOAT)
+     * @param int|float|null $min    The minimum value constraint
+     * @param int|float|null $max    The maximum value constraint
+     *
      * @return bool True if the value is valid and within range (if specified), false otherwise
      */
     private static function validateNumericWithRange( mixed $value, int $filter, mixed $min, mixed $max ): bool {
@@ -304,20 +319,5 @@ final class TypeValidator {
 
         // Apply range validation
         return false !== filter_var( $value, $filter, ['options' => $options] );
-    }
-
-    // ============================================================================
-    // REGEX PATTERN VALIDATION
-    // ============================================================================
-
-    /**
-     * Check if string is a valid regex pattern.
-     */
-    public static function isValidRegexPattern( mixed $value ): bool {
-        if ( ! \is_string( $value ) || '' === $value ) {
-            return false;
-        }
-
-        return false !== @preg_match( $value, '' );
     }
 }
