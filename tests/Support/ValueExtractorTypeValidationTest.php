@@ -7,18 +7,20 @@ use Filtron\FieldConfig;
 use Filtron\Support\FieldDataLoaderContext;
 use Filtron\Support\ValueExtractor;
 
-$closureLoader = function ( mixed $value, FieldDataLoaderContext $context ): int {
-    return $value; // Returns int 123
-};
+beforeEach( closure: function (): void {
+    $this->closureLoader = static function ( mixed $value, FieldDataLoaderContext $context ): int {
+        return $value; // Returns int 123
+    };
+} );
 
 // Test type validation functionality
-it( description: 'validates string type correctly', closure: function () use ( $closureLoader ): void {
+it( description: 'validates string type correctly', closure: function (): void {
     $data = ['id' => 123];
 
     $config = new FieldConfig(
         name: 'string_field',
         type: Type::String,
-        loader: $closureLoader,
+        loader: $this->closureLoader,
         identifier: 'id'
     );
 
@@ -30,13 +32,13 @@ it( description: 'validates string type correctly', closure: function () use ( $
     ; // Should convert int 123 to string '123'
 } );
 
-it( description: 'validates int type correctly', closure: function () use ( $closureLoader ): void {
+it( description: 'validates int type correctly', closure: function (): void {
     $data = ['value' => '456'];
 
     $config = new FieldConfig(
         name: 'int_field',
         type: Type::Int,
-        loader: $closureLoader,
+        loader: $this->closureLoader,
         identifier: 'value'
     );
 
@@ -48,13 +50,13 @@ it( description: 'validates int type correctly', closure: function () use ( $clo
     ; // Should convert string '456' to int 456
 } );
 
-it( description: 'validates float type correctly', closure: function () use ( $closureLoader ): void {
+it( description: 'validates float type correctly', closure: function (): void {
     $data = ['value' => '78.9'];
 
     $config = new FieldConfig(
         name: 'float_field',
         type: Type::Float,
-        loader: $closureLoader,
+        loader: $this->closureLoader,
         identifier: 'value'
     );
 
@@ -66,13 +68,13 @@ it( description: 'validates float type correctly', closure: function () use ( $c
     ; // Should convert string '78.9' to float 78.9
 } );
 
-it( description: 'validates boolean type correctly', closure: function () use ( $closureLoader ): void {
+it( description: 'validates boolean type correctly', closure: function (): void {
     $data = ['value' => true];
 
     $config = new FieldConfig(
         name: 'bool_field',
         type: Type::Bool,
-        loader: $closureLoader,
+        loader: $this->closureLoader,
         identifier: 'value'
     );
 
@@ -84,9 +86,7 @@ it( description: 'validates boolean type correctly', closure: function () use ( 
     ;
 } );
 
-it( description: 'handles boolean type validation failure with error strategy', closure: function () use (
-    $closureLoader
-): void {
+it( description: 'handles boolean type validation failure with error strategy', closure: function (): void {
     $data = ['value' => 'not_a_bool'];
 
     // Test with UseDefault strategy
@@ -94,7 +94,7 @@ it( description: 'handles boolean type validation failure with error strategy', 
         name: 'bool_field',
         type: Type::Bool,
         defaultValue: 'default_value',
-        loader: $closureLoader,
+        loader: $this->closureLoader,
         identifier: 'value',
         errorStrategy: ErrorStrategy::UseDefault
     );
@@ -106,7 +106,7 @@ it( description: 'handles boolean type validation failure with error strategy', 
     $configThrow = new FieldConfig(
         name: 'bool_field',
         type: Type::Bool,
-        loader: $closureLoader,
+        loader: $this->closureLoader,
         identifier: 'value',
         errorStrategy: ErrorStrategy::Throw
     );
@@ -119,13 +119,13 @@ it( description: 'handles boolean type validation failure with error strategy', 
     ;
 } );
 
-it( description: 'validates array type correctly', closure: function () use ( $closureLoader ): void {
+it( description: 'validates array type correctly', closure: function (): void {
     $data = ['value' => [1, 2, 3]];
 
     $config = new FieldConfig(
         name: 'array_field',
         type: Type::Array,
-        loader: $closureLoader,
+        loader: $this->closureLoader,
         identifier: 'value'
     );
 
@@ -142,7 +142,7 @@ it( description: 'validates array type correctly', closure: function () use ( $c
     ;
 } );
 
-it( description: 'handles array type validation failure with error strategy', closure: function () use ( $closureLoader ): void {
+it( description: 'handles array type validation failure with error strategy', closure: function (): void {
     $data = ['value' => 'not_an_array'];
 
     // Test with UseDefault strategy
@@ -150,7 +150,7 @@ it( description: 'handles array type validation failure with error strategy', cl
         name: 'array_field',
         type: Type::Array,
         defaultValue: 'default_value',
-        loader: $closureLoader,
+        loader: $this->closureLoader,
         identifier: 'value',
         errorStrategy: ErrorStrategy::UseDefault
     );
@@ -162,7 +162,7 @@ it( description: 'handles array type validation failure with error strategy', cl
     $configThrow = new FieldConfig(
         name: 'array_field',
         type: Type::Array,
-        loader: $closureLoader,
+        loader: $this->closureLoader,
         identifier: 'value',
         errorStrategy: ErrorStrategy::Throw
     );
@@ -172,12 +172,12 @@ it( description: 'handles array type validation failure with error strategy', cl
     ;
 } );
 
-it( description: 'accepts any type when no type specified', closure: function () use ( $closureLoader ): void {
+it( description: 'accepts any type when no type specified', closure: function (): void {
     $data = ['value' => 'any_value'];
 
     $config = new FieldConfig(
         name: 'any_field',
-        loader: $closureLoader,
+        loader: $this->closureLoader,
         identifier: 'value'
         // No type specified
     );
