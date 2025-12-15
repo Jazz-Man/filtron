@@ -44,14 +44,14 @@ final class DynamicDeserializer {
          * Deserialize array data to stdClass using programmatic configuration.
          *
          * @param array<string, mixed>       $data   Source data
-         * @param array<string, FieldConfig> $config Field configuration map
+         * @param array<string, FieldConfig> $fieldConfigs Field configuration map
          *
          * @throws DeserializationException
          */
-    public static function deserialize( array $data, array $config ): stdClass {
+    public static function deserialize( array $data, array $fieldConfigs ): stdClass {
         $object = new stdClass();
 
-        foreach ( $config as $propertyName => $fieldConfig ) {
+        foreach ( $fieldConfigs as $propertyName => $fieldConfig ) {
             if (!$fieldConfig instanceof FieldConfig) {
                 throw new DeserializationException(
                     'Configuration values must be FieldConfig instances. Invalid configuration at key "'.$propertyName.'"'
@@ -90,7 +90,11 @@ final class DynamicDeserializer {
      * @throws DeserializationException
      */
     private static function extractValue( array $data, FieldConfig $fieldConfig ): mixed {
-        $value = ValueExtractor::get( $data, $fieldConfig->field );
+        $value = ValueExtractor::get(
+            item:  $data,
+            path:  $fieldConfig->field,
+            fieldConfig: $fieldConfig,
+        );
 
         if ( $fieldConfig->required && null === $value ) {
             if ( $fieldConfig->hasUseDefault() ) {
@@ -101,7 +105,7 @@ final class DynamicDeserializer {
         }
 
         // If value is null and we have default, use it
-        if ( null === $value && null !== $fieldConfig->defaultValue ) {
+        if ( null === $value && $fieldConfig->hasUseDefault() ) {
             return $fieldConfig->defaultValue;
         }
 
@@ -118,14 +122,13 @@ final class DynamicDeserializer {
 
         // Strict type validation
         if ( $fieldConfig->strict && null !== $value ) {
-            $scalarType = $fieldConfig->type;
-
-            if ( ! $scalarType->validate( $value ) ) {
+            
+            if ( ! $fieldConfig->type->validate( $value ) ) {
                 if ( $fieldConfig->hasUseDefault() ) {
                     return $fieldConfig->defaultValue;
                 }
 
-                throw DeserializationException::invalidType( 'stdClass', $fieldConfig->field, $fieldConfig->type, $value );
+                throw DeserializationException::invalidType( 'stdClass', $fieldConfig->field, $fieldConfig->type->value, $value );
             }
         }
 
