@@ -5,7 +5,7 @@ use Filtron\Exceptions\QueryException;
 use Filtron\FieldConfig;
 use Filtron\Filtron;
 
-it( 'adds withFieldConfigs method to Filtron', function (): void {
+it( description: 'adds withFieldConfigs method to Filtron', closure: static function (): void {
     $data = [
         ['id' => 1, 'name' => 'Product A'],
         ['id' => 2, 'name' => 'Product B'],
@@ -20,7 +20,7 @@ it( 'adds withFieldConfigs method to Filtron', function (): void {
     expect( $result )->toBeInstanceOf( Filtron::class );
 } );
 
-it( 'validates all configs are FieldConfig instances', function (): void {
+it( description: 'validates all configs are FieldConfig instances', closure: static function (): void {
     $data = [
         ['id' => 1, 'name' => 'Product A'],
     ];
@@ -31,11 +31,11 @@ it( 'validates all configs are FieldConfig instances', function (): void {
     ];
 
     expect( static fn () => Filtron::make( $data )->withFieldConfigs( $configs ) )
-        ->toThrow( QueryException::class, 'must be FieldConfig instances' )
+        ->toThrow( exception: QueryException::class, exceptionMessage: 'must be FieldConfig instances' )
     ;
 } );
 
-it( 'returns new Filtron instance with configs', function (): void {
+it( description: 'returns new Filtron instance with configs', closure: static function (): void {
     $data = [
         ['id' => 1, 'name' => 'Product A'],
     ];
@@ -53,7 +53,7 @@ it( 'returns new Filtron instance with configs', function (): void {
     ; // Should be a new instance
 } );
 
-it( 'stores configs for later use', function (): void {
+it( description: 'stores configs for later use', closure: static function (): void {
     $data = [
         ['id' => 1, 'name' => 'Product A'],
     ];

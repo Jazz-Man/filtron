@@ -29,7 +29,7 @@ $trackedLoader = new class implements FieldDataLoaderInterface {
     }
 };
 
-it( 'ensures loader invocation occurs within generator context (lazy loading)', function () use ( $trackedLoader ): void {
+it( description: 'ensures loader invocation occurs within generator context (lazy loading)', closure: function () use ( $trackedLoader ): void {
     $data = [
         ['id' => 1, 'external_id' => 'ext_1'],
         ['id' => 2, 'external_id' => 'ext_2'],
@@ -49,7 +49,7 @@ it( 'ensures loader invocation occurs within generator context (lazy loading)', 
     // Create the query but don't iterate yet - loader should not be called
     $filtron = Filtron::make( $data )
         ->withFieldConfigs( $configs )
-        ->where( 'external_field', Comparison::Contains, 'ext_3_loaded' )
+        ->where( field: 'external_field', operator: Comparison::Contains, value: 'ext_3_loaded' )
     ;
 
     // Loader should not have been called yet
@@ -68,7 +68,7 @@ it( 'ensures loader invocation occurs within generator context (lazy loading)', 
     ;
 } );
 
-it( 'loads external data only for items passing early filters', function () use ( $trackedLoader ): void {
+it( description: 'loads external data only for items passing early filters', closure: function () use ( $trackedLoader ): void {
     $data = [
         ['id' => 1, 'status' => 'inactive', 'external_id' => 'ext_1'],
         ['id' => 2, 'status' => 'active', 'external_id' => 'ext_2'],  // This passes first filter
@@ -91,8 +91,8 @@ it( 'loads external data only for items passing early filters', function () use 
     // Apply a filter that eliminates some items before the external field filter
     $result = Filtron::make( $data )
         ->withFieldConfigs( $configs )
-        ->where( 'status', Comparison::Equals, 'active' )  // This should filter out 3 of 5 items
-        ->where( 'external_field', Comparison::Contains, 'loaded' )  // External loader called only for remaining items
+        ->where( field: 'status', operator: Comparison::Equals, value: 'active' )  // This should filter out 3 of 5 items
+        ->where( field: 'external_field', operator: Comparison::Contains, value: 'loaded' )  // External loader called only for remaining items
         ->toArray()
     ;
 
@@ -104,7 +104,7 @@ it( 'loads external data only for items passing early filters', function () use 
     ;
 } );
 
-it( 'does not call loaders during configuration time', function () use ( $trackedLoader ): void {
+it( description: 'does not call loaders during configuration time', closure: function () use ( $trackedLoader ): void {
     $data = [
         ['id' => 1, 'external_id' => 'ext_1'],
     ];
@@ -127,7 +127,7 @@ it( 'does not call loaders during configuration time', function () use ( $tracke
 
     // Now iterate with a where filter that will access the external field
     $result = $filtron
-        ->where( 'external_field', Comparison::Contains, 'ext_1_loaded' ) // This will trigger the loader
+        ->where( field: 'external_field', operator: Comparison::Contains, value: 'ext_1_loaded' ) // This will trigger the loader
         ->toArray()
     ;
 
@@ -139,7 +139,7 @@ it( 'does not call loaders during configuration time', function () use ( $tracke
     ;
 } );
 
-it( 'loader is only called when field is actually accessed', function () use ( $trackedLoader ): void {
+it( description: 'loader is only called when field is actually accessed', closure: function () use ( $trackedLoader ): void {
     $data = [
         ['id' => 1, 'external_id' => 'ext_1'],
         ['id' => 2, 'external_id' => 'ext_2'],
@@ -159,7 +159,7 @@ it( 'loader is only called when field is actually accessed', function () use ( $
     // Configure with field configs but filter on a field that doesn't use external loader
     $result = Filtron::make( $data )
         ->withFieldConfigs( $configs )
-        ->where( 'id', Comparison::Equals, 1 )  // This uses standard extraction, not external loader
+        ->where( field: 'id', operator: Comparison::Equals, value: 1 )  // This uses standard extraction, not external loader
         ->toArray()
     ;
 

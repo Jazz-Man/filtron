@@ -4,14 +4,14 @@ declare( strict_types=1 );
 
 use Filtron\Filtron;
 
-test( 'whereNotBetween excludes items within range', function (): void {
+test( description: 'whereNotBetween excludes items within range', closure: function (): void {
     $collection = Filtron::make( [
         ['age' => 15],
         ['age' => 25],
         ['age' => 35],
     ] );
 
-    $result = $collection->whereNotBetween( 'age', 20, 30 )
+    $result = $collection->whereNotBetween( field: 'age', min: 20, max: 30 )
         ->toArray()
     ;
 
@@ -24,14 +24,14 @@ test( 'whereNotBetween excludes items within range', function (): void {
     ;
 } );
 
-test( 'whereRegexp matches regular expression', function (): void {
+test( description: 'whereRegexp matches regular expression', closure: function (): void {
     $collection = Filtron::make( [
         ['name' => 'John'],
         ['name' => 'Jane'],
         ['name' => 'Bob'],
     ] );
 
-    $result = $collection->whereRegexp( 'name', '/^J/' )
+    $result = $collection->whereRegexp( field: 'name', pattern: '/^J/' )
         ->toArray()
     ;
 
@@ -44,14 +44,14 @@ test( 'whereRegexp matches regular expression', function (): void {
     ;
 } );
 
-test( 'whereNotRegexp excludes matches', function (): void {
+test( description: 'whereNotRegexp excludes matches', closure: function (): void {
     $collection = Filtron::make( [
         ['name' => 'John'],
         ['name' => 'Bob'],
         ['name' => 'Alice'],
     ] );
 
-    $result = $collection->whereNotRegexp( 'name', '/^A/' )
+    $result = $collection->whereNotRegexp( field: 'name', pattern: '/^A/' )
         ->toArray()
     ;
 
@@ -64,14 +64,14 @@ test( 'whereNotRegexp excludes matches', function (): void {
     ;
 } );
 
-test( 'whereContains matches substring', function (): void {
+test( description: 'whereContains matches substring', closure: function (): void {
     $collection = Filtron::make( [
         ['email' => 'john@example.com'],
         ['email' => 'jane@yahoo.com'],
         ['email' => 'bob@gmail.com'],
     ] );
 
-    $result = $collection->whereContains( 'email', '@example.com' )
+    $result = $collection->whereContains( field: 'email', substring: '@example.com' )
         ->toArray()
     ;
 
@@ -82,14 +82,14 @@ test( 'whereContains matches substring', function (): void {
     ;
 } );
 
-test( 'whereNotContains excludes matches', function (): void {
+test( description: 'whereNotContains excludes matches', closure: function (): void {
     $collection = Filtron::make( [
         ['email' => 'john@example.com'],
         ['email' => 'jane@yahoo.com'],
         ['email' => 'bob@gmail.com'],
     ] );
 
-    $result = $collection->whereNotContains( 'email', '@example.com' )
+    $result = $collection->whereNotContains( field: 'email', substring: '@example.com' )
         ->toArray()
     ;
 
@@ -102,14 +102,14 @@ test( 'whereNotContains excludes matches', function (): void {
     ;
 } );
 
-test( 'whereStartsWith matches beginning of string', function (): void {
+test( description: 'whereStartsWith matches beginning of string', closure: function (): void {
     $collection = Filtron::make( [
         ['name' => 'John'],
         ['name' => 'Jane'],
         ['name' => 'Bob'],
     ] );
 
-    $result = $collection->whereStartsWith( 'name', 'J' )
+    $result = $collection->whereStartsWith( field: 'name', substring: 'J' )
         ->toArray()
     ;
 
@@ -122,14 +122,14 @@ test( 'whereStartsWith matches beginning of string', function (): void {
     ;
 } );
 
-test( 'whereEndsWith matches end of string', function (): void {
+test( description: 'whereEndsWith matches end of string', closure: function (): void {
     $collection = Filtron::make( [
         ['name' => 'John'],
         ['name' => 'Jane'],
         ['name' => 'Bob'],
     ] );
 
-    $result = $collection->whereEndsWith( 'name', 'n' )
+    $result = $collection->whereEndsWith( field: 'name', substring: 'n' )
         ->toArray()
     ;
 
@@ -140,7 +140,7 @@ test( 'whereEndsWith matches end of string', function (): void {
     ;
 } );
 
-test( 'whereIsInt filters integer values', function (): void {
+test( description: 'whereIsInt filters integer values', closure: function (): void {
     $collection = Filtron::make( [
         ['value' => 123],
         ['value' => 45.6],
@@ -160,7 +160,7 @@ test( 'whereIsInt filters integer values', function (): void {
     ;
 } );
 
-test( 'whereIsFloat filters float values', function (): void {
+test( description: 'whereIsFloat filters float values', closure: function (): void {
     $collection = Filtron::make( [
         ['value' => 123],
         ['value' => 45.6],
@@ -186,7 +186,7 @@ test( 'whereIsFloat filters float values', function (): void {
     ;
 } );
 
-test( 'whereIsNumeric filters numeric values', function (): void {
+test( description: 'whereIsNumeric filters numeric values', closure: function (): void {
     $collection = Filtron::make( [
         ['value' => 123],
         ['value' => 45.6],
@@ -213,7 +213,7 @@ test( 'whereIsNumeric filters numeric values', function (): void {
     ;
 } );
 
-test( 'whereIsNotInt filters non-integer values', function (): void {
+test( description: 'whereIsNotInt filters non-integer values', closure: function (): void {
     $collection = Filtron::make( [
         ['value' => 123],
         ['value' => 45.6],
@@ -239,7 +239,7 @@ test( 'whereIsNotInt filters non-integer values', function (): void {
     ;
 } );
 
-test( 'whereIsNotFloat filters non-float values', function (): void {
+test( description: 'whereIsNotFloat filters non-float values', closure: function (): void {
     $collection = Filtron::make( [
         ['value' => 123],
         ['value' => 45.6],
@@ -260,13 +260,13 @@ test( 'whereIsNotFloat filters non-float values', function (): void {
         ->and( $result[0]['value'] )
         ->toBe( 'string' )
         ->and( $result[1]['value'] )
-        ->toBe( true )
+        ->toBeTrue()
         ->and( $result[2]['value'] )
-        ->toBe( null )
+        ->toBeNull()
     ;
 } );
 
-test( 'whereIsNotNumeric filters non-numeric values', function (): void {
+test( description: 'whereIsNotNumeric filters non-numeric values', closure: function (): void {
     $collection = Filtron::make( [
         ['value' => 123],
         ['value' => 45.6],
@@ -289,14 +289,14 @@ test( 'whereIsNotNumeric filters non-numeric values', function (): void {
     ;
 } );
 
-test( 'whereGreaterThan filters values greater than', function (): void {
+test( description: 'whereGreaterThan filters values greater than', closure: function (): void {
     $collection = Filtron::make( [
         ['age' => 18],
         ['age' => 25],
         ['age' => 30],
     ] );
 
-    $result = $collection->whereGreaterThan( 'age', 20 )
+    $result = $collection->whereGreaterThan( field: 'age', value: 20 )
         ->toArray()
     ;
 
@@ -309,7 +309,7 @@ test( 'whereGreaterThan filters values greater than', function (): void {
     ;
 } );
 
-test( 'whereGreaterThanOrEqual filters values greater than or equal', function (): void {
+test( description: 'whereGreaterThanOrEqual filters values greater than or equal', closure: function (): void {
     $collection = Filtron::make( [
         ['age' => 18],
         ['age' => 20],
@@ -317,7 +317,7 @@ test( 'whereGreaterThanOrEqual filters values greater than or equal', function (
         ['age' => 30],
     ] );
 
-    $result = $collection->whereGreaterThanOrEqual( 'age', 20 )
+    $result = $collection->whereGreaterThanOrEqual( field: 'age', value: 20 )
         ->toArray()
     ;
 
@@ -332,14 +332,14 @@ test( 'whereGreaterThanOrEqual filters values greater than or equal', function (
     ;
 } );
 
-test( 'whereLesserThan filters values lesser than', function (): void {
+test( description: 'whereLesserThan filters values lesser than', closure: function (): void {
     $collection = Filtron::make( [
         ['age' => 18],
         ['age' => 25],
         ['age' => 30],
     ] );
 
-    $result = $collection->whereLesserThan( 'age', 25 )
+    $result = $collection->whereLesserThan( field: 'age', value: 25 )
         ->toArray()
     ;
 
@@ -350,7 +350,7 @@ test( 'whereLesserThan filters values lesser than', function (): void {
     ;
 } );
 
-test( 'whereLesserThanOrEqual filters values lesser than or equal', function (): void {
+test( description: 'whereLesserThanOrEqual filters values lesser than or equal', closure: function (): void {
     $collection = Filtron::make( [
         ['age' => 18],
         ['age' => 20],
@@ -358,7 +358,7 @@ test( 'whereLesserThanOrEqual filters values lesser than or equal', function ():
         ['age' => 30],
     ] );
 
-    $result = $collection->whereLesserThanOrEqual( 'age', 20 )
+    $result = $collection->whereLesserThanOrEqual( field: 'age', value: 20 )
         ->toArray()
     ;
 
@@ -371,14 +371,14 @@ test( 'whereLesserThanOrEqual filters values lesser than or equal', function ():
     ;
 } );
 
-test( 'whereNotEquals filters values not equal', function (): void {
+test( description: 'whereNotEquals filters values not equal', closure: function (): void {
     $collection = Filtron::make( [
         ['name' => 'John'],
         ['name' => 'Jane'],
         ['name' => 'Bob'],
     ] );
 
-    $result = $collection->whereNotEquals( 'name', 'John' )
+    $result = $collection->whereNotEquals( field: 'name', value: 'John' )
         ->toArray()
     ;
 

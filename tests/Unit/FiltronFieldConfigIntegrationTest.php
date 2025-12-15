@@ -7,7 +7,7 @@ use Filtron\FieldConfig;
 use Filtron\Filtron;
 use Filtron\Tests\MockData\Simple\TestLoader;
 
-it( 'integrates FieldConfig lookup in where method with regular fields', function (): void {
+it( description: 'integrates FieldConfig lookup in where method with regular fields', closure: function (): void {
     $data = [
         ['id' => 1, 'name' => 'Product A', 'price' => 10.0],
         ['id' => 2, 'name' => 'Product B', 'price' => 20.0],
@@ -21,8 +21,8 @@ it( 'integrates FieldConfig lookup in where method with regular fields', functio
 
     $result = Filtron::make( $data )
         ->withFieldConfigs( $configs )
-        ->where( 'name', Comparison::Contains, 'Product' )
-        ->where( 'price', Comparison::GreaterThan, 15.0 )
+        ->where( field: 'name', operator: Comparison::Contains, value: 'Product' )
+        ->where( field: 'price', operator: Comparison::GreaterThan, value: 15.0 )
         ->toArray()
     ;
 
@@ -35,7 +35,7 @@ it( 'integrates FieldConfig lookup in where method with regular fields', functio
     ;
 } );
 
-it( 'integrates FieldConfig lookup in where method with external fields', function (): void {
+it( description: 'integrates FieldConfig lookup in where method with external fields', closure: function (): void {
     $data = [
         ['id' => 1, 'name' => 'Product A', 'external_id' => 'ext_1'],
         ['id' => 2, 'name' => 'Product B', 'external_id' => 'ext_2'],
@@ -55,8 +55,8 @@ it( 'integrates FieldConfig lookup in where method with external fields', functi
 
     $result = Filtron::make( $data )
         ->withFieldConfigs( $configs )
-        ->where( 'name', Comparison::Contains, 'Product' )
-        ->where( 'external_data', Comparison::Contains, 'ext_2_external' ) // Should match item with id=2
+        ->where( field: 'name', operator: Comparison::Contains, value: 'Product' )
+        ->where( field: 'external_data', operator: Comparison::Contains, value: 'ext_2_external' ) // Should match item with id=2
         ->toArray()
     ;
 
@@ -67,7 +67,7 @@ it( 'integrates FieldConfig lookup in where method with external fields', functi
     ;
 } );
 
-it( 'falls back to standard ValueExtractor when no FieldConfig exists', function (): void {
+it( description: 'falls back to standard ValueExtractor when no FieldConfig exists', closure: function (): void {
     $data = [
         ['id' => 1, 'name' => 'Product A'],
         ['id' => 2, 'name' => 'Product B'],
@@ -80,7 +80,7 @@ it( 'falls back to standard ValueExtractor when no FieldConfig exists', function
 
     $result = Filtron::make( $data )
         ->withFieldConfigs( $configs )
-        ->where( 'id', Comparison::Equals, 2 ) // Uses standard dot notation
+        ->where( field: 'id', operator: Comparison::Equals, value: 2 ) // Uses standard dot notation
         ->toArray()
     ;
 
@@ -91,7 +91,7 @@ it( 'falls back to standard ValueExtractor when no FieldConfig exists', function
     ;
 } );
 
-it( 'supports mixed field types (regular and external) in same query', function (): void {
+it( description: 'supports mixed field types (regular and external) in same query', closure: function (): void {
     $data = [
         ['id' => 1, 'name' => 'Product A', 'external_id' => 'ext_1'],
         ['id' => 2, 'name' => 'Product B', 'external_id' => 'ext_2'],
@@ -111,9 +111,9 @@ it( 'supports mixed field types (regular and external) in same query', function 
 
     $result = Filtron::make( $data )
         ->withFieldConfigs( $configs )
-        ->where( 'name', Comparison::Contains, 'Product' )  // Regular field
-        ->where( 'id', Comparison::LesserThan, 3 )         // No config, standard extraction
-        ->where( 'external_data', Comparison::Contains, 'ext_1_external' ) // External field
+        ->where( field: 'name', operator: Comparison::Contains, value: 'Product' )  // Regular field
+        ->where( field: 'id', operator: Comparison::LesserThan, value: 3 )         // No config, standard extraction
+        ->where( field: 'external_data', operator: Comparison::Contains, value: 'ext_1_external' ) // External field
         ->toArray()
     ;
 
@@ -124,7 +124,7 @@ it( 'supports mixed field types (regular and external) in same query', function 
     ;
 } );
 
-it( 'handles error strategy for external fields in filtering', function (): void {
+it( description: 'handles error strategy for external fields in filtering', closure: function (): void {
     $data = [
         ['id' => 1, 'name' => 'Product A', 'external_id' => 'ext_1'],
         ['id' => 2, 'name' => 'Product B', 'external_id' => 'ext_2'],
@@ -146,7 +146,7 @@ it( 'handles error strategy for external fields in filtering', function (): void
 
     $result = Filtron::make( $data )
         ->withFieldConfigs( $configs )
-        ->where( 'failing_field', Comparison::Equals, 'default_value' ) // Should match both items
+        ->where( field: 'failing_field', operator: Comparison::Equals, value: 'default_value' ) // Should match both items
         ->toArray()
     ;
 

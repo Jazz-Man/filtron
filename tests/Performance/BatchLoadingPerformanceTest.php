@@ -5,9 +5,9 @@ use Filtron\FieldConfig;
 use Filtron\Filtron;
 use Filtron\Tests\FieldDataLoaderTests\TrackingBatchLoaderTest;
 
-it( 'should demonstrate batch loading optimization', function (): void {
+it( description: 'should demonstrate batch loading optimization', closure: function (): void {
     $loader = new TrackingBatchLoaderTest();
-    $fieldConfig = FieldConfig::external( 'doubled_value', $loader, 'id' );
+    $fieldConfig = FieldConfig::external( name: 'doubled_value', loader: $loader, identifier: 'id' );
 
     $data = [
         ['id' => 1, 'name' => 'Item 1'],
@@ -21,7 +21,7 @@ it( 'should demonstrate batch loading optimization', function (): void {
     // This is necessary for the lazy evaluation and SPL iterator chain
     $result = Filtron::make( $data )
         ->withFieldConfigs( ['doubled_value' => $fieldConfig] )
-        ->where( 'doubled_value', Comparison::GreaterThan, 4 ) // Filter for values > 4 (so id 3,4,5 = doubled_value 6,8,10)
+        ->where( field: 'doubled_value', operator: Comparison::GreaterThan, value: 4 ) // Filter for values > 4 (so id 3,4,5 = doubled_value 6,8,10)
         ->toArray()
     ;
 

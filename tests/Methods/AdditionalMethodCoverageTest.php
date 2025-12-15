@@ -7,7 +7,7 @@ use Filtron\Tests\DataProviders\ProvidesTestDataTrait;
 
 uses( ProvidesTestDataTrait::class );
 
-test( 'test flatten method', function (): void {
+test( description: 'test flatten method', closure: function (): void {
     $collection = $this->getNestedArraysCollection();
 
     $result = $collection->flatten()->toArray();
@@ -15,7 +15,7 @@ test( 'test flatten method', function (): void {
     expect( $result )->toBe( [1, 2, 3, 4, 5, 6] );
 } );
 
-test( 'test flatten with nested arrays', function (): void {
+test( description: 'test flatten with nested arrays', closure: function (): void {
     $collection = $this->getDeepNestedArraysCollection(); // Using a simple nested structure for this test
 
     $result = $collection->flatten()->toArray();
@@ -27,7 +27,7 @@ test( 'test flatten with nested arrays', function (): void {
     expect( $result )->toBe( [1, 2, 3, 4, 5, 6, 7, 8] );
 } );
 
-test( 'test flatten with depth', function (): void {
+test( description: 'test flatten with depth', closure: function (): void {
     $collection = Filtron::make( [
         [1, [2, [3, 4]]],
         [5, [6, [7, 8]]],
@@ -46,7 +46,7 @@ test( 'test flatten with depth', function (): void {
     expect( $result )->toBe( [1, 2, 3, 4, 5, 6, 7, 8] );
 } );
 
-test( 'test select method', function (): void {
+test( description: 'test select method', closure: function (): void {
     $collection = $this->getNamesAgesCollection()->take( 3 ); // Take only first 3 items
 
     $result = $collection->select( 'name', 'age' )->toArray();
@@ -58,7 +58,7 @@ test( 'test select method', function (): void {
     ;
 } );
 
-test( 'test select with nested fields', function (): void {
+test( description: 'test select with nested fields', closure: function (): void {
     $collection = $this->getNestedCollection()->take( 2 );
 
     $result = $collection->select( 'user.name', 'user.age' )->toArray();
@@ -69,7 +69,7 @@ test( 'test select with nested fields', function (): void {
     ;
 } );
 
-test( 'test flatten with no depth (should return same)', function (): void {
+test( description: 'test flatten with no depth (should return same)', closure: function (): void {
     $collection = Filtron::make( [
         [1, [2, 3]],
         [4, [5, 6]],
@@ -81,10 +81,10 @@ test( 'test flatten with no depth (should return same)', function (): void {
     expect( $result )->toBe( [[1, [2, 3]], [4, [5, 6]]] );
 } );
 
-test( 'test whereNotIn method', function (): void {
+test( description: 'test whereNotIn method', closure: function (): void {
     $collection = $this->getNamesAgesCollection();
 
-    $result = $collection->whereNotIn( 'name', ['Jane', 'Bob'] )->toArray();
+    $result = $collection->whereNotIn( field: 'name', values: ['Jane', 'Bob'] )->toArray();
 
     expect( $result )->toHaveCount( 2 )
         ->and( $result[0]['name'] )->toBe( 'John' )
@@ -92,7 +92,7 @@ test( 'test whereNotIn method', function (): void {
     ;
 } );
 
-test( 'test whereCallback method', function (): void {
+test( description: 'test whereCallback method', closure: function (): void {
     $collection = $this->getNamesAgesCollection();
 
     // Filter using custom callback: age is even number
@@ -103,7 +103,7 @@ test( 'test whereCallback method', function (): void {
     ;
 } );
 
-test( 'test each method', function (): void {
+test( description: 'test each method', closure: function (): void {
     $collection = $this->getNamesAgesCollection()->take( 3 ); // Take only first 3 items
 
     $collected = [];
@@ -114,7 +114,7 @@ test( 'test each method', function (): void {
     expect( $collected )->toBe( ['John', 'Jane', 'Bob'] );
 } );
 
-test( 'test each method returns self', function (): void {
+test( description: 'test each method returns self', closure: function (): void {
     $collection = $this->getNamesAgesCollection()->take( 2 ); // Take only first 2 items
 
     $result = $collection->each( static fn ( $item ) => null );
@@ -122,7 +122,7 @@ test( 'test each method returns self', function (): void {
     expect( $result )->toBeInstanceOf( Filtron::class );
 } );
 
-test( 'test lazy factory method', function (): void {
+test( description: 'test lazy factory method', closure: function (): void {
     $lazyCollection = Filtron::lazy( static fn () => yield from [1, 2, 3, 4, 5] );
 
     $result = $lazyCollection->toArray();
@@ -135,7 +135,7 @@ test( 'test lazy factory method', function (): void {
     expect( $result2 )->toBe( [3, 4] );
 } );
 
-test( 'test pluck method', function (): void {
+test( description: 'test pluck method', closure: function (): void {
     $collection = $this->getNamesAgesCollection()->take( 3 ); // Take only first 3 items
 
     $result = $collection->pluck( 'name' )->toArray();
@@ -143,7 +143,7 @@ test( 'test pluck method', function (): void {
     expect( $result )->toBe( ['John', 'Jane', 'Bob'] );
 } );
 
-test( 'test pluck with nested field', function (): void {
+test( description: 'test pluck with nested field', closure: function (): void {
     $collection = $this->getNestedCollection()->take( 3 );
 
     $result = $collection->pluck( 'user.name' )->toArray();
@@ -151,7 +151,7 @@ test( 'test pluck with nested field', function (): void {
     expect( $result )->toBe( ['John', 'Jane', 'Bob'] );
 } );
 
-test( 'test whereNull method', function (): void {
+test( description: 'test whereNull method', closure: function (): void {
     $collection = $this->getNullCollection();
 
     $result = $collection->whereNull( 'nullable' )->toArray();
@@ -162,7 +162,7 @@ test( 'test whereNull method', function (): void {
     ;
 } );
 
-test( 'test whereNotNull method', function (): void {
+test( description: 'test whereNotNull method', closure: function (): void {
     $collection = $this->getNullCollection();
 
     $result = $collection->whereNotNull( 'nullable' )->toArray();
@@ -173,10 +173,10 @@ test( 'test whereNotNull method', function (): void {
     ;
 } );
 
-test( 'test whereIn method', function (): void {
+test( description: 'test whereIn method', closure: function (): void {
     $collection = $this->getNamesAgesCollection();
 
-    $result = $collection->whereIn( 'name', ['John', 'Bob'] )->toArray();
+    $result = $collection->whereIn( field: 'name', values: ['John', 'Bob'] )->toArray();
 
     expect( $result )->toHaveCount( 2 )
         ->and( $result[0]['name'] )->toBe( 'John' )
@@ -184,10 +184,10 @@ test( 'test whereIn method', function (): void {
     ;
 } );
 
-test( 'test orderBy method with desc direction', function (): void {
+test( description: 'test orderBy method with desc direction', closure: function (): void {
     $collection = $this->getNamesAgesCollection();
 
-    $result = $collection->orderBy( 'age', 'desc' )->toArray();
+    $result = $collection->orderBy( field: 'age', direction: 'desc' )->toArray();
 
     expect( $result )->toHaveCount( 4 )
         ->and( $result[0]['name'] )->toBe( 'Alice' ) // 35

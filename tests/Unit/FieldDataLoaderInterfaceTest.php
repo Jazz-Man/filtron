@@ -3,20 +3,28 @@
 use Filtron\Contracts\FieldDataLoaderInterface;
 use Filtron\Tests\MockData\Simple\MockFieldDataLoader;
 
-it('defines load method with correct signature', function () {
+it( description: 'defines load method with correct signature', closure: function (): void {
     $loader = new MockFieldDataLoader();
-    
-    expect($loader)->toBeInstanceOf(FieldDataLoaderInterface::class);
-    expect(method_exists($loader, 'load'))->toBeTrue();
-    expect(method_exists($loader, 'loadBatch'))->toBeTrue();
-    
+
+    expect( value: $loader )
+        ->toBeInstanceOf( class: FieldDataLoaderInterface::class )
+        ->and( value: method_exists( object_or_class: $loader, method: 'load' ) )
+        ->toBeTrue()
+        ->and( value: method_exists( object_or_class: $loader, method: 'loadBatch' ) )
+        ->toBeTrue()
+    ;
+
     // Test load method signature
-    $result = $loader->load('test_value', ['field' => 'test']);
-    expect($result)->toBe('test_value_loaded');
-    
+    $result = $loader->load( value: 'test_value', context: ['field' => 'test'] );
+    expect( value: $result )->toBe( expected: 'test_value_loaded' );
+
     // Test loadBatch method signature
-    $batchResult = $loader->loadBatch(['key1' => 'value1', 'key2' => 'value2'], ['field' => 'test']);
-    expect($batchResult)->toBeArray();
-    expect($batchResult['key1'])->toBe('value1_batch_loaded');
-    expect($batchResult['key2'])->toBe('value2_batch_loaded');
-});
+    $batchResult = $loader->loadBatch( values: ['key1' => 'value1', 'key2' => 'value2'], context: ['field' => 'test'] );
+    expect( value: $batchResult )
+        ->toBeArray()
+        ->and( value: $batchResult['key1'] )
+        ->toBe( expected: 'value1_batch_loaded' )
+        ->and( value: $batchResult['key2'] )
+        ->toBe( expected: 'value2_batch_loaded' )
+    ;
+} );
