@@ -38,7 +38,7 @@ use stdClass;
  * // $user->name = 'John'
  * ```
  */
-final class DynamicDeserializer {
+final class ObjectDeserializer {
 
     /**
          * Deserialize array data to stdClass using programmatic configuration.

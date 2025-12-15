@@ -16,7 +16,7 @@ use Filtron\Exceptions\DeserializationException;
 use Filtron\Exceptions\InvalidArgument;
 use Filtron\Exceptions\InvalidJsonException;
 use Filtron\Exceptions\QueryException;
-use Filtron\Serializer\DynamicDeserializer;
+use Filtron\Serializer\ObjectDeserializer;
 use Filtron\Serializer\JsonDeserializer;
 use Filtron\Support\FilterGroupBuilder;
 use Filtron\Support\SortConfig;
@@ -191,7 +191,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
                     throw new DeserializationException( \sprintf( 'Cannot deserialize non-array value to stdClass. Got: %s', get_debug_type( $value ) ) );
                 }
 
-                yield $key => DynamicDeserializer::deserialize( data: $value, fieldConfigs: $fieldConfigs );
+                yield $key => ObjectDeserializer::deserialize( data: $value, fieldConfigs: $fieldConfigs );
             }
         };
 
@@ -228,9 +228,8 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * Example: ->map(fn($item) => ['id' => $item['id'], 'name' => $item['name']])
      */
     public function map( callable $callback ): self {
-        $currentSource = $this->source;
-        $newSource = function () use ( $currentSource, $callback ): Generator {
-            foreach ( $this->resolveIterator( source: $currentSource ) as $key => $value ) {
+        $newSource = function () use ($callback ): Generator {
+            foreach ( $this->resolveIterator( source: $this->source ) as $key => $value ) {
                 yield $key => $callback( $value, $key );
             }
         };
@@ -284,7 +283,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
                 if ( ! \is_array( $value ) ) {
                     throw new DeserializationException( \sprintf( 'Cannot deserialize non-array value to class "%s". Got: %s', $className, get_debug_type( $value ) ) );
                 }
-
+                
                 yield $key => JsonDeserializer::deserialize( className: $className, data: $value );
             }
         };
