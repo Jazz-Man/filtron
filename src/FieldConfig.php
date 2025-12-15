@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare( strict_types=1 );
 
 namespace Filtron;
 
@@ -14,24 +14,23 @@ use InvalidArgumentException;
  * FieldConfig represents a configuration for a field in Filtron, supporting both
  * regular fields with dot notation and external fields with loaders.
  */
-final readonly class FieldConfig
-{
-    
+final readonly class FieldConfig {
+
     /**
-     * Creates a new FieldConfig instance.
-     *
-     * @param string $name The name of the field
-     * @param string|null $field The source field path using dot notation (for regular fields)
-     * @param Type $type The type validation rule
-     * @param bool $required Whether the field is required
-     * @param mixed $defaultValue The default value to use when field is missing or invalid
-     * @param FieldDataLoaderInterface|Closure|null $loader The external data loader (for external fields)
-     * @param string|null $identifier The identifier field path for external loaders
-     * @param ErrorStrategy|null $errorStrategy Strategy for handling errors (defaults to UseDefault for non-required, Throw for required)
-     * @param bool $trim Whether to trim string values
-     * @param bool $convertEmptyToNull Whether to convert empty strings to null
-     * @param bool $strict Whether to enforce strict type validation
-     */
+         * Creates a new FieldConfig instance.
+         *
+         * @param string                                $name               The name of the field
+         * @param string|null                           $field              The source field path using dot notation (for regular fields)
+         * @param Type                                  $type               The type validation rule
+         * @param bool                                  $required           Whether the field is required
+         * @param mixed                                 $defaultValue       The default value to use when field is missing or invalid
+         * @param FieldDataLoaderInterface|Closure|null $loader             The external data loader (for external fields)
+         * @param string|null                           $identifier         The identifier field path for external loaders
+         * @param ErrorStrategy|null                    $errorStrategy      Strategy for handling errors (defaults to UseDefault for non-required, Throw for required)
+         * @param bool                                  $trim               Whether to trim string values
+         * @param bool                                  $convertEmptyToNull Whether to convert empty strings to null
+         * @param bool                                  $strict             Whether to enforce strict type validation
+         */
     public function __construct(
         public string $name,
         public ?string $field = null,
@@ -45,39 +44,35 @@ final readonly class FieldConfig
         public bool $convertEmptyToNull = false,
         public bool $strict = false
     ) {
-        if ('' === $this->name) {
-            throw new InvalidArgumentException('Name must be a non-empty string');
+        if ( '' === $this->name ) {
+            throw new InvalidArgumentException( 'Name must be a non-empty string' );
         }
-        
-        if (null !== $this->loader && null === $this->identifier) {
-            throw new InvalidArgumentException('Identifier must be provided when loader is set');
+
+        if ( null !== $this->loader && null === $this->identifier ) {
+            throw new InvalidArgumentException( 'Identifier must be provided when loader is set' );
         }
-        
-        if ($this->loader instanceof Closure) {
+
+        if ( $this->loader instanceof Closure ) {
             // For closure validation, we rely on proper PHPDoc in implementation
         }
     }
-    
-    
-    public function hasUseDefault(): bool
-    {
-        return $this->errorStrategy === ErrorStrategy::UseDefault || null !== $this->defaultValue;
+
+    public function hasUseDefault(): bool {
+        return ErrorStrategy::UseDefault === $this->errorStrategy || null !== $this->defaultValue;
     }
-    
+
     /**
      * Create a FieldConfig for a regular field with dot notation.
      *
-     * @param string $name The name of the field
-     * @param string|null $field The source field path using dot notation
-     * @param Type $type The type validation rule
-     * @param bool $required Whether the field is required
-     * @param mixed $defaultValue The default value to use when field is missing or invalid
-     * @param ErrorStrategy|null $errorStrategy Strategy for handling errors
-     * @param bool $trim Whether to trim string values
-     * @param bool $convertEmptyToNull Whether to convert empty strings to null
-     * @param bool $strict Whether to enforce strict type validation
-     *
-     * @return FieldConfig
+     * @param string             $name               The name of the field
+     * @param string|null        $field              The source field path using dot notation
+     * @param Type               $type               The type validation rule
+     * @param bool               $required           Whether the field is required
+     * @param mixed              $defaultValue       The default value to use when field is missing or invalid
+     * @param ErrorStrategy|null $errorStrategy      Strategy for handling errors
+     * @param bool               $trim               Whether to trim string values
+     * @param bool               $convertEmptyToNull Whether to convert empty strings to null
+     * @param bool               $strict             Whether to enforce strict type validation
      */
     public static function regular(
         string $name,
@@ -104,22 +99,20 @@ final readonly class FieldConfig
             strict: $strict
         );
     }
-    
+
     /**
      * Create a FieldConfig for an external field with loader.
      *
-     * @param string $name The name of the field
-     * @param FieldDataLoaderInterface|callable $loader The external data loader
-     * @param string $identifier The identifier field path for external loaders
-     * @param Type $type The type validation rule
-     * @param bool $required Whether the field is required
-     * @param mixed $defaultValue The default value to use when field is missing or invalid
-     * @param ErrorStrategy|null $errorStrategy Strategy for handling errors
-     * @param bool $trim Whether to trim string values
-     * @param bool $convertEmptyToNull Whether to convert empty strings to null
-     * @param bool $strict Whether to enforce strict type validation
-     *
-     * @return FieldConfig
+     * @param string                            $name               The name of the field
+     * @param FieldDataLoaderInterface|callable $loader             The external data loader
+     * @param string                            $identifier         The identifier field path for external loaders
+     * @param Type                              $type               The type validation rule
+     * @param bool                              $required           Whether the field is required
+     * @param mixed                             $defaultValue       The default value to use when field is missing or invalid
+     * @param ErrorStrategy|null                $errorStrategy      Strategy for handling errors
+     * @param bool                              $trim               Whether to trim string values
+     * @param bool                              $convertEmptyToNull Whether to convert empty strings to null
+     * @param bool                              $strict             Whether to enforce strict type validation
      */
     public static function external(
         string $name,
