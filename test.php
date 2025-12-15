@@ -5,26 +5,29 @@ use Filtron\Enums\Comparison;
 use Filtron\Enums\Type;
 use Filtron\FieldConfig;
 use Filtron\Filtron;
-use Filtron\Serializer\ArrayDeserializer;
-use Filtron\Serializer\ObjectDeserializer;
 
 require_once __DIR__.'/vendor/autoload.php';
 
-class User {
-    #[MapField('productId', required: true)]
+class test {
+
+    #[MapField( 'productId', required: true )]
     public int $id;
-    
-    #[MapField('productName', required: true)]
+
+    #[MapField( 'productName', required: true )]
     public string $name;
+    
+    
+    #[MapField( 'price', required: true )]
+    public string $price;
 }
 
 try {
-    
+
     $data = [
         ['id' => 1, 'name' => 'Product A  ', 'price' => '10.99'],  // name has trailing spaces
         ['id' => 2, 'name' => " Product B \n", 'price' => '20.50'],   // name has leading space
     ];
-    
+
     $arrayConfig = [
         'productId' => new FieldConfig(
             name: 'productId',
@@ -43,18 +46,13 @@ try {
             type: Type::Float,
         ),
     ];
-    
+
     $result = Filtron::make( $data )
-        ->map( function ( $value, $key ) use ( $arrayConfig ) {
-            
-            return ArrayDeserializer::deserialize($value, $arrayConfig );
-        } )
-        
-//                     ->withFieldConfigs( $arrayConfig )
-                                    ->mapToClass( User::class )
-                                    ->toArray();
-    
-    
+        ->withFieldConfigsNew( $arrayConfig )
+        ->where('productPrice' ,Comparison::Equals, 10.99)
+//        ->mapToClass( test::class )
+        ->toArray()
+    ;
 
     dump( $result );
 

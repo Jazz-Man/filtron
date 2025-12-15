@@ -16,6 +16,7 @@ use Filtron\Exceptions\DeserializationException;
 use Filtron\Exceptions\InvalidArgument;
 use Filtron\Exceptions\InvalidJsonException;
 use Filtron\Exceptions\QueryException;
+use Filtron\Serializer\ArrayDeserializer;
 use Filtron\Serializer\ObjectDeserializer;
 use Filtron\Serializer\JsonDeserializer;
 use Filtron\Support\FilterGroupBuilder;
@@ -26,6 +27,7 @@ use Generator;
 use Iterator;
 use IteratorAggregate;
 use IteratorIterator;
+use JetBrains\PhpStorm\Deprecated;
 use JetBrains\PhpStorm\ExpectedValues;
 use JsonException;
 use LimitIterator;
@@ -57,7 +59,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     private function __construct(
         private Closure|iterable $source,
         private ?SortConfig $sortConfig = null,
-        private ?array $fieldConfigs = null,
+        #[Deprecated] private ?array $fieldConfigs = null,
         private array $queuedFilters = []
     ) {}
 
@@ -93,6 +95,23 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
             fieldConfigs: $configs,
             queuedFilters: $this->queuedFilters
         );
+    }
+    
+    /**
+     * Configure field mappings with FieldConfig instances.
+     *
+     * @param array<string, FieldConfig> $configs Field configurations indexed by name
+     *
+     * @return self New Filtron instance with configs
+     *
+     * @throws QueryException If any config value is not FieldConfig instance
+     */
+    
+    public function withFieldConfigsNew(array $configs)
+    {
+        return $this->map(function ($value) use ($configs) {
+            return ArrayDeserializer::deserialize($value, $configs);
+        });
     }
 
     /**
