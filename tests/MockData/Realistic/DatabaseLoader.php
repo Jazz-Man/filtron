@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Filtron\Tests\MockData\Realistic;
 
 use Filtron\Contracts\FieldDataLoaderInterface;
+use Filtron\Support\FieldDataLoaderContext;
 
 /**
  * Realistic mock loader that simulates database access.
@@ -21,14 +22,14 @@ class DatabaseLoader implements FieldDataLoaderInterface {
         ];
     }
 
-    public function load( mixed $value, mixed $context ): mixed {
+    public function load( mixed $value, FieldDataLoaderContext $context ): mixed {
         // Simulate database query time
         usleep( 1000 ); // 1ms delay
 
         return $this->database[$value] ?? null;
     }
 
-    public function loadBatch( array $values, mixed $context ): array {
+    public function loadBatch( array $values, FieldDataLoaderContext $context ): array {
         $results = [];
 
         // Simulate more efficient batch database query

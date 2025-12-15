@@ -12,26 +12,13 @@ use Filtron\Contracts\FieldDataLoaderInterface;
  * This loader mimics a real-world scenario where user profiles are fetched from a database
  * based on user IDs. It includes simulated database query delays and realistic data structures.
  */
-class UserProfileDatabaseLoader implements FieldDataLoaderInterface {
+readonly class UserProfileDatabaseLoader implements FieldDataLoaderInterface {
 
     /**
-         * @var array<string, array<string, mixed>>
+         * @param array<string, array<string, mixed>> $profileMap
+         * @param float                               $delay      Simulated database query delay in seconds (default 0.005 = 5ms)
          */
-    private array $profileMap;
-
-    /**
-     * @var float Simulated database query delay in seconds
-     */
-    private float $delay;
-
-    /**
-     * @param array<string, array<string, mixed>> $profileMap
-     * @param float                               $delay      Simulated database query delay in seconds (default 0.005 = 5ms)
-     */
-    public function __construct( array $profileMap = [], float $delay = 0.005 ) {
-        $this->profileMap = $profileMap;
-        $this->delay = $delay;
-    }
+    public function __construct( private array $profileMap = [], private float $delay = 0.005 ) {}
 
     /**
      * Load a single user profile for the given user ID.

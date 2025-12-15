@@ -74,8 +74,8 @@ it( 'handles error strategies in complex queries', function (): void {
             name: 'failing_field',
             loader: new SimpleFailingLoader(),
             identifier: 'external_id',
-            errorStrategy: ErrorStrategy::UseDefault,
-            defaultValue: 'default_value'
+            defaultValue: 'default_value',
+            errorStrategy: ErrorStrategy::UseDefault
         ),
     ];
 

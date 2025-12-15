@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Filtron\Tests\MockData\Realistic;
 
 use Filtron\Contracts\FieldDataLoaderInterface;
+use Filtron\Support\FieldDataLoaderContext;
 
 /**
  * Realistic mock implementation that simulates a product inventory cache service.
@@ -12,26 +13,13 @@ use Filtron\Contracts\FieldDataLoaderInterface;
  * This loader mimics a real-world scenario where inventory levels are fetched from a cache
  * based on product IDs. It includes simulated cache access delays and realistic data structures.
  */
-class InventoryCacheLoader implements FieldDataLoaderInterface {
+readonly class InventoryCacheLoader implements FieldDataLoaderInterface {
 
     /**
-         * @var array<string, int>
+         * @param array<string, int> $inventoryMap
+         * @param float              $delay        Simulated cache access delay in seconds (default 0.001 = 1ms)
          */
-    private array $inventoryMap;
-
-    /**
-     * @var float Simulated cache access delay in seconds
-     */
-    private float $delay;
-
-    /**
-     * @param array<string, int> $inventoryMap
-     * @param float              $delay        Simulated cache access delay in seconds (default 0.001 = 1ms)
-     */
-    public function __construct( array $inventoryMap = [], float $delay = 0.001 ) {
-        $this->inventoryMap = $inventoryMap;
-        $this->delay = $delay;
-    }
+    public function __construct( private array $inventoryMap = [], private float $delay = 0.001 ) {}
 
     /**
      * Load a single inventory level for the given product ID.
@@ -41,7 +29,7 @@ class InventoryCacheLoader implements FieldDataLoaderInterface {
      *
      * @return mixed Inventory level as integer or null if not found
      */
-    public function load( mixed $value, mixed $context ): mixed {
+    public function load( mixed $value, FieldDataLoaderContext $context ): mixed {
         // Simulate cache access delay
         usleep( (int) ( $this->delay * 1000000 ) );
 
@@ -58,7 +46,7 @@ class InventoryCacheLoader implements FieldDataLoaderInterface {
      *
      * @return array<int, mixed> Array of inventory levels indexed by input array keys
      */
-    public function loadBatch( array $values, mixed $context ): array {
+    public function loadBatch( array $values, FieldDataLoaderContext $context ): array {
         // Simulate cache access delay for batch operation
         usleep( (int) ( $this->delay * 300000 ) ); // Even more efficient for batch
 
