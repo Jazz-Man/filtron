@@ -10,7 +10,61 @@ use Filtron\Tests\DataProviders\ProvidesTestDataTrait;
 
 uses( ProvidesTestDataTrait::class );
 
-test( 'mapToDynamic internally converts array config to FieldConfig and maintains field configs in Filtron instance', function (): void {
+test(
+    description: 'mapToDynamic internally converts array config to FieldConfig and maintains field configs in Filtron instance',
+    closure: function (): void {
+        $data = [
+            ['user_id' => 123, 'profile' => ['name' => 'John']],
+            ['user_id' => 456, 'profile' => ['name' => 'Jane']],
+        ];
+
+        $arrayConfig = [
+            'id' => new FieldConfig(
+                name: 'id',
+                field: 'user_id',
+                type: Type::Int,
+            ),
+            'name' => new FieldConfig(
+                name: 'name',
+                field: 'profile.name',
+                type: Type::String,
+            ),
+        ];
+
+        $filtron = Filtron::make( $data )
+            ->mapToDynamic( $arrayConfig )
+        ;
+
+        // The Filtron instance should have internal field configs after mapToDynamic
+        $reflection = new ReflectionClass( $filtron );
+        $fieldConfigsProperty = $reflection->getProperty( 'fieldConfigs' );
+        $fieldConfigsProperty->setAccessible( true );
+        $internalFieldConfigs = $fieldConfigsProperty->getValue( $filtron );
+
+        expect( $internalFieldConfigs )
+            ->toBeArray()
+            ->toHaveCount( 2 )
+            ->and( $internalFieldConfigs['id'] )
+            ->toBeInstanceOf( FieldConfig::class )
+            ->and( $internalFieldConfigs['name'] )
+            ->toBeInstanceOf( FieldConfig::class )
+            ->and( $internalFieldConfigs['id']->name )
+            ->toBe( 'id' )
+            ->and( $internalFieldConfigs['id']->field )
+            ->toBe( 'user_id' )
+            ->and( $internalFieldConfigs['id']->type )
+            ->toBe( Type::Int )
+            ->and( $internalFieldConfigs['name']->name )
+            ->toBe( 'name' )
+            ->and( $internalFieldConfigs['name']->field )
+            ->toBe( 'profile.name' )
+            ->and( $internalFieldConfigs['name']->type )
+            ->toBe( Type::String )
+        ;
+    }
+);
+
+test( description: 'mapToDynamic works with regular field mapping using FieldConfig', closure: function (): void {
     $data = [
         ['user_id' => 123, 'profile' => ['name' => 'John']],
         ['user_id' => 456, 'profile' => ['name' => 'Jane']],
@@ -29,56 +83,10 @@ test( 'mapToDynamic internally converts array config to FieldConfig and maintain
         ),
     ];
 
-    $filtron = Filtron::make( $data )->mapToDynamic( $arrayConfig );
-
-    // The Filtron instance should have internal field configs after mapToDynamic
-    $reflection = new ReflectionClass( $filtron );
-    $fieldConfigsProperty = $reflection->getProperty( 'fieldConfigs' );
-    $fieldConfigsProperty->setAccessible( true );
-    $internalFieldConfigs = $fieldConfigsProperty->getValue( $filtron );
-
-    expect( $internalFieldConfigs )
-        ->toBeArray()
-        ->toHaveCount( 2 )
-        ->and( $internalFieldConfigs['id'] )
-        ->toBeInstanceOf( FieldConfig::class )
-        ->and( $internalFieldConfigs['name'] )
-        ->toBeInstanceOf( FieldConfig::class )
-        ->and( $internalFieldConfigs['id']->name )
-        ->toBe( 'id' )
-        ->and( $internalFieldConfigs['id']->field )
-        ->toBe( 'user_id' )
-        ->and( $internalFieldConfigs['id']->type )
-        ->toBe( Type::Int )
-        ->and( $internalFieldConfigs['name']->name )
-        ->toBe( 'name' )
-        ->and( $internalFieldConfigs['name']->field )
-        ->toBe( 'profile.name' )
-        ->and( $internalFieldConfigs['name']->type )
-        ->toBe( Type::String )
+    $result = Filtron::make( $data )
+        ->mapToDynamic( $arrayConfig )
+        ->toArray()
     ;
-} );
-
-test( 'mapToDynamic works with regular field mapping using FieldConfig', function (): void {
-    $data = [
-        ['user_id' => 123, 'profile' => ['name' => 'John']],
-        ['user_id' => 456, 'profile' => ['name' => 'Jane']],
-    ];
-
-    $arrayConfig = [
-        'id' => new FieldConfig(
-            name: 'id',
-            field: 'user_id',
-            type: Type::Int,
-        ),
-        'name' => new FieldConfig(
-            name: 'name',
-            field: 'profile.name',
-            type: Type::String,
-        ),
-    ];
-
-    $result = Filtron::make( $data )->mapToDynamic( $arrayConfig )->toArray();
 
     expect( $result )
         ->toBeArray()
@@ -100,7 +108,7 @@ test( 'mapToDynamic works with regular field mapping using FieldConfig', functio
     ;
 } );
 
-test( 'mapToDynamic works with required fields', function (): void {
+test( description: 'mapToDynamic works with required fields', closure: function (): void {
     $data = [
         ['user_id' => 123, 'name' => 'John'],
         ['user_id' => 456], // Missing name
@@ -121,19 +129,22 @@ test( 'mapToDynamic works with required fields', function (): void {
     ];
 
     // When required field is missing and no default provided, property is skipped
-    $result = Filtron::make( $data )->mapToDynamic( $arrayConfig )->toArray();
+    $result = Filtron::make( $data )
+        ->mapToDynamic( $arrayConfig )
+        ->toArray()
+    ;
 
     expect( $result )
         ->toBeArray()
         ->toHaveLength( 2 )
         ->and( $result[0]->name )
         ->toBe( 'John' )
-        ->and( property_exists( $result[1], 'name' ) )
+        ->and( property_exists( object_or_class: $result[1], property: 'name' ) )
         ->toBeFalse() // Property is skipped when missing required field has no default
     ;
 } );
 
-test( 'mapToDynamic works with default values', function (): void {
+test( description: 'mapToDynamic works with default values', closure: function (): void {
     $data = [
         ['user_id' => 123, 'name' => 'John'],
         ['user_id' => 456], // Missing name
@@ -153,7 +164,10 @@ test( 'mapToDynamic works with default values', function (): void {
         ),
     ];
 
-    $result = Filtron::make( $data )->mapToDynamic( $arrayConfig )->toArray();
+    $result = Filtron::make( $data )
+        ->mapToDynamic( $arrayConfig )
+        ->toArray()
+    ;
 
     expect( $result )
         ->toBeArray()
@@ -165,7 +179,7 @@ test( 'mapToDynamic works with default values', function (): void {
     ;
 } );
 
-test( 'mapToDynamic works with trim and type casting using FieldConfig', function (): void {
+test( description: 'mapToDynamic works with trim and type casting using FieldConfig', closure: function (): void {
     $data = [
         ['id' => 1, 'name' => 'Product A  ', 'price' => '10.99'],  // name has trailing spaces
         ['id' => 2, 'name' => ' Product B', 'price' => '20.50'],   // name has leading space
@@ -190,7 +204,10 @@ test( 'mapToDynamic works with trim and type casting using FieldConfig', functio
         ),
     ];
 
-    $result = Filtron::make( $data )->mapToDynamic( $arrayConfig )->toArray();
+    $result = Filtron::make( $data )
+        ->mapToDynamic( $arrayConfig )
+        ->toArray()
+    ;
 
     expect( $result )
         ->toBeArray()
@@ -216,7 +233,7 @@ test( 'mapToDynamic works with trim and type casting using FieldConfig', functio
     ;
 } );
 
-test( 'mapToDynamic handles strict type validation', function (): void {
+test( description: 'mapToDynamic handles strict type validation', closure: function (): void {
     $data = [
         ['id' => '123', 'name' => 'John'], // id is string but should be int
         ['id' => 456, 'name' => 'Jane'],
@@ -236,7 +253,10 @@ test( 'mapToDynamic handles strict type validation', function (): void {
         ),
     ];
 
-    $result = Filtron::make( $data )->mapToDynamic( $arrayConfig )->toArray();
+    $result = Filtron::make( $data )
+        ->mapToDynamic( $arrayConfig )
+        ->toArray()
+    ;
 
     expect( $result )
         ->toBeArray()
@@ -250,7 +270,7 @@ test( 'mapToDynamic handles strict type validation', function (): void {
     ;
 } );
 
-test( 'mapToDynamic handles error strategies with FieldConfig', function (): void {
+test( description: 'mapToDynamic handles error strategies with FieldConfig', closure: function (): void {
     $data = [
         ['user_id' => 123, 'name' => 'John'],
         ['user_id' => 456], // Missing name
@@ -272,7 +292,10 @@ test( 'mapToDynamic handles error strategies with FieldConfig', function (): voi
         ),
     ];
 
-    $result = Filtron::make( $data )->mapToDynamic( $arrayConfig )->toArray();
+    $result = Filtron::make( $data )
+        ->mapToDynamic( $arrayConfig )
+        ->toArray()
+    ;
 
     expect( $result )
         ->toBeArray()

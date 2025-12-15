@@ -7,7 +7,7 @@ use Filtron\Tests\DataProviders\ProvidesTestDataTrait;
 
 uses( ProvidesTestDataTrait::class );
 
-test( 'test map method', function (): void {
+test( description: 'test map method', closure: function (): void {
     $collection = $this->getSimpleNamesCollection();
     $result = $collection->map( static fn ( $item ) => strtoupper( $item['name'] ) )->toArray();
 
@@ -21,7 +21,7 @@ test( 'test map method', function (): void {
     ;
 } );
 
-test( 'test flatMap method', function (): void {
+test( description: 'test flatMap method', closure: function (): void {
     $collection = $this->getNestedItemsCollection();
     $result = $collection->flatMap( static fn ( $item ) => $item['items'] )->toArray();
 
@@ -33,7 +33,7 @@ test( 'test flatMap method', function (): void {
     ;
 } );
 
-test( 'test skip method', function (): void {
+test( description: 'test skip method', closure: function (): void {
     $collection = $this->getNumericArrayCollection();
     $result = $collection->skip( 2 )->toArray();
 
@@ -45,7 +45,7 @@ test( 'test skip method', function (): void {
     ;
 } );
 
-test( 'test take method', function (): void {
+test( description: 'test take method', closure: function (): void {
     $collection = $this->getNumericArrayCollection();
     $result = $collection->take( 3 )->toArray();
 
@@ -57,7 +57,7 @@ test( 'test take method', function (): void {
     ;
 } );
 
-test( 'test offset method', function (): void {
+test( description: 'test offset method', closure: function (): void {
     $collection = $this->getNumericArrayCollection();
     $result = $collection->offset( 2 )->toArray();
 
@@ -69,7 +69,7 @@ test( 'test offset method', function (): void {
     ;
 } );
 
-test( 'test limit method', function (): void {
+test( description: 'test limit method', closure: function (): void {
     $collection = $this->getNumericArrayCollection();
     $result = $collection->limit( 3 )->toArray();
 
@@ -81,37 +81,37 @@ test( 'test limit method', function (): void {
     ;
 } );
 
-test( 'test toJson method', function (): void {
+test( description: 'test toJson method', closure: function (): void {
     $collection = $this->getSimpleNamesCollection();
     $json = $collection->toJson();
 
     expect( $json )
         ->toBeString()
-        ->and( json_decode( $json, true ) )
+        ->and( json_decode( json: $json, associative: true ) )
         ->toBeArray()
         ->toHaveLength( 2 )
     ;
 } );
 
-test( 'test count method', function (): void {
+test( description: 'test count method', closure: function (): void {
     $collection = $this->getNumericArrayCollection();
 
     expect( $collection->count() )->toBe( 5 );
 } );
 
-test( 'test isEmpty method', function (): void {
+test( description: 'test isEmpty method', closure: function (): void {
     $collection = $this->getEmptyCollection();
 
     expect( $collection->isEmpty() )->toBeTrue();
 } );
 
-test( 'test isNotEmpty method', function (): void {
+test( description: 'test isNotEmpty method', closure: function (): void {
     $collection = $this->getSingleItemCollection();
 
     expect( $collection->isNotEmpty() )->toBeTrue();
 } );
 
-test( 'test resolveIterator with different types', function (): void {
+test( description: 'test resolveIterator with different types', closure: function (): void {
     // Test with array
     $collection = $this->getSmallArrayCollection();
     expect( $collection->count() )->toBe( 3 );
@@ -121,7 +121,7 @@ test( 'test resolveIterator with different types', function (): void {
     expect( $lazyCollection->count() )->toBe( 3 );
 } );
 
-test( 'test toArray method', function (): void {
+test( description: 'test toArray method', closure: function (): void {
     $collection = $this->getSimpleNamesCollection();
     $array = $collection->toArray();
 

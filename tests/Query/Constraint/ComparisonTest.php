@@ -8,7 +8,7 @@ use Filtron\Constants\ComparisonConstants;
 use Filtron\Enums\Comparison;
 use Filtron\Exceptions\QueryException;
 
-it( 'creates comparison from operator', function ( string $operator, Comparison $expected ): void {
+it( description: 'creates comparison from operator', closure: function ( string $operator, Comparison $expected ): void {
     expect( Comparison::fromOperator( $operator ) )->toBe( $expected );
 } )->with( [
     [ComparisonConstants::EQUALS, Comparison::Equals],
@@ -37,11 +37,11 @@ it( 'creates comparison from operator', function ( string $operator, Comparison 
     [ComparisonConstants::IS_NOT_NUMERIC, Comparison::IsNotNumeric],
 ] );
 
-it( 'throws exception for unknown operator', function (): void {
+it( description: 'throws exception for unknown operator', closure: function (): void {
     Comparison::fromOperator( 'UNKNOWN_OPERATOR' );
-} )->throws( QueryException::class, \sprintf( QueryException::MESSAGE_UNKNOWN_OPERATOR, 'UNKNOWN_OPERATOR' ) );
+} )->throws( exception: QueryException::class, exceptionMessage: \sprintf( QueryException::MESSAGE_UNKNOWN_OPERATOR, 'UNKNOWN_OPERATOR' ) );
 
-it( 'tries to create comparison from operator', function ( string $operator, ?Comparison $expected ): void {
+it( description: 'tries to create comparison from operator', closure: function ( string $operator, ?Comparison $expected ): void {
     expect( Comparison::tryFromOperator( $operator ) )->toBe( $expected );
 } )->with( [
     [ComparisonConstants::EQUALS, Comparison::Equals],
@@ -52,9 +52,9 @@ it( 'tries to create comparison from operator', function ( string $operator, ?Co
 ] );
 
 it(
-    'compares values correctly',
-    function ( Comparison $comparison, mixed $subject, mixed $reference, bool $expected ): void {
-        expect( $comparison->compare( $subject, $reference ) )->toBe( $expected );
+    description: 'compares values correctly',
+    closure: function ( Comparison $comparison, mixed $subject, mixed $reference, bool $expected ): void {
+        expect( $comparison->compare( subject: $subject, reference: $reference ) )->toBe( $expected );
     }
 )->with( [
     // Equals
@@ -192,8 +192,8 @@ it(
 ] );
 
 it(
-    'validates reference values',
-    function ( Comparison $comparison, mixed $reference, ?string $expectedException = null ): void {
+    description: 'validates reference values',
+    closure: function ( Comparison $comparison, mixed $reference, ?string $expectedException = null ): void {
         if ( $expectedException ) {
             $this->expectException( QueryException::class );
             $this->expectExceptionMessage( $expectedException );
@@ -298,24 +298,24 @@ it(
     [Comparison::IsNotFloat, 'any value'],
 ] );
 
-it( 'handles different types in comparison', function (): void {
+it( description: 'handles different types in comparison', closure: function (): void {
     // Test type-safe comparison for Equals/NotEquals
-    expect( Comparison::Equals->compare( '5', 5 ) )
+    expect( Comparison::Equals->compare( subject: '5', reference: 5 ) )
         ->toBeFalse()
-        ->and( Comparison::Equals->compare( '5', '5' ) )
+        ->and( Comparison::Equals->compare( subject: '5', reference: '5' ) )
         ->toBeTrue()
-        ->and( Comparison::NotEquals->compare( '5', 5 ) )
+        ->and( Comparison::NotEquals->compare( subject: '5', reference: 5 ) )
         ->toBeTrue()
-        ->and( Comparison::NotEquals->compare( '5', '6' ) )
+        ->and( Comparison::NotEquals->compare( subject: '5', reference: '6' ) )
         ->toBeTrue()
     ;
 } );
 
-it( 'handles edge cases for string operations', function (): void {
+it( description: 'handles edge cases for string operations', closure: function (): void {
     // Exact match
-    expect( Comparison::StartsWith->compare( 'test', 'test' ) )
+    expect( Comparison::StartsWith->compare( subject: 'test', reference: 'test' ) )
         ->toBeTrue()
-        ->and( Comparison::EndsWith->compare( 'test', 'test' ) )
+        ->and( Comparison::EndsWith->compare( subject: 'test', reference: 'test' ) )
         ->toBeTrue()
     ;
 } );

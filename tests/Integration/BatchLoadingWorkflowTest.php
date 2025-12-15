@@ -7,7 +7,7 @@ use Filtron\FieldConfig;
 use Filtron\Support\ValueExtractor;
 
 // Comprehensive test for batch loading functionality
-it( 'demonstrates complete batch loading workflow', function (): void {
+it( description: 'demonstrates complete batch loading workflow', closure: function (): void {
     // Create a loader that tracks calls to demonstrate batch vs individual loading
     $loader = new class implements FieldDataLoaderInterface {
 
@@ -25,13 +25,8 @@ it( 'demonstrates complete batch loading workflow', function (): void {
             ++$this->batchCalls;
             $this->collectedIds = array_values( $values ); // Store the collected values
 
-            $results = [];
-
-            foreach ( $values as $key => $value ) {
-                $results[$key] = $value * 10; // Same transformation as individual
-            }
-
-            return $results;
+            // Same transformation as individual
+            return array_map( static fn ( $value ) => $value * 10, $values );
         }
     };
 
@@ -54,7 +49,7 @@ it( 'demonstrates complete batch loading workflow', function (): void {
     ];
 
     // Use the new getBatch method to process multiple items at once
-    $results = ValueExtractor::getBatch( $data, 'id', $fieldConfig );
+    $results = ValueExtractor::getBatch( items: $data, field: 'id', fieldConfig: $fieldConfig );
 
     // Verify batch processing worked
     expect( $results )
@@ -82,7 +77,7 @@ it( 'demonstrates complete batch loading workflow', function (): void {
 } );
 
 // Test error handling in batch context
-it( 'handles errors properly in batch loading', function (): void {
+it( description: 'handles errors properly in batch loading', closure: function (): void {
     $loader = new class implements FieldDataLoaderInterface {
 
         public function load( mixed $value, mixed $context ): mixed {
@@ -122,7 +117,7 @@ it( 'handles errors properly in batch loading', function (): void {
     ];
 
     // When batch fails, it should fall back to individual processing
-    $results = ValueExtractor::getBatch( $data, 'id', $fieldConfig );
+    $results = ValueExtractor::getBatch( items: $data, field: 'id', fieldConfig: $fieldConfig );
 
     // After batch failure, it falls back to individual processing
     // Individual processing will handle the error according to error strategy
