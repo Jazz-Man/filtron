@@ -14,14 +14,14 @@ final class TypeValidator {
          * Check if value is valid integer or can be safely cast to int.
          */
     public static function isInt( mixed $value ): bool {
-        return false !== filter_var( $value, FILTER_VALIDATE_INT ) && ! \is_bool( $value );
+        return false !== filter_var( value: $value, filter: FILTER_VALIDATE_INT ) && ! \is_bool( $value );
     }
 
     /**
      * Check if value is valid float or can be safely cast to float.
      */
     public static function isFloat( mixed $value ): bool {
-        return false !== filter_var( $value, FILTER_VALIDATE_FLOAT ) && ! \is_bool( $value );
+        return false !== filter_var( value: $value, filter: FILTER_VALIDATE_FLOAT ) && ! \is_bool( $value );
     }
 
     /**
@@ -36,8 +36,8 @@ final class TypeValidator {
      */
     public static function isString( mixed $value ): bool {
         return \is_string( $value )
-            || is_numeric( $value )
-            || ( \is_object( $value ) && method_exists( $value, '__toString' ) );
+               || is_numeric( $value )
+               || ( \is_object( $value ) && method_exists( object_or_class: $value, method: '__toString' ) );
     }
 
     /**
@@ -59,7 +59,7 @@ final class TypeValidator {
             // which recognizes: "1", "true", "on", "yes" as true and "0", "false", "off", "no", "" as false
             $validBoolStrings = ['1', 'true', 'on', 'yes', '0', 'false', 'off', 'no', ''];
 
-            return \in_array( $normalized, $validBoolStrings, true );
+            return \in_array( needle: $normalized, haystack: $validBoolStrings, strict: true );
         }
 
         // For non-string, non-boolean values, return false since they are not string representations
@@ -82,28 +82,28 @@ final class TypeValidator {
      * Check if subject matches regex pattern.
      */
     public static function matchesRegex( mixed $subject, string $pattern ): bool {
-        return \is_string( $subject ) && 1 === preg_match( $pattern, $subject );
+        return \is_string( $subject ) && 1 === preg_match( pattern: $pattern, subject: $subject );
     }
 
     /**
      * Check if subject contains needle.
      */
     public static function contains( mixed $subject, string $needle ): bool {
-        return \is_string( $subject ) && str_contains( $subject, $needle );
+        return \is_string( $subject ) && str_contains( haystack: $subject, needle: $needle );
     }
 
     /**
      * Check if subject starts with prefix.
      */
     public static function startsWith( mixed $subject, string $prefix ): bool {
-        return \is_string( $subject ) && str_starts_with( $subject, $prefix );
+        return \is_string( $subject ) && str_starts_with( haystack: $subject, needle: $prefix );
     }
 
     /**
      * Check if subject ends with suffix.
      */
     public static function endsWith( mixed $subject, string $suffix ): bool {
-        return \is_string( $subject ) && str_ends_with( $subject, $suffix );
+        return \is_string( $subject ) && str_ends_with( haystack: $subject, needle: $suffix );
     }
 
     // ============================================================================
@@ -114,7 +114,7 @@ final class TypeValidator {
      * Check if value is in array.
      */
     public static function inArray( mixed $subject, array $array, bool $strict = true ): bool {
-        return \in_array( $subject, $array, $strict );
+        return \in_array( needle: $subject, haystack: $array, strict: $strict );
     }
 
     /**
@@ -136,8 +136,8 @@ final class TypeValidator {
 
             // Determine if we're working with integers or floats
             $allInts = (int) $subjectNum === $subjectNum
-                    && (int) $minNum === $minNum
-                    && (int) $maxNum === $maxNum;
+                       && (int) $minNum === $minNum
+                       && (int) $maxNum === $maxNum;
 
             if ( $allInts ) {
                 // Use integer validation with range
@@ -153,7 +153,7 @@ final class TypeValidator {
                     ],
                 ];
 
-                return false !== filter_var( $subjectInt, FILTER_VALIDATE_INT, $options );
+                return false !== filter_var( value: $subjectInt, filter: FILTER_VALIDATE_INT, options: $options );
             }
             // Use float validation with range
             $subjectFloat = (float) $subjectNum;
@@ -168,7 +168,7 @@ final class TypeValidator {
                 ],
             ];
 
-            return false !== filter_var( $subjectFloat, FILTER_VALIDATE_FLOAT, $options );
+            return false !== filter_var( value: $subjectFloat, filter: FILTER_VALIDATE_FLOAT, options: $options );
 
         }
 
@@ -181,8 +181,8 @@ final class TypeValidator {
      */
     public static function isValidBetweenArray( mixed $value ): bool {
         return \is_array( $value )
-            && array_is_list( $value )
-            && 2 === \count( $value );
+               && array_is_list( $value )
+               && 2 === \count( $value );
     }
 
     // ============================================================================
@@ -193,28 +193,28 @@ final class TypeValidator {
      * Check if value is a valid email address using FILTER_VALIDATE_EMAIL.
      */
     public static function isEmail( mixed $value ): bool {
-        return \is_string( $value ) && false !== filter_var( $value, FILTER_VALIDATE_EMAIL );
+        return \is_string( $value ) && false !== filter_var( value: $value, filter: FILTER_VALIDATE_EMAIL );
     }
 
     /**
      * Check if value is a valid URL using FILTER_VALIDATE_URL.
      */
     public static function isUrl( mixed $value ): bool {
-        return \is_string( $value ) && false !== filter_var( $value, FILTER_VALIDATE_URL );
+        return \is_string( $value ) && false !== filter_var( value: $value, filter: FILTER_VALIDATE_URL );
     }
 
     /**
      * Check if value is a valid IP address using FILTER_VALIDATE_IP.
      */
     public static function isIp( mixed $value ): bool {
-        return \is_string( $value ) && false !== filter_var( $value, FILTER_VALIDATE_IP );
+        return \is_string( $value ) && false !== filter_var( value: $value, filter: FILTER_VALIDATE_IP );
     }
 
     /**
      * Check if value is a valid MAC address using FILTER_VALIDATE_MAC.
      */
     public static function isMac( mixed $value ): bool {
-        return \is_string( $value ) && false !== filter_var( $value, FILTER_VALIDATE_MAC );
+        return \is_string( $value ) && false !== filter_var( value: $value, filter: FILTER_VALIDATE_MAC );
     }
 
     /**
@@ -226,14 +226,14 @@ final class TypeValidator {
         }
 
         // First check if the pattern itself is valid
-        if ( false === @preg_match( $pattern, '' ) ) {
+        if ( false === @preg_match( pattern: $pattern, subject: '' ) ) {
             return false; // Invalid pattern
         }
 
         // Use FILTER_VALIDATE_REGEXP to validate if the value matches the pattern
         $options = ['options' => ['regexp' => $pattern]];
 
-        return false !== filter_var( $value, FILTER_VALIDATE_REGEXP, $options );
+        return false !== filter_var( value: $value, filter: FILTER_VALIDATE_REGEXP, options: $options );
     }
 
     /**
@@ -245,11 +245,11 @@ final class TypeValidator {
         }
 
         // Additional checks: domain names should not be empty and should not contain spaces
-        if ( '' === $value || str_contains( $value, ' ' ) ) {
+        if ( '' === $value || str_contains( haystack: $value, needle: ' ' ) ) {
             return false;
         }
 
-        return false !== filter_var( $value, FILTER_VALIDATE_DOMAIN );
+        return false !== filter_var( value: $value, filter: FILTER_VALIDATE_DOMAIN );
     }
 
     // ============================================================================
@@ -260,14 +260,14 @@ final class TypeValidator {
      * Check if value is a valid integer within the specified range using FILTER_VALIDATE_INT with options.
      */
     public static function isIntWithRange( mixed $value, ?int $min = null, ?int $max = null ): bool {
-        return self::validateNumericWithRange( $value, FILTER_VALIDATE_INT, $min, $max );
+        return self::validateNumericWithRange( value: $value, filter: FILTER_VALIDATE_INT, min: $min, max: $max );
     }
 
     /**
      * Check if value is a valid float within the specified range using FILTER_VALIDATE_FLOAT with options.
      */
     public static function isFloatWithRange( mixed $value, ?float $min = null, ?float $max = null ): bool {
-        return self::validateNumericWithRange( $value, FILTER_VALIDATE_FLOAT, $min, $max );
+        return self::validateNumericWithRange( value: $value, filter: FILTER_VALIDATE_FLOAT, min: $min, max: $max );
     }
 
     // ============================================================================
@@ -282,7 +282,7 @@ final class TypeValidator {
             return false;
         }
 
-        return false !== @preg_match( $value, '' );
+        return false !== @preg_match( pattern: $value, subject: '' );
     }
 
     /**
@@ -297,7 +297,7 @@ final class TypeValidator {
      */
     private static function validateNumericWithRange( mixed $value, int $filter, mixed $min, mixed $max ): bool {
         // First check if the value is a valid number according to the specified filter
-        if ( false === filter_var( $value, $filter ) ) {
+        if ( false === filter_var( value: $value, filter: $filter ) ) {
             return false;
         }
 
@@ -318,6 +318,6 @@ final class TypeValidator {
         }
 
         // Apply range validation
-        return false !== filter_var( $value, $filter, ['options' => $options] );
+        return false !== filter_var( value: $value, filter: $filter, options: ['options' => $options] );
     }
 }
