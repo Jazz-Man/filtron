@@ -1,32 +1,47 @@
 <?php
 
+use Filtron\Enums\Type;
+use Filtron\FieldConfig;
+use Filtron\Support\FieldDataLoaderContext;
 use Filtron\Tests\MockData\Simple\SimpleFieldDataLoader;
 
-it( 'supports individual load method', function (): void {
-    $loader = new SimpleFieldDataLoader();
-
-    $result = $loader->load( 'test', ['field' => 'name'] );
-    expect( $result )->toBe( 'test_processed' );
+beforeEach( closure: function (): void {
+    $this->fieldConfig = new FieldConfig(
+        name: 'test_field',
+        field: 'test',
+        type: Type::String,
+        required: true
+    );
 } );
 
-it( 'supports batch load method', function (): void {
+it( description: 'supports individual load method', closure: function (): void {
     $loader = new SimpleFieldDataLoader();
+    $context = new FieldDataLoaderContext( item: ['test' => 'value'], fieldConfig: $this->fieldConfig );
 
-    $results = $loader->loadBatch( [
+    $result = $loader->load( value: 'test', context: $context );
+    expect( value: $result )->toBe( expected: 'test_processed' );
+} );
+
+it( description: 'supports batch load method', closure: function (): void {
+    $loader = new SimpleFieldDataLoader();
+    $context = new FieldDataLoaderContext( item: [], fieldConfig: $this->fieldConfig );
+
+    $results = $loader->loadBatch( values: [
         0 => 'value1',
         1 => 'value2',
         2 => 'error',
-    ], ['field' => 'name'] );
+    ], context: $context );
 
-    expect( $results )->toBeArray()
-        ->toHaveKey( 0, 'value1_batch_processed' )
-        ->toHaveKey( 1, 'value2_batch_processed' )
-        ->toHaveKey( 2, null )
+    expect( value: $results )->toBeArray()
+        ->toHaveKey( key: 0, value: 'value1_batch_processed' )
+        ->toHaveKey( key: 1, value: 'value2_batch_processed' )
+        ->toHaveKey( key: 2, value: null )
     ;
 } );
 
-it( 'maintains array key mapping in batch loading', function (): void {
+it( description: 'maintains array key mapping in batch loading', closure: function (): void {
     $loader = new SimpleFieldDataLoader();
+    $context = new FieldDataLoaderContext( item: [], fieldConfig: $this->fieldConfig );
 
     $input = [
         'first' => 'alpha',
@@ -34,12 +49,12 @@ it( 'maintains array key mapping in batch loading', function (): void {
         'third' => 'gamma',
     ];
 
-    $results = $loader->loadBatch( $input, ['field' => 'name'] );
+    $results = $loader->loadBatch( values: $input, context: $context );
 
-    expect( $results )->toBeArray()
-        ->toHaveKeys( ['first', 'second', 'third'] )
-        ->toHaveKey( 'first', 'alpha_batch_processed' )
-        ->toHaveKey( 'second', 'beta_batch_processed' )
-        ->toHaveKey( 'third', 'gamma_batch_processed' )
+    expect( value: $results )->toBeArray()
+        ->toHaveKeys( keys: ['first', 'second', 'third'] )
+        ->toHaveKey( key: 'first', value: 'alpha_batch_processed' )
+        ->toHaveKey( key: 'second', value: 'beta_batch_processed' )
+        ->toHaveKey( key: 'third', value: 'gamma_batch_processed' )
     ;
 } );
