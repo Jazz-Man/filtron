@@ -16,10 +16,16 @@ use Filtron\FieldConfig;
  */
 class ValueExtractor {
 
-    public static function get( mixed $item, string $path, mixed $default = null, string $separator = '.', ?FieldConfig $fieldConfig = null ): mixed {
+    public static function get(
+        mixed $item,
+        string $path,
+        mixed $default = null,
+        string $separator = '.',
+        ?FieldConfig $fieldConfig = null
+    ): mixed {
         // If no FieldConfig provided, use existing dot notation behavior (backward compatibility)
         if ( null === $fieldConfig ) {
-            return self::getByPath( $item, $path, $default, $separator );
+            return self::getByPath( item: $item, path: $path, default: $default, separator: $separator );
         }
 
         // Use FieldConfig to determine resolution strategy
@@ -27,7 +33,7 @@ class ValueExtractor {
             // No loader - use dot notation on fieldConfig->field if provided, otherwise use original path
             $fieldPath = $fieldConfig->field ?? $path;
 
-            return self::getByPath( $item, $fieldPath, $default, $separator );
+            return self::getByPath( item: $item, path: $fieldPath, default: $default, separator: $separator );
         }
 
         // Has loader - extract identifier and invoke loader
@@ -36,31 +42,37 @@ class ValueExtractor {
         }
 
         // Extract identifier value using dot notation
-        $identifierValue = self::get( $item, $fieldConfig->identifier, $default, $separator );
+        $identifierValue = self::get(
+            item: $item,
+            path: $fieldConfig->identifier,
+            default: $default,
+            separator: $separator
+        );
 
-        // Create context for loader
-        $context = [
-            'field' => $fieldConfig->name,
-            'item' => $item,
-            'identifier_path' => $fieldConfig->identifier,
-        ];
+        $context = new FieldDataLoaderContext( item: $item, fieldConfig: $fieldConfig );
 
         // Invoke loader based on type (interface or closure)
+
+        $loadedValue = null;
+
         try {
+
             if ( $fieldConfig->loader instanceof FieldDataLoaderInterface ) {
-                $loadedValue = $fieldConfig->loader->load( $identifierValue, $context );
-            } else {
+                $loadedValue = $fieldConfig->loader->load( value: $identifierValue, context: $context );
+            } elseif ( \is_callable( $fieldConfig->loader ) ) {
                 // Closure loader
                 $loadedValue = ( $fieldConfig->loader )( $identifierValue, $context );
             }
 
-            // Apply type validation if specified
-            if ( null !== $fieldConfig->type ) {
-                $loadedValue = self::validateType( $loadedValue, $fieldConfig->type, $fieldConfig );
+            if ( ! empty( $loadedValue ) ) {
+                // Apply type validation if specified
+
+                $loadedValue = self::validateType( value: $loadedValue, type: $fieldConfig->type, config: $fieldConfig );
             }
+
         } catch ( Exception $e ) {
             // Apply error strategy
-            return self::applyErrorStrategy( $fieldConfig, $e );
+            return self::applyErrorStrategy( config: $fieldConfig, exception: $e );
         }
 
         return $loadedValue;
@@ -78,21 +90,41 @@ class ValueExtractor {
      *
      * @return array Array of processed values
      */
-    public static function getBatch( array $items, string $field, ?FieldConfig $fieldConfig = null, mixed $default = null, string $separator = '.' ): array {
+    public static function getBatch(
+        array $items,
+        string $field,
+        ?FieldConfig $fieldConfig = null,
+        mixed $default = null,
+        string $separator = '.'
+    ): array {
         // If no FieldConfig or no loader, process each item individually with regular dot notation
         if ( null === $fieldConfig || null === $fieldConfig->loader ) {
 
-            return array_map( static fn ( $item ) => self::get( $item, $field, $default, $separator, $fieldConfig ), $items );
+            return array_map( callback: static fn ( $item ) => self::get(
+                item: $item,
+                path: $field,
+                default: $default,
+                separator: $separator,
+                fieldConfig: $fieldConfig
+            ), array: $items );
         }
 
         // Check if the loader supports batch loading
-        if ( $fieldConfig->loader instanceof FieldDataLoaderInterface && method_exists( $fieldConfig->loader, 'loadBatch' ) ) {
+        if ( $fieldConfig->loader instanceof FieldDataLoaderInterface && method_exists(
+            object_or_class: $fieldConfig->loader,
+            method: 'loadBatch'
+        ) ) {
             // Extract all identifier values for batch processing
             $identifierValues = [];
             $itemKeys = []; // Keep track of original item keys
 
             foreach ( $items as $key => $item ) {
-                $identifierValue = self::get( $item, $fieldConfig->identifier, $default, $separator );
+                $identifierValue = self::get(
+                    item: $item,
+                    path: $fieldConfig->identifier,
+                    default: $default,
+                    separator: $separator
+                );
                 $identifierValues[$key] = $identifierValue;
                 $itemKeys[] = $key;
             }
@@ -105,7 +137,10 @@ class ValueExtractor {
 
             try {
                 // Call batch loader
-                $batchResults = $fieldConfig->loader->loadBatch( $identifierValues, $context );
+                $batchResults = $fieldConfig->loader->loadBatch(
+                    values: $identifierValues,
+                    context: $context
+                );
 
                 // Process results with type validation and error handling
                 $results = [];
@@ -116,10 +151,14 @@ class ValueExtractor {
                     // Apply type validation if specified
                     if ( null !== $fieldConfig->type ) {
                         try {
-                            $loadedValue = self::validateType( $loadedValue, $fieldConfig->type, $fieldConfig );
+                            $loadedValue = self::validateType(
+                                value: $loadedValue,
+                                type: $fieldConfig->type,
+                                config: $fieldConfig
+                            );
                         } catch ( Exception $e ) {
                             // Apply error strategy
-                            $loadedValue = self::applyErrorStrategy( $fieldConfig, $e );
+                            $loadedValue = self::applyErrorStrategy( config: $fieldConfig, exception: $e );
                         }
                     }
 
@@ -130,12 +169,24 @@ class ValueExtractor {
             } catch ( Exception $e ) {
                 // If batch loading fails, fall back to individual loading
 
-                return array_map( static fn ( $item ) => self::get( $item, $field, $default, $separator, $fieldConfig ), $items );
+                return array_map( callback: static fn ( $item ) => self::get(
+                    item: $item,
+                    path: $field,
+                    default: $default,
+                    separator: $separator,
+                    fieldConfig: $fieldConfig
+                ), array: $items );
             }
         } else {
             // Loader doesn't support batch, process individually
 
-            return array_map( static fn ( $item ) => self::get( $item, $field, $default, $separator, $fieldConfig ), $items );
+            return array_map( callback: static fn ( $item ) => self::get(
+                item: $item,
+                path: $field,
+                default: $default,
+                separator: $separator,
+                fieldConfig: $fieldConfig
+            ), array: $items );
         }
     }
 
@@ -151,17 +202,17 @@ class ValueExtractor {
             return true;
         }
 
-        $keys = explode( $separator, $path );
+        $keys = explode( separator: $separator, string: $path );
         $value = $item;
 
         foreach ( $keys as $key ) {
             if ( \is_array( $value ) ) {
-                if ( ! \array_key_exists( $key, $value ) ) {
+                if ( ! \array_key_exists( key: $key, array: $value ) ) {
                     return false;
                 }
                 $value = $value[$key];
             } elseif ( \is_object( $value ) ) {
-                if ( ! property_exists( $value, $key ) && ! isset( $value->{$key} ) ) {
+                if ( ! property_exists( object_or_class: $value, property: $key ) && ! isset( $value->{$key} ) ) {
                     return false;
                 }
                 $value = $value->{$key};
@@ -199,33 +250,33 @@ class ValueExtractor {
     }
 
     /**
-         * Get a value from an array or object using dot notation.
-         *
-         * @param mixed  $item      The item to extract from (array or object)
-         * @param string $path      The path in dot notation (e.g., 'user.address.city')
-         * @param mixed  $default   Default value if path not found
-         * @param string $separator Path separator (default: '.')
-         *
-         * @return mixed Extracted value or default if not found
-         *
-         * @throws QueryException When path is empty
-         */
+     * Get a value from an array or object using dot notation.
+     *
+     * @param mixed  $item      The item to extract from (array or object)
+     * @param string $path      The path in dot notation (e.g., 'user.address.city')
+     * @param mixed  $default   Default value if path not found
+     * @param string $separator Path separator (default: '.')
+     *
+     * @return mixed Extracted value or default if not found
+     *
+     * @throws QueryException When path is empty
+     */
     private static function getByPath( mixed $item, string $path, mixed $default, string $separator = '.' ): mixed {
         if ( empty( $path ) ) {
             throw new QueryException( 'Path cannot be empty' );
         }
 
-        $keys = explode( $separator, $path );
+        $keys = explode( separator: $separator, string: $path );
         $value = $item;
 
         foreach ( $keys as $key ) {
             if ( \is_array( $value ) ) {
-                if ( ! \array_key_exists( $key, $value ) ) {
+                if ( ! \array_key_exists( key: $key, array: $value ) ) {
                     return $default;
                 }
                 $value = $value[$key];
             } elseif ( \is_object( $value ) ) {
-                if ( ! property_exists( $value, $key ) && ! isset( $value->{$key} ) ) {
+                if ( ! property_exists( object_or_class: $value, property: $key ) && ! isset( $value->{$key} ) ) {
                     return $default;
                 }
                 $value = $value->{$key};
@@ -253,7 +304,7 @@ class ValueExtractor {
             Type::String => \is_string( $value ) ? $value : (string) $value,
             Type::Int => \is_int( $value ) ? $value : (int) $value,
             Type::Float => (float) $value,
-            Type::Bool => self::validateBoolean( $value, $config ),
+            Type::Bool => self::validateBoolean( value: $value, config: $config ),
             Type::Array => \is_array( $value ) ? $value : throw new QueryException( "Value is not an array for field {$config->name}" ),
             default => $value,  // No type specified, accept any
         };
@@ -275,7 +326,7 @@ class ValueExtractor {
         }
 
         // Allow for common boolean representations (0 and 1)
-        if ( \in_array( $value, [0, 1], true ) ) {
+        if ( \in_array( needle: $value, haystack: [0, 1], strict: true ) ) {
             return (bool) $value;
         }
 
@@ -283,11 +334,11 @@ class ValueExtractor {
         if ( \is_string( $value ) ) {
             $lowerValue = strtolower( $value );
 
-            if ( \in_array( $lowerValue, ['true', '1', 'yes', 'on'], true ) ) {
+            if ( \in_array( needle: $lowerValue, haystack: ['true', '1', 'yes', 'on'], strict: true ) ) {
                 return true;
             }
 
-            if ( \in_array( $lowerValue, ['false', '0', 'no', 'off'], true ) ) {
+            if ( \in_array( needle: $lowerValue, haystack: ['false', '0', 'no', 'off'], strict: true ) ) {
                 return false;
             }
         }
