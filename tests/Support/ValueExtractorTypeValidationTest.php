@@ -1,187 +1,187 @@
 <?php
 
-use Filtron\Support\ValueExtractor;
-use Filtron\FieldConfig;
+use Filtron\Enums\ErrorStrategy;
 use Filtron\Enums\Type;
+use Filtron\Exceptions\QueryException;
+use Filtron\FieldConfig;
+use Filtron\Support\FieldDataLoaderContext;
+use Filtron\Support\ValueExtractor;
+
+$closureLoader = function ( mixed $value, FieldDataLoaderContext $context ): int {
+    return $value; // Returns int 123
+};
 
 // Test type validation functionality
-it('validates string type correctly', function () {
+it( description: 'validates string type correctly', closure: function () use ( $closureLoader ): void {
     $data = ['id' => 123];
-    
-    $closureLoader = function(mixed $value, mixed $context): int {
-        return $value; // Returns int 123
-    };
-    
+
     $config = new FieldConfig(
         name: 'string_field',
+        type: Type::String,
         loader: $closureLoader,
-        identifier: 'id',
-        type: Type::String
+        identifier: 'id'
     );
-    
-    $result = ValueExtractor::get($data, 'string_field', null, '.', $config);
-    expect($result)->toBe('123'); // Should convert int 123 to string '123'
-    expect($result)->toBeString();
-});
 
-it('validates int type correctly', function () {
+    $result = ValueExtractor::get( item: $data, path: 'string_field', fieldConfig: $config );
+    expect( value: $result )
+        ->toBe( expected: '123' )
+        ->and( value: $result )
+        ->toBeString()
+    ; // Should convert int 123 to string '123'
+} );
+
+it( description: 'validates int type correctly', closure: function () use ( $closureLoader ): void {
     $data = ['value' => '456'];
-    
-    $closureLoader = function(mixed $value, mixed $context): string {
-        return $value; // Returns string '456'
-    };
-    
+
     $config = new FieldConfig(
         name: 'int_field',
+        type: Type::Int,
         loader: $closureLoader,
-        identifier: 'value',
-        type: Type::Int
+        identifier: 'value'
     );
-    
-    $result = ValueExtractor::get($data, 'int_field', null, '.', $config);
-    expect($result)->toBe(456); // Should convert string '456' to int 456
-    expect($result)->toBeInt();
-});
 
-it('validates float type correctly', function () {
+    $result = ValueExtractor::get( item: $data, path: 'int_field', fieldConfig: $config );
+    expect( value: $result )
+        ->toBe( expected: 456 )
+        ->and( value: $result )
+        ->toBeInt()
+    ; // Should convert string '456' to int 456
+} );
+
+it( description: 'validates float type correctly', closure: function () use ( $closureLoader ): void {
     $data = ['value' => '78.9'];
-    
-    $closureLoader = function(mixed $value, mixed $context): string {
-        return $value; // Returns string '78.9'
-    };
-    
+
     $config = new FieldConfig(
         name: 'float_field',
+        type: Type::Float,
         loader: $closureLoader,
-        identifier: 'value',
-        type: Type::Float
+        identifier: 'value'
     );
-    
-    $result = ValueExtractor::get($data, 'float_field', null, '.', $config);
-    expect($result)->toBe(78.9); // Should convert string '78.9' to float 78.9
-    expect($result)->toBeFloat();
-});
 
-it('validates boolean type correctly', function () {
+    $result = ValueExtractor::get( item: $data, path: 'float_field', fieldConfig: $config );
+    expect( value: $result )
+        ->toBe( expected: 78.9 )
+        ->and( value: $result )
+        ->toBeFloat()
+    ; // Should convert string '78.9' to float 78.9
+} );
+
+it( description: 'validates boolean type correctly', closure: function () use ( $closureLoader ): void {
     $data = ['value' => true];
-    
-    $closureLoader = function(mixed $value, mixed $context): bool {
-        return $value; // Returns bool true
-    };
-    
+
     $config = new FieldConfig(
         name: 'bool_field',
+        type: Type::Bool,
         loader: $closureLoader,
-        identifier: 'value',
-        type: Type::Bool
+        identifier: 'value'
     );
-    
-    $result = ValueExtractor::get($data, 'bool_field', null, '.', $config);
-    expect($result)->toBeTrue();
-    expect($result)->toBeBool();
-});
 
-it('handles boolean type validation failure with error strategy', function () {
+    $result = ValueExtractor::get( item: $data, path: 'bool_field', fieldConfig: $config );
+    expect( value: $result )
+        ->toBeTrue()
+        ->and( value: $result )
+        ->toBeBool()
+    ;
+} );
+
+it( description: 'handles boolean type validation failure with error strategy', closure: function () use (
+    $closureLoader
+): void {
     $data = ['value' => 'not_a_bool'];
 
-    $closureLoader = function(mixed $value, mixed $context): string {
-        return $value; // Returns string 'not_a_bool'
-    };
-
     // Test with UseDefault strategy
     $config = new FieldConfig(
         name: 'bool_field',
+        type: Type::Bool,
+        defaultValue: 'default_value',
         loader: $closureLoader,
         identifier: 'value',
-        type: Type::Bool,
-        errorStrategy: \Filtron\Enums\ErrorStrategy::UseDefault,
-        defaultValue: 'default_value'
+        errorStrategy: ErrorStrategy::UseDefault
     );
 
-    $result = ValueExtractor::get($data, 'bool_field', null, '.', $config);
-    expect($result)->toBe('default_value');
+    $result = ValueExtractor::get( item: $data, path: 'bool_field', fieldConfig: $config );
+    expect( value: $result )->toBe( expected: 'default_value' );
 
     // Test with Throw strategy
     $configThrow = new FieldConfig(
         name: 'bool_field',
+        type: Type::Bool,
         loader: $closureLoader,
         identifier: 'value',
-        type: Type::Bool,
-        errorStrategy: \Filtron\Enums\ErrorStrategy::Throw
+        errorStrategy: ErrorStrategy::Throw
     );
 
-    expect(fn() => ValueExtractor::get($data, 'bool_field', null, '.', $configThrow))
-        ->toThrow(\Filtron\Exceptions\QueryException::class, 'Value cannot be coerced to boolean');
-});
+    expect( value: static fn () => ValueExtractor::get( item: $data, path: 'bool_field', fieldConfig: $configThrow ) )
+        ->toThrow(
+            exception: QueryException::class,
+            exceptionMessage: 'Value cannot be coerced to boolean'
+        )
+    ;
+} );
 
-it('validates array type correctly', function () {
+it( description: 'validates array type correctly', closure: function () use ( $closureLoader ): void {
     $data = ['value' => [1, 2, 3]];
-    
-    $closureLoader = function(mixed $value, mixed $context): array {
-        return $value; // Returns array [1, 2, 3]
-    };
-    
+
     $config = new FieldConfig(
         name: 'array_field',
+        type: Type::Array,
         loader: $closureLoader,
-        identifier: 'value',
-        type: Type::Array
+        identifier: 'value'
     );
-    
-    $result = ValueExtractor::get($data, 'array_field', null, '.', $config);
-    expect($result)->toBeArray()->toHaveCount(3);
-    expect($result[0])->toBe(1);
-    expect($result[1])->toBe(2);
-    expect($result[2])->toBe(3);
-});
 
-it('handles array type validation failure with error strategy', function () {
+    $result = ValueExtractor::get( item: $data, path: 'array_field', fieldConfig: $config );
+    expect( value: $result )
+        ->toBeArray()
+        ->toHaveCount( count: 3 )
+        ->and( value: $result[0] )
+        ->toBe( expected: 1 )
+        ->and( value: $result[1] )
+        ->toBe( expected: 2 )
+        ->and( value: $result[2] )
+        ->toBe( expected: 3 )
+    ;
+} );
+
+it( description: 'handles array type validation failure with error strategy', closure: function () use ( $closureLoader ): void {
     $data = ['value' => 'not_an_array'];
 
-    $closureLoader = function(mixed $value, mixed $context): string {
-        return $value; // Returns string 'not_an_array'
-    };
-
     // Test with UseDefault strategy
     $config = new FieldConfig(
         name: 'array_field',
+        type: Type::Array,
+        defaultValue: 'default_value',
         loader: $closureLoader,
         identifier: 'value',
-        type: Type::Array,
-        errorStrategy: \Filtron\Enums\ErrorStrategy::UseDefault,
-        defaultValue: 'default_value'
+        errorStrategy: ErrorStrategy::UseDefault
     );
 
-    $result = ValueExtractor::get($data, 'array_field', null, '.', $config);
-    expect($result)->toBe('default_value');
+    $result = ValueExtractor::get( item: $data, path: 'array_field', fieldConfig: $config );
+    expect( value: $result )->toBe( expected: 'default_value' );
 
     // Test with Throw strategy
     $configThrow = new FieldConfig(
         name: 'array_field',
+        type: Type::Array,
         loader: $closureLoader,
         identifier: 'value',
-        type: Type::Array,
-        errorStrategy: \Filtron\Enums\ErrorStrategy::Throw
+        errorStrategy: ErrorStrategy::Throw
     );
 
-    expect(fn() => ValueExtractor::get($data, 'array_field', null, '.', $configThrow))
-        ->toThrow(\Filtron\Exceptions\QueryException::class, 'Value is not an array');
-});
+    expect( value: static fn () => ValueExtractor::get( item: $data, path: 'array_field', fieldConfig: $configThrow ) )
+        ->toThrow( exception: QueryException::class, exceptionMessage: 'Value is not an array' )
+    ;
+} );
 
-it('accepts any type when no type specified', function () {
+it( description: 'accepts any type when no type specified', closure: function () use ( $closureLoader ): void {
     $data = ['value' => 'any_value'];
-    
-    $closureLoader = function(mixed $value, mixed $context): string {
-        return $value; // Returns string 'any_value'
-    };
-    
+
     $config = new FieldConfig(
         name: 'any_field',
         loader: $closureLoader,
         identifier: 'value'
         // No type specified
     );
-    
-    $result = ValueExtractor::get($data, 'any_field', null, '.', $config);
-    expect($result)->toBe('any_value');
-});
+
+    $result = ValueExtractor::get( item: $data, path: 'any_field', fieldConfig: $config );
+    expect( value: $result )->toBe( expected: 'any_value' );
+} );

@@ -10,72 +10,96 @@ use Filtron\Tests\DataProviders\ProvidesTestDataTrait;
 
 uses( ProvidesTestDataTrait::class );
 
-test( 'FilterGroupBuilder helper methods work correctly', function (): void {
+test( description: 'FilterGroupBuilder helper methods work correctly', closure: function (): void {
     $collection = $this->getFilterGroupBuilderCollection();
 
     // Test whereGreaterThan in a group
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereGreaterThan( 'age', 20 );
         $group->whereContains( 'email', 'example' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 1 )
-        ->and( $result[0]['name'] )->toBe( 'John' )
+    expect( value: $result )
+        ->toHaveCount( count: 1 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'John' )
     ;
 
     // Test whereStartsWith in a group
-    $result = $collection->orGroup( function ( $group ): void {
+    $result = $collection->orGroup( callback: function ( $group ): void {
         $group->whereStartsWith( 'name', 'J' );
         $group->whereEndsWith( 'name', 'e' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 3 ) // John (starts with J), Jane (ends with e), Alice (ends with e)
-        ->and( $result[0]['name'] )->toBe( 'John' )
-        ->and( $result[1]['name'] )->toBe( 'Jane' )
-        ->and( $result[2]['name'] )->toBe( 'Alice' )
+    expect( value: $result )
+        ->toHaveCount( count: 3 ) // John (starts with J), Jane (ends with e), Alice (ends with e)
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'John' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Jane' )
+        ->and( value: $result[2]['name'] )
+        ->toBe( expected: 'Alice' )
     ;
 
     // Test whereIsNumeric in a group
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereIsNumeric( 'score' );
         $group->whereGreaterThanOrEqual( 'score', 80 );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 2 ) // John and Jane have numeric scores >= 80
-        ->and( $result[0]['name'] )->toBe( 'John' )
-        ->and( $result[1]['name'] )->toBe( 'Jane' )
+    expect( value: $result )
+        ->toHaveCount( count: 2 ) // John and Jane have numeric scores >= 80
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'John' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Jane' )
     ;
 } );
 
-test( 'FilterGroupBuilder whereNotBetween works correctly', function (): void {
+test( description: 'FilterGroupBuilder whereNotBetween works correctly', closure: function (): void {
     $collection = $this->getComparisonTestCollection();
 
     // Find records where age is NOT between 20 and 30
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereNotBetween( 'age', 20, 30 );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 2 )
-        ->and( $result[0]['name'] )->toBe( 'Bob' )
-        ->and( $result[1]['name'] )->toBe( 'Alice' )
+    expect( value: $result )
+        ->toHaveCount( count: 2 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'Bob' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Alice' )
     ;
 } );
 
-test( 'FilterGroupBuilder whereRegexp works correctly', function (): void {
+test( description: 'FilterGroupBuilder whereRegexp works correctly', closure: function (): void {
     $collection = $this->getStringOperationCollection();
 
     // Find records where email matches the pattern for gmail
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereRegexp( 'email', '/gmail\.com$/' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 1 )
-        ->and( $result[0]['name'] )->toBe( 'Bob' )
+    expect( value: $result )
+        ->toHaveCount( count: 1 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'Bob' )
     ;
 } );
 
-test( 'FilterGroupBuilder whereNotRegexp works correctly', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder whereNotRegexp works correctly', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'email' => 'john@example.com'],
         ['name' => 'Jane', 'email' => 'jane@yahoo.com'],
         ['name' => 'Bob', 'email' => 'bob@gmail.com'],
@@ -83,19 +107,25 @@ test( 'FilterGroupBuilder whereNotRegexp works correctly', function (): void {
     ] );
 
     // Find records where email does NOT match the pattern for yahoo
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereNotRegexp( 'email', '/yahoo\.com$/' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 3 )
-        ->and( $result[0]['name'] )->toBe( 'John' )
-        ->and( $result[1]['name'] )->toBe( 'Bob' )
-        ->and( $result[2]['name'] )->toBe( 'Charlie' )
+    expect( value: $result )
+        ->toHaveCount( count: 3 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'John' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Bob' )
+        ->and( value: $result[2]['name'] )
+        ->toBe( expected: 'Charlie' )
     ;
 } );
 
-test( 'FilterGroupBuilder whereContains works correctly', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder whereContains works correctly', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'city' => 'New York'],
         ['name' => 'Jane', 'city' => 'Los Angeles'],
         ['name' => 'Bob', 'city' => 'Yorkshire'],
@@ -103,18 +133,23 @@ test( 'FilterGroupBuilder whereContains works correctly', function (): void {
     ] );
 
     // Find records where city contains 'York'
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereContains( 'city', 'York' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 2 )
-        ->and( $result[0]['name'] )->toBe( 'John' )
-        ->and( $result[1]['name'] )->toBe( 'Bob' )
+    expect( value: $result )
+        ->toHaveCount( count: 2 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'John' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Bob' )
     ;
 } );
 
-test( 'FilterGroupBuilder whereNotContains works correctly', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder whereNotContains works correctly', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'city' => 'New York'],
         ['name' => 'Jane', 'city' => 'Los Angeles'],
         ['name' => 'Bob', 'city' => 'Yorkshire'],
@@ -122,18 +157,23 @@ test( 'FilterGroupBuilder whereNotContains works correctly', function (): void {
     ] );
 
     // Find records where city does NOT contain 'York'
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereNotContains( 'city', 'York' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 2 )
-        ->and( $result[0]['name'] )->toBe( 'Jane' )
-        ->and( $result[1]['name'] )->toBe( 'Alice' )
+    expect( value: $result )
+        ->toHaveCount( count: 2 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'Jane' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Alice' )
     ;
 } );
 
-test( 'FilterGroupBuilder whereStartsWith works correctly', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder whereStartsWith works correctly', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'email' => 'john@example.com'],
         ['name' => 'Jane', 'email' => 'jane@yahoo.com'],
         ['name' => 'Bob', 'email' => 'bob@gmail.com'],
@@ -141,18 +181,23 @@ test( 'FilterGroupBuilder whereStartsWith works correctly', function (): void {
     ] );
 
     // Find records where email starts with 'j'
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereStartsWith( 'email', 'j' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 2 )
-        ->and( $result[0]['name'] )->toBe( 'John' )
-        ->and( $result[1]['name'] )->toBe( 'Jane' )
+    expect( value: $result )
+        ->toHaveCount( count: 2 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'John' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Jane' )
     ;
 } );
 
-test( 'FilterGroupBuilder whereEndsWith works correctly', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder whereEndsWith works correctly', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'email' => 'john@example.com'],
         ['name' => 'Jane', 'email' => 'jane@example.org'],  // Ends with .org
         ['name' => 'Bob', 'email' => 'bob@gmail.com'],
@@ -160,18 +205,23 @@ test( 'FilterGroupBuilder whereEndsWith works correctly', function (): void {
     ] );
 
     // Find records where email ends with '.com'
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereEndsWith( 'email', '.com' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 2 )
-        ->and( $result[0]['name'] )->toBe( 'John' )
-        ->and( $result[1]['name'] )->toBe( 'Bob' )
+    expect( value: $result )
+        ->toHaveCount( count: 2 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'John' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Bob' )
     ;
 } );
 
-test( 'FilterGroupBuilder whereIsInt works correctly', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder whereIsInt works correctly', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'age' => 25, 'score' => 85.5],
         ['name' => 'Jane', 'age' => 30, 'score' => 92.0],
         ['name' => 'Bob', 'age' => 17, 'score' => 78],
@@ -179,20 +229,27 @@ test( 'FilterGroupBuilder whereIsInt works correctly', function (): void {
     ] );
 
     // Find records where age is an integer (or can be converted to integer)
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereIsInt( 'age' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 4 )
-        ->and( $result[0]['name'] )->toBe( 'John' )
-        ->and( $result[1]['name'] )->toBe( 'Jane' )
-        ->and( $result[2]['name'] )->toBe( 'Bob' )
-        ->and( $result[3]['name'] )->toBe( 'Alice' )
+    expect( value: $result )
+        ->toHaveCount( count: 4 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'John' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Jane' )
+        ->and( value: $result[2]['name'] )
+        ->toBe( expected: 'Bob' )
+        ->and( value: $result[3]['name'] )
+        ->toBe( expected: 'Alice' )
     ;
 } );
 
-test( 'FilterGroupBuilder whereIsFloat works correctly', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder whereIsFloat works correctly', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'age' => 25, 'score' => 85.5],
         ['name' => 'Jane', 'age' => 30, 'score' => 92.0],
         ['name' => 'Bob', 'age' => 17, 'score' => 78],
@@ -200,19 +257,25 @@ test( 'FilterGroupBuilder whereIsFloat works correctly', function (): void {
     ] );
 
     // Find records where score is a float (or can be converted to float)
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereIsFloat( 'score' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 3 )
-        ->and( $result[0]['name'] )->toBe( 'John' )
-        ->and( $result[1]['name'] )->toBe( 'Jane' )
-        ->and( $result[2]['name'] )->toBe( 'Bob' )
+    expect( value: $result )
+        ->toHaveCount( count: 3 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'John' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Jane' )
+        ->and( value: $result[2]['name'] )
+        ->toBe( expected: 'Bob' )
     ;
 } );
 
-test( 'FilterGroupBuilder whereIsNumeric works correctly', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder whereIsNumeric works correctly', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'age' => 25, 'score' => 85.5],
         ['name' => 'Jane', 'age' => 30, 'score' => 92.0],
         ['name' => 'Bob', 'age' => 17, 'score' => 78],
@@ -220,15 +283,17 @@ test( 'FilterGroupBuilder whereIsNumeric works correctly', function (): void {
     ] );
 
     // Find records where age is numeric
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereIsNumeric( 'age' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 4 ); // All ages are numeric (even '22')
+    expect( value: $result )->toHaveCount( count: 4 ); // All ages are numeric (even '22')
 } );
 
-test( 'FilterGroupBuilder whereIsNotInt works correctly', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder whereIsNotInt works correctly', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'age' => 25, 'score' => 85.5],
         ['name' => 'Jane', 'age' => 30, 'score' => 92.0],
         ['name' => 'Bob', 'age' => 17, 'score' => 78],
@@ -237,17 +302,21 @@ test( 'FilterGroupBuilder whereIsNotInt works correctly', function (): void {
     ] );
 
     // Find records where age is NOT an integer
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereIsNotInt( 'age' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 1 )
-        ->and( $result[0]['name'] )->toBe( 'David' )
+    expect( value: $result )
+        ->toHaveCount( count: 1 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'David' )
     ;
 } );
 
-test( 'FilterGroupBuilder whereIsNotFloat works correctly', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder whereIsNotFloat works correctly', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'score' => 85.5],
         ['name' => 'Jane', 'score' => 92.0],
         ['name' => 'Bob', 'score' => 78],
@@ -256,17 +325,21 @@ test( 'FilterGroupBuilder whereIsNotFloat works correctly', function (): void {
     ] );
 
     // Find records where score is NOT a float
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereIsNotFloat( 'score' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 1 )
-        ->and( $result[0]['name'] )->toBe( 'Alice' )
+    expect( value: $result )
+        ->toHaveCount( count: 1 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'Alice' )
     ;
 } );
 
-test( 'FilterGroupBuilder whereIsNotNumeric works correctly', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder whereIsNotNumeric works correctly', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'age' => 25, 'score' => 85.5],
         ['name' => 'Jane', 'age' => 30, 'score' => 92.0],
         ['name' => 'Bob', 'age' => 17, 'score' => 78],
@@ -275,17 +348,21 @@ test( 'FilterGroupBuilder whereIsNotNumeric works correctly', function (): void 
     ] );
 
     // Find records where age is NOT numeric
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereIsNotNumeric( 'age' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 1 )
-        ->and( $result[0]['name'] )->toBe( 'David' )
+    expect( value: $result )
+        ->toHaveCount( count: 1 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'David' )
     ;
 } );
 
-test( 'FilterGroupBuilder whereGreaterThanOrEqual works correctly', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder whereGreaterThanOrEqual works correctly', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'age' => 25],
         ['name' => 'Jane', 'age' => 30],
         ['name' => 'Bob', 'age' => 17],
@@ -293,18 +370,23 @@ test( 'FilterGroupBuilder whereGreaterThanOrEqual works correctly', function ():
     ] );
 
     // Find records where age is greater than or equal to 30
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereGreaterThanOrEqual( 'age', 30 );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 2 )
-        ->and( $result[0]['name'] )->toBe( 'Jane' )
-        ->and( $result[1]['name'] )->toBe( 'Alice' )
+    expect( value: $result )
+        ->toHaveCount( count: 2 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'Jane' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Alice' )
     ;
 } );
 
-test( 'FilterGroupBuilder whereLesserThan works correctly', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder whereLesserThan works correctly', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'age' => 25],
         ['name' => 'Jane', 'age' => 30],
         ['name' => 'Bob', 'age' => 17],
@@ -312,17 +394,21 @@ test( 'FilterGroupBuilder whereLesserThan works correctly', function (): void {
     ] );
 
     // Find records where age is less than 20
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereLesserThan( 'age', 20 );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 1 )
-        ->and( $result[0]['name'] )->toBe( 'Bob' )
+    expect( value: $result )
+        ->toHaveCount( count: 1 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'Bob' )
     ;
 } );
 
-test( 'FilterGroupBuilder whereLesserThanOrEqual works correctly', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder whereLesserThanOrEqual works correctly', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'age' => 25],
         ['name' => 'Jane', 'age' => 30],
         ['name' => 'Bob', 'age' => 17],
@@ -330,18 +416,23 @@ test( 'FilterGroupBuilder whereLesserThanOrEqual works correctly', function (): 
     ] );
 
     // Find records where age is less than or equal to 17
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereLesserThanOrEqual( 'age', 17 );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 2 )
-        ->and( $result[0]['name'] )->toBe( 'Bob' )
-        ->and( $result[1]['name'] )->toBe( 'Alice' )
+    expect( value: $result )
+        ->toHaveCount( count: 2 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'Bob' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Alice' )
     ;
 } );
 
-test( 'FilterGroupBuilder whereNotEquals works correctly', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder whereNotEquals works correctly', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'age' => 25],
         ['name' => 'Jane', 'age' => 30],
         ['name' => 'Bob', 'age' => 17],
@@ -349,33 +440,38 @@ test( 'FilterGroupBuilder whereNotEquals works correctly', function (): void {
     ] );
 
     // Find records where age is NOT equal to 30
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereNotEquals( 'age', 30 );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 2 )
-        ->and( $result[0]['name'] )->toBe( 'John' )
-        ->and( $result[1]['name'] )->toBe( 'Bob' )
+    expect( value: $result )
+        ->toHaveCount( count: 2 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'John' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Bob' )
     ;
 } );
 
-test( 'FilterGroupBuilder callback receives FilterGroupBuilder instance', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder callback receives FilterGroupBuilder instance', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'age' => 25, 'score' => 85.5],
         ['name' => 'Jane', 'age' => 30, 'score' => 92.0],
         ['name' => 'Bob', 'age' => 17, 'score' => 78],
     ] );
 
     // Test that the callback receives a FilterGroupBuilder instance
-    $collection->andGroup( function ( $group ) use ( &$receivedType ): void {
+    $collection->andGroup( callback: function ( $group ) use ( &$receivedType ): void {
         $receivedType = $group;
     } );
 
-    expect( $receivedType )->toBeInstanceOf( FilterGroupBuilder::class );
+    expect( value: $receivedType )->toBeInstanceOf( class: FilterGroupBuilder::class );
 } );
 
-test( 'All new methods work within group contexts', function (): void {
-    $collection = Filtron::make( [
+test( description: 'All new methods work within group contexts', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'age' => 25, 'email' => 'john@example.com', 'score' => 85.5],
         ['name' => 'Jane', 'age' => 30, 'email' => 'jane@yahoo.com', 'score' => 92.0],
         ['name' => 'Bob', 'age' => 17, 'email' => 'bob@gmail.com', 'score' => 78],
@@ -383,28 +479,36 @@ test( 'All new methods work within group contexts', function (): void {
     ] );
 
     // Test multiple new methods within a single group
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereGreaterThan( 'age', 20 );
         $group->whereContains( 'email', 'example' );
         $group->whereGreaterThanOrEqual( 'score', 80 );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 1 )
-        ->and( $result[0]['name'] )->toBe( 'John' )
+    expect( value: $result )
+        ->toHaveCount( count: 1 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'John' )
     ;
 
     // Test with OR group using multiple new methods
-    $result = $collection->orGroup( function ( $group ): void {
+    $result = $collection->orGroup( callback: function ( $group ): void {
         $group->whereLesserThan( 'age', 20 );
         $group->whereEndsWith( 'email', 'yahoo.com' );
         $group->whereIsFloat( 'score' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 4 ); // Bob (age < 20), Jane (ends with yahoo.com OR float score), John (float score), Alice (float score)
+    expect( value: $result )->toHaveCount(
+        count: 4
+    ); // Bob (age < 20), Jane (ends with yahoo.com OR float score), John (float score), Alice (float score)
 } );
 
-test( 'Complex operations with multiple groups and new methods', function (): void {
-    $collection = Filtron::make( [
+test( description: 'Complex operations with multiple groups and new methods', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'age' => 25, 'email' => 'john@example.com', 'score' => 85.5, 'active' => true],
         ['name' => 'Jane', 'age' => 30, 'email' => 'jane@yahoo.com', 'score' => 92.0, 'active' => false],
         ['name' => 'Bob', 'age' => 17, 'email' => 'bob@gmail.com', 'score' => 78, 'active' => true],
@@ -413,27 +517,34 @@ test( 'Complex operations with multiple groups and new methods', function (): vo
 
     // Complex query: (age > 20 AND email contains 'example') OR (age < 20 AND is active)
     // Using separate queries to represent the two conditions
-    $result1 = $collection->andGroup( function ( $group ): void {
+    $result1 = $collection->andGroup( callback: function ( $group ): void {
         $group->whereGreaterThan( 'age', 20 );
         $group->whereContains( 'email', 'example' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    $result2 = $collection->andGroup( function ( $group ): void {
+    $result2 = $collection->andGroup( callback: function ( $group ): void {
         $group->whereLesserThan( 'age', 20 );
         $group->where( 'active', Comparison::Equals, true );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
     // Combine results manually
     $combined = array_merge( $result1, $result2 );
 
-    expect( $combined )->toHaveCount( 2 ) // John (age > 20 AND email contains example) and Bob (age < 20 AND active)
-        ->and( $combined[0]['name'] )->toBe( 'John' )
-        ->and( $combined[1]['name'] )->toBe( 'Bob' )
+    expect( value: $combined )
+        ->toHaveCount( count: 2 ) // John (age > 20 AND email contains example) and Bob (age < 20 AND active)
+        ->and( value: $combined[0]['name'] )
+        ->toBe( expected: 'John' )
+        ->and( value: $combined[1]['name'] )
+        ->toBe( expected: 'Bob' )
     ;
 } );
 
-test( 'FilterGroupBuilder legacy helper methods work correctly', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder legacy helper methods work correctly', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'age' => 25, 'email' => 'john@example.com', 'score' => 85.5, 'nullable' => null],
         ['name' => 'Jane', 'age' => 30, 'email' => 'jane@yahoo.com', 'score' => 92.0, 'nullable' => 'value'],
         ['name' => 'Bob', 'age' => 17, 'email' => 'bob@gmail.com', 'score' => 78, 'nullable' => null],
@@ -441,62 +552,88 @@ test( 'FilterGroupBuilder legacy helper methods work correctly', function (): vo
     ] );
 
     // Test whereNull
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereNull( 'nullable' );
-    } )->toArray();
-    expect( $result )->toHaveCount( 2 )
-        ->and( $result[0]['name'] )->toBe( 'John' )
-        ->and( $result[1]['name'] )->toBe( 'Bob' )
+    } )
+        ->toArray()
+    ;
+    expect( value: $result )
+        ->toHaveCount( count: 2 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'John' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Bob' )
     ;
 
     // Test whereNotNull
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereNotNull( 'nullable' );
-    } )->toArray();
-    expect( $result )->toHaveCount( 2 )
-        ->and( $result[0]['name'] )->toBe( 'Jane' )
-        ->and( $result[1]['name'] )->toBe( 'Alice' )
+    } )
+        ->toArray()
+    ;
+    expect( value: $result )
+        ->toHaveCount( count: 2 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'Jane' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Alice' )
     ;
 
     // Test whereIn
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereIn( 'name', ['John', 'Bob'] );
-    } )->toArray();
-    expect( $result )->toHaveCount( 2 )
-        ->and( $result[0]['name'] )->toBe( 'John' )
-        ->and( $result[1]['name'] )->toBe( 'Bob' )
+    } )
+        ->toArray()
+    ;
+    expect( value: $result )
+        ->toHaveCount( count: 2 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'John' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Bob' )
     ;
 
     // Test whereBetween
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereBetween( 'age', 20, 30 );
-    } )->toArray();
-    expect( $result )->toHaveCount( 2 )
-        ->and( $result[0]['name'] )->toBe( 'John' )
-        ->and( $result[1]['name'] )->toBe( 'Jane' )
+    } )
+        ->toArray()
+    ;
+    expect( value: $result )
+        ->toHaveCount( count: 2 )
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'John' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Jane' )
     ;
 
     // Test whereInt (alias)
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereInt( 'age' );
-    } )->toArray();
-    expect( $result )->toHaveCount( 4 ); // All ages are integers
+    } )
+        ->toArray()
+    ;
+    expect( value: $result )->toHaveCount( count: 4 ); // All ages are integers
 
     // Test whereFloat (alias)
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereFloat( 'score' );
-    } )->toArray();
-    expect( $result )->toHaveCount( 4 ); // All scores are floats
+    } )
+        ->toArray()
+    ;
+    expect( value: $result )->toHaveCount( count: 4 ); // All scores are floats
 
     // Test whereNumeric (alias)
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->whereNumeric( 'age' );
-    } )->toArray();
-    expect( $result )->toHaveCount( 4 ); // All ages are numeric
+    } )
+        ->toArray()
+    ;
+    expect( value: $result )->toHaveCount( count: 4 ); // All ages are numeric
 } );
 
-test( 'FilterGroupBuilder methods with aliases work correctly', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder methods with aliases work correctly', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'age' => 25, 'score' => 85.5],
         ['name' => 'Jane', 'age' => 30, 'score' => 92.0],
         ['name' => 'Bob', 'age' => 17, 'score' => 78],
@@ -504,50 +641,71 @@ test( 'FilterGroupBuilder methods with aliases work correctly', function (): voi
     ] );
 
     // Test whereIsInt vs whereInt (should be equivalent)
-    $result1 = $collection->andGroup( function ( $group ): void {
+    $result1 = $collection->andGroup( callback: function ( $group ): void {
         $group->whereIsInt( 'age' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    $result2 = $collection->andGroup( function ( $group ): void {
+    $result2 = $collection->andGroup( callback: function ( $group ): void {
         $group->whereInt( 'age' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result1 )->toHaveCount( 4 )
-        ->and( $result2 )->toHaveCount( 4 )
-        ->and( $result1 )->toBe( $result2 ) // Results should be identical
+    expect( value: $result1 )
+        ->toHaveCount( count: 4 )
+        ->and( value: $result2 )
+        ->toHaveCount( count: 4 )
+        ->and( value: $result1 )
+        ->toBe( expected: $result2 ) // Results should be identical
     ;
 
     // Test whereIsFloat vs whereFloat (should be equivalent)
-    $result1 = $collection->andGroup( function ( $group ): void {
+    $result1 = $collection->andGroup( callback: function ( $group ): void {
         $group->whereIsFloat( 'score' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    $result2 = $collection->andGroup( function ( $group ): void {
+    $result2 = $collection->andGroup( callback: function ( $group ): void {
         $group->whereFloat( 'score' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result1 )->toHaveCount( 3 ) // John, Jane, Bob all have numeric scores
-        ->and( $result2 )->toHaveCount( 3 )
-        ->and( $result1 )->toBe( $result2 ) // Results should be identical
+    expect( value: $result1 )
+        ->toHaveCount( count: 3 ) // John, Jane, Bob all have numeric scores
+        ->and( value: $result2 )
+        ->toHaveCount( count: 3 )
+        ->and( value: $result1 )
+        ->toBe( expected: $result2 ) // Results should be identical
     ;
 
     // Test whereIsNumeric vs whereNumeric (should be equivalent)
-    $result1 = $collection->andGroup( function ( $group ): void {
+    $result1 = $collection->andGroup( callback: function ( $group ): void {
         $group->whereIsNumeric( 'age' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    $result2 = $collection->andGroup( function ( $group ): void {
+    $result2 = $collection->andGroup( callback: function ( $group ): void {
         $group->whereNumeric( 'age' );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result1 )->toHaveCount( 4 ) // All ages are numeric
-        ->and( $result2 )->toHaveCount( 4 )
-        ->and( $result1 )->toBe( $result2 ) // Results should be identical
+    expect( value: $result1 )
+        ->toHaveCount( count: 4 ) // All ages are numeric
+        ->and( value: $result2 )
+        ->toHaveCount( count: 4 )
+        ->and( value: $result1 )
+        ->toBe( expected: $result2 ) // Results should be identical
     ;
 } );
 
-test( 'FilterGroupBuilder methods work with direct where() calls', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder methods work with direct where() calls', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'age' => 25, 'score' => 85.5, 'active' => true],
         ['name' => 'Jane', 'age' => 30, 'score' => 92.0, 'active' => false],
         ['name' => 'Bob', 'age' => 17, 'score' => 78, 'active' => true],
@@ -555,55 +713,67 @@ test( 'FilterGroupBuilder methods work with direct where() calls', function (): 
     ] );
 
     // Test using direct where() calls with Comparison enum
-    $result = $collection->andGroup( function ( $group ): void {
+    $result = $collection->andGroup( callback: function ( $group ): void {
         $group->where( 'age', Comparison::GreaterThan, 20 );
         $group->where( 'active', Comparison::Equals, true );
         $group->where( 'score', Comparison::GreaterThanOrEqual, 85 );
-    } )->toArray();
+    } )
+        ->toArray()
+    ;
 
-    expect( $result )->toHaveCount( 2 ) // John (age > 20, active, score >= 85) and Alice (age > 20, active, score >= 85)
-        ->and( $result[0]['name'] )->toBe( 'John' )
-        ->and( $result[1]['name'] )->toBe( 'Alice' )
+    expect( value: $result )
+        ->toHaveCount( count: 2 ) // John (age > 20, active, score >= 85) and Alice (age > 20, active, score >= 85)
+        ->and( value: $result[0]['name'] )
+        ->toBe( expected: 'John' )
+        ->and( value: $result[1]['name'] )
+        ->toBe( expected: 'Alice' )
     ;
 } );
 
-test( 'FilterGroupBuilder methods matches, getRelation, getFilters, isEmpty', function (): void {
-    $collection = Filtron::make( [
+test( description: 'FilterGroupBuilder methods matches, getRelation, getFilters, isEmpty', closure: function (): void {
+    $collection = Filtron::make( data: [
         ['name' => 'John', 'age' => 25],
         ['name' => 'Jane', 'age' => 30],
     ] );
 
     // Test with AND group
-    $collection->andGroup( function ( $group ): void {
-        expect( $group )->toBeInstanceOf( FilterGroupBuilder::class )
-            ->and( $group->getRelation() )->toBe( GroupRelation::AND )
-            ->and( $group->isEmpty() )->toBeTrue()
-            ->and( $group->getFilters() )->toBeArray()
-            ->and( $group->getFilters() )->toBeEmpty()
+    $collection->andGroup( callback: function ( $group ): void {
+        expect( value: $group )
+            ->toBeInstanceOf( class: FilterGroupBuilder::class )
+            ->and( value: $group->getRelation() )
+            ->toBe( expected: GroupRelation::AND )
+            ->and( value: $group->isEmpty() )
+            ->toBeTrue()
+            ->and( value: $group->getFilters() )
+            ->toBeArray()
+            ->and( value: $group->getFilters() )
+            ->toBeEmpty()
         ;
 
         // Add a filter
         $group->where( 'age', Comparison::GreaterThan, 20 );
 
-        expect( $group->isEmpty() )->toBeFalse()
-            ->and( $group->getFilters() )->toHaveCount( 1 )
+        expect( value: $group->isEmpty() )
+            ->toBeFalse()
+            ->and( value: $group->getFilters() )
+            ->toHaveCount( count: 1 )
         ;
 
         // Test matches with the item
         $testItem = ['name' => 'Bob', 'age' => 22];
-        expect( $group->matches( $testItem ) )->toBeTrue(); // age 22 > 20
+        expect( value: $group->matches( $testItem ) )->toBeTrue(); // age 22 > 20
 
         $testItem2 = ['name' => 'Alice', 'age' => 15];
-        expect( $group->matches( $testItem2 ) )->toBeFalse(); // age 15 is not > 20
+        expect( value: $group->matches( $testItem2 ) )->toBeFalse(); // age 15 is not > 20
     } );
 
     // Test with OR group
-    $collection->orGroup( function ( $group ): void {
-        expect( $group->getRelation() )->toBe( GroupRelation::OR );
+    $collection->orGroup( callback: function ( $group ): void {
+        expect( value: $group->getRelation() )->toBe( expected: GroupRelation::OR );
     } );
 
     // Test with XOR group
-    $collection->xorGroup( function ( $group ): void {
-        expect( $group->getRelation() )->toBe( GroupRelation::XOR );
+    $collection->xorGroup( callback: function ( $group ): void {
+        expect( value: $group->getRelation() )->toBe( expected: GroupRelation::XOR );
     } );
 } );
