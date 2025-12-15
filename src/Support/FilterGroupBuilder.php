@@ -8,6 +8,7 @@ use Filtron\Constants\WhereInterface;
 use Filtron\Dto\GroupFilterDto;
 use Filtron\Enums\Comparison;
 use Filtron\Enums\GroupRelation;
+use Filtron\FieldConfig;
 use Filtron\Traits\WhereTrait;
 
 /**
@@ -15,7 +16,7 @@ use Filtron\Traits\WhereTrait;
  * Used internally by Filtron to collect filters within a group.
  */
 final class FilterGroupBuilder implements WhereInterface {
-    
+
     use WhereTrait;
 
     /**
@@ -41,8 +42,8 @@ final class FilterGroupBuilder implements WhereInterface {
     /**
      * Evaluate if an item matches this group's filters.
      *
-     * @param mixed $item The item to evaluate
-     * @param array<string, \Filtron\FieldConfig>|null $fieldConfigs Optional field configurations for external data resolution
+     * @param mixed                           $item         The item to evaluate
+     * @param array<string, FieldConfig>|null $fieldConfigs Optional field configurations for external data resolution
      */
     public function matches( mixed $item, ?array $fieldConfigs = null ): bool {
         if ( empty( $this->filters ) ) {
@@ -55,18 +56,18 @@ final class FilterGroupBuilder implements WhereInterface {
             // Look up FieldConfig if field configs are available
             $fieldConfig = $fieldConfigs[$filter->field] ?? null;
 
-            $fieldValue = ValueExtractor::get( $item, $filter->field, null, '.', $fieldConfig );
+            $fieldValue = ValueExtractor::get( item: $item, path: $filter->field, default: null, separator: '.', fieldConfig: $fieldConfig );
 
             $results[] = $filter->comparison->compare(
-                $fieldValue,
-                $filter->values
+                subject: $fieldValue,
+                reference: $filter->values
             );
         }
 
         return match ( $this->relation ) {
-            GroupRelation::OR => \in_array( true, $results, true ), // At least one true
+            GroupRelation::OR => \in_array( needle: true, haystack: $results, strict: true ), // At least one true
             GroupRelation::XOR => \count( array_filter( $results ) ) === 1, // Exactly one true
-            GroupRelation::AND => ! \in_array( false, $results, true ), // All true
+            GroupRelation::AND => ! \in_array( needle: false, haystack: $results, strict: true ), // All true
         };
     }
 
