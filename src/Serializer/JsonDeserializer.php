@@ -21,21 +21,21 @@ use ReflectionProperty;
 final class JsonDeserializer {
 
     /**
-     * @template T of object
-     *
-     * @param class-string<T> $className
-     *
-     * @return T
-     *
-     * @throws InvalidArgument
-     * @throws DeserializationException
-     * @throws ReflectionException
-     */
+         * @template T of object
+         *
+         * @param class-string<T> $className
+         *
+         * @return T
+         *
+         * @throws InvalidArgument
+         * @throws DeserializationException
+         * @throws ReflectionException
+         */
     public static function deserialize( string $className, array $data ): object {
         try {
             $reflection = new ReflectionClass( $className );
         } catch ( ReflectionException $e ) {
-            throw InvalidArgument::dueToInvalidClass( $className, $e );
+            throw InvalidArgument::dueToInvalidClass( className: $className, previous: $e );
         }
 
         $instance = $reflection->newInstanceWithoutConstructor();
@@ -51,8 +51,13 @@ final class JsonDeserializer {
             $mapField = $attributes[0]->newInstance();
 
             try {
-                $value = self::extractValue( $data, $mapField, $property, $className );
-                $property->setValue( $instance, $value );
+                $value = self::extractValue(
+                    data: $data,
+                    mapField: $mapField,
+                    property: $property,
+                    className: $className
+                );
+                $property->setValue( objectOrValue: $instance, value: $value );
             } catch ( DeserializationException $e ) {
                 // Handle based on error strategy
                 if ( ErrorStrategy::Throw === $mapField->onError ) {
@@ -77,7 +82,10 @@ final class JsonDeserializer {
         string $className
     ): mixed {
         // Extract value using dot notation
-        $value = ValueExtractor::get( $data, $mapField->field );
+        $value = ValueExtractor::get(
+            item: $data,
+            path: $mapField->field
+        );
 
         // Check if field is required
         if ( $mapField->required && null === $value ) {
@@ -85,7 +93,7 @@ final class JsonDeserializer {
                 return $mapField->default;
             }
 
-            throw DeserializationException::requiredFieldMissing( $className, $mapField->field );
+            throw DeserializationException::requiredFieldMissing( className: $className, field: $mapField->field );
         }
 
         // If value is null and we have default, use it
@@ -117,18 +125,13 @@ final class JsonDeserializer {
                         return $mapField->default;
                     }
 
-                    throw DeserializationException::invalidType(
-                        $className,
-                        $mapField->field,
-                        $type->getName(),
-                        $value
-                    );
+                    throw DeserializationException::invalidType( className: $className, field: $mapField->field, expectedType: $type->getName(), actualValue: $value );
                 }
             }
         }
 
         // Cast to property type
-        return self::castValue( $value, $property );
+        return self::castValue( value: $value, property: $property );
     }
 
     /**
