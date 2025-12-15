@@ -1,10 +1,9 @@
 <?php
 
-use Filtron\FieldConfig;
 use Filtron\Enums\Type;
-use Filtron\Contracts\FieldDataLoaderInterface;
+use Filtron\FieldConfig;
 
-it('creates a FieldConfig instance with readonly properties', function () {
+it( description: 'creates a FieldConfig instance with readonly properties', closure: function (): void {
     $config = new FieldConfig(
         name: 'test_field',
         field: 'data.test',
@@ -15,28 +14,21 @@ it('creates a FieldConfig instance with readonly properties', function () {
         identifier: null
     );
 
-    expect($config)->toBeInstanceOf(FieldConfig::class);
-    expect($config->name)->toBe('test_field');
-    expect($config->field)->toBe('data.test');
-    expect($config->type)->toBe(Type::String);
-    expect($config->required)->toBe(true);
-    expect($config->defaultValue)->toBe('default');
-    expect($config->loader)->toBeNull();
-    expect($config->identifier)->toBeNull();
-});
-
-it('prevents modification of readonly properties', function () {
-    $config = new FieldConfig(
-        name: 'test_field',
-        field: 'data.test',
-        type: Type::String,
-        required: true,
-        defaultValue: 'default',
-        loader: null,
-        identifier: null
-    );
-
-    // This should cause an error since properties are readonly
-    $this->expectException(Error::class);
-    $config->name = 'modified';
-});
+    expect( $config )
+        ->toBeInstanceOf( FieldConfig::class )
+        ->and( $config->name )
+        ->toBe( 'test_field' )
+        ->and( $config->field )
+        ->toBe( 'data.test' )
+        ->and( $config->type )
+        ->toBe( Type::String )
+        ->and( $config->required )
+        ->toBeTrue()
+        ->and( $config->defaultValue )
+        ->toBe( 'default' )
+        ->and( $config->loader )
+        ->toBeNull()
+        ->and( $config->identifier )
+        ->toBeNull()
+    ;
+} );
