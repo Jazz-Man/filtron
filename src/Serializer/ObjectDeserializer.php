@@ -5,10 +5,8 @@ declare( strict_types=1 );
 namespace Filtron\Serializer;
 
 use Filtron\Enums\ErrorStrategy;
-use Filtron\Enums\Type;
 use Filtron\Exceptions\DeserializationException;
 use Filtron\FieldConfig;
-use Filtron\Support\ValueExtractor;
 use stdClass;
 
 /**
@@ -33,17 +31,17 @@ use stdClass;
  *     ),
  * ];
  *
- * $user = DynamicDeserializer::deserialize($data, $config);
+ * $user = ObjectDeserializer::deserialize($data, $config);
  * // $user->id = 123
  * // $user->name = 'John'
  * ```
  */
-final class ObjectDeserializer {
+final class ObjectDeserializer extends DeserializerData {
 
     /**
          * Deserialize array data to stdClass using programmatic configuration.
          *
-         * @param array<string, mixed>       $data   Source data
+         * @param array<string, mixed>       $data         Source data
          * @param array<string, FieldConfig> $fieldConfigs Field configuration map
          *
          * @throws DeserializationException
@@ -52,11 +50,6 @@ final class ObjectDeserializer {
         $object = new stdClass();
 
         foreach ( $fieldConfigs as $propertyName => $fieldConfig ) {
-            if (!$fieldConfig instanceof FieldConfig) {
-                throw new DeserializationException(
-                    'Configuration values must be FieldConfig instances. Invalid configuration at key "'.$propertyName.'"'
-                );
-            }
 
             try {
                 $value = self::extractValue( data: $data, fieldConfig: $fieldConfig );
@@ -81,62 +74,5 @@ final class ObjectDeserializer {
         }
 
         return $object;
-    }
-
-    /**
-     * Extract and validate value from data array.
-     *
-     * @param FieldConfig $fieldConfig Field configuration
-     * @throws DeserializationException
-     */
-    private static function extractValue( array $data, FieldConfig $fieldConfig ): mixed {
-        $value = ValueExtractor::get(
-            item:  $data,
-            path:  $fieldConfig->field,
-            fieldConfig: $fieldConfig,
-        );
-
-        if ( $fieldConfig->required && null === $value ) {
-            if ( $fieldConfig->hasUseDefault() ) {
-                return $fieldConfig->defaultValue;
-            }
-
-            throw DeserializationException::requiredFieldMissing( 'stdClass', $fieldConfig->field );
-        }
-
-        // If value is null and we have default, use it
-        if ( null === $value && $fieldConfig->hasUseDefault() ) {
-            return $fieldConfig->defaultValue;
-        }
-
-        // Apply transformations
-        if ( \is_string( $value ) ) {
-            if ( $fieldConfig->trim ) {
-                $value = trim( $value );
-            }
-
-            if ( $fieldConfig->convertEmptyToNull && '' === $value ) {
-                $value = null;
-            }
-        }
-
-        // Strict type validation
-        if ( $fieldConfig->strict && null !== $value ) {
-            
-            if ( ! $fieldConfig->type->validate( $value ) ) {
-                if ( $fieldConfig->hasUseDefault() ) {
-                    return $fieldConfig->defaultValue;
-                }
-
-                throw DeserializationException::invalidType( 'stdClass', $fieldConfig->field, $fieldConfig->type->value, $value );
-            }
-        }
-
-        // Cast to type if value is not null
-        if ( null !== $value ) {
-            return $fieldConfig->type->cast( $value );
-        }
-
-        return $value;
     }
 }
