@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Filtron\Tests\MockData\Simple;
 
 use Exception;
+use Filtron\Support\FieldDataLoaderContext;
 
 /**
  * A collection of simple closure loaders for testing purposes.
@@ -21,7 +22,7 @@ final class ClosureLoaders {
          * @return callable(mixed $value, mixed $context): mixed
          */
     public static function createSimpleClosureLoader( array $dataMap = [] ): callable {
-        return static function ( mixed $value, mixed $context ) use ( $dataMap ): mixed {
+        return static function ( mixed $value, FieldDataLoaderContext $context ) use ( $dataMap ): mixed {
             $key = (string) $value;
 
             return $dataMap[$key] ?? null;
@@ -34,7 +35,7 @@ final class ClosureLoaders {
      * @return callable(mixed $value, mixed $context): mixed
      */
     public static function createPrefixedClosureLoader( string $prefix = 'prefixed_' ): callable {
-        return static fn ( mixed $value, mixed $context ): mixed => $prefix.$value;
+        return static fn ( mixed $value, FieldDataLoaderContext $context ): mixed => $prefix.$value;
     }
 
     /**
@@ -43,7 +44,7 @@ final class ClosureLoaders {
      * @return callable(mixed $value, mixed $context): mixed
      */
     public static function createExceptionClosureLoader( string $message = 'Test exception' ): callable {
-        return static function ( mixed $value, mixed $context ) use ( $message ): mixed {
+        return static function ( mixed $value, FieldDataLoaderContext $context ) use ( $message ): mixed {
             throw new Exception( $message );
         };
     }

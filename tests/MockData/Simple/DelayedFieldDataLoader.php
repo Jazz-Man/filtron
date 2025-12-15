@@ -5,28 +5,22 @@ declare( strict_types=1 );
 namespace Filtron\Tests\MockData\Simple;
 
 use Filtron\Contracts\FieldDataLoaderInterface;
+use Filtron\Support\FieldDataLoaderContext;
 
 /**
  * Mock loader that simulates API delays for unit testing.
  */
-class DelayedFieldDataLoader implements FieldDataLoaderInterface {
+readonly class DelayedFieldDataLoader implements FieldDataLoaderInterface {
 
     /**
-         * @var array<string, mixed>
+         * @param array<string, mixed> $dataMap
          */
-    private array $dataMap;
-
-    /**
-     * @param array<string, mixed> $dataMap
-     */
-    public function __construct( array $dataMap = [] ) {
-        $this->dataMap = $dataMap;
-    }
+    public function __construct( private array $dataMap = [] ) {}
 
     /**
      * {@inheritDoc}
      */
-    public function load( mixed $value, mixed $context ): mixed {
+    public function load( mixed $value, FieldDataLoaderContext $context ): mixed {
         // Simulate a small delay
         usleep( 1000 ); // 1ms delay
 
@@ -38,7 +32,7 @@ class DelayedFieldDataLoader implements FieldDataLoaderInterface {
     /**
      * {@inheritDoc}
      */
-    public function loadBatch( array $values, mixed $context ): array {
+    public function loadBatch( array $values, FieldDataLoaderContext $context ): array {
         // Simulate a small delay for batch operation
         usleep( 2000 ); // 2ms delay
 
