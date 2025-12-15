@@ -46,13 +46,12 @@ use Traversable;
 final readonly class Filtron implements Countable, IteratorAggregate, WhereInterface {
 
     use WhereTrait;
-    
+
     /**
      * Private constructor - use static factory methods.
      *
-     * @param Closure|iterable $source Data source - Closure for rewindable generators, or iterable
-     * @param SortConfig|null $sortConfig
-     * @param array<string, FieldConfig> $fieldConfigs Field configurations indexed by name
+     * @param Closure|iterable                                                     $source        Data source - Closure for rewindable generators, or iterable
+     * @param array<string, FieldConfig>                                           $fieldConfigs  Field configurations indexed by name
      * @param array<int, array{field: string, operator: Comparison, value: mixed}> $queuedFilters
      */
     private function __construct(
@@ -113,7 +112,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      */
     public static function fromJson( string $json ): self {
         try {
-            $decoded = json_decode( $json, true, 512, JSON_THROW_ON_ERROR );
+            $decoded = json_decode( json: $json, associative: true, flags: JSON_THROW_ON_ERROR );
         } catch ( JsonException $e ) {
             throw InvalidJsonException::fromError( $e->getMessage() );
         }
@@ -185,15 +184,14 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      */
     public function mapToDynamic( array $fieldConfigs ): self {
 
-        $currentSource = $this->source;
-        $newSource = function () use ( $currentSource, $fieldConfigs ): Generator {
-            foreach ( $this->resolveIterator( source: $currentSource ) as $key => $value ) {
+        $newSource = function () use ( $fieldConfigs ): Generator {
+            foreach ( $this->resolveIterator( source: $this->source ) as $key => $value ) {
                 // Ensure value is array
                 if ( ! \is_array( $value ) ) {
                     throw new DeserializationException( \sprintf( 'Cannot deserialize non-array value to stdClass. Got: %s', get_debug_type( $value ) ) );
                 }
 
-                yield $key => DynamicDeserializer::deserialize( data: $value, config: $fieldConfigs );
+                yield $key => DynamicDeserializer::deserialize( data: $value, fieldConfigs: $fieldConfigs );
             }
         };
 
@@ -280,10 +278,8 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
             throw new InvalidArgument( \sprintf( 'Class "%s" does not exist', $className ) );
         }
 
-        $currentSource = $this->source;
-
-        $newSource = function () use ( $currentSource, $className ): Generator {
-            foreach ( $this->resolveIterator( source: $currentSource ) as $key => $value ) {
+        $newSource = function () use ( $className ): Generator {
+            foreach ( $this->resolveIterator( source: $this->source ) as $key => $value ) {
                 // Ensure value is array
                 if ( ! \is_array( $value ) ) {
                     throw new DeserializationException( \sprintf( 'Cannot deserialize non-array value to class "%s". Got: %s', $className, get_debug_type( $value ) ) );
@@ -446,8 +442,8 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     public function skip( int $count ): self {
         $currentSource = $this->source;
         $newSource = fn () => new LimitIterator(
-            $this->resolveIterator( source: $currentSource ),
-            max( 0, $count )
+            iterator: $this->resolveIterator( source: $currentSource ),
+            offset: max( 0, $count )
         );
 
         return new self(
@@ -465,9 +461,9 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     public function take( int $count ): self {
         $currentSource = $this->source;
         $newSource = fn () => new LimitIterator(
-            $this->resolveIterator( $currentSource ),
-            0,
-            max( 0, $count )
+            iterator: $this->resolveIterator( $currentSource ),
+            offset: 0,
+            limit: max( 0, $count )
         );
 
         return new self(
@@ -536,7 +532,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * @throws Exception
      */
     public function toArray(): array {
-        return iterator_to_array( $this->getIterator(), false );
+        return iterator_to_array( iterator: $this->getIterator(), preserve_keys: false );
     }
 
     /**
@@ -545,7 +541,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * @throws Exception
      */
     public function toJson( int $flags = 0 ): string {
-        return json_encode( $this->toArray(), $flags );
+        return json_encode( value: $this->toArray(), flags: $flags );
     }
 
     /**
@@ -622,7 +618,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * @param Closure(FilterGroupBuilder): void $callback
      */
     public function orGroup( Closure $callback ): self {
-        return $this->filterGroup( GroupRelation::OR, $callback );
+        return $this->filterGroup( relation: GroupRelation::OR, callback: $callback );
     }
 
     /**
@@ -631,7 +627,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * @param Closure(FilterGroupBuilder): void $callback
      */
     public function xorGroup( Closure $callback ): self {
-        return $this->filterGroup( GroupRelation::XOR, $callback );
+        return $this->filterGroup( relation: GroupRelation::XOR, callback: $callback );
     }
 
     /**
@@ -640,7 +636,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * @param Closure(FilterGroupBuilder): void $callback
      */
     public function andGroup( Closure $callback ): self {
-        return $this->filterGroup( GroupRelation::AND, $callback );
+        return $this->filterGroup( relation: GroupRelation::AND, callback: $callback );
     }
 
     /**
@@ -662,11 +658,16 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         $currentSource = $this->source;
         $fieldConfigs = $this->fieldConfigs; // Capture fieldConfigs to use in closure
         $newSource = fn () => new CallbackFilterIterator(
-            $this->resolveIterator( $currentSource ),
-            static fn ( $item ) => $builder->matches( $item, $fieldConfigs )
+            iterator: $this->resolveIterator( $currentSource ),
+            callback: static fn ( $item ) => $builder->matches( item: $item, fieldConfigs: $fieldConfigs )
         );
 
-        return new self( source: $newSource, sortConfig:  $this->sortConfig, fieldConfigs: $this->fieldConfigs, queuedFilters: $this->queuedFilters );
+        return new self(
+            source: $newSource,
+            sortConfig: $this->sortConfig,
+            fieldConfigs: $this->fieldConfigs,
+            queuedFilters: $this->queuedFilters
+        );
     }
 
     /**
@@ -724,12 +725,16 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
 
         foreach ( $regularFilters as $filter ) {
             $filteredIterator = new CallbackFilterIterator(
-                $filteredIterator,
-                function ( $item ) use ( $filter ) {
+                iterator: $filteredIterator,
+                callback: function ( $item ) use ( $filter ) {
                     // Look up FieldConfig if field configs are available
                     $fieldConfig = $this->fieldConfigs[$filter['field']] ?? null;
 
-                    $fieldValue = ValueExtractor::get( $item, $filter['field'], null, '.', $fieldConfig );
+                    $fieldValue = ValueExtractor::get(
+                        item: $item,
+                        path: $filter['field'],
+                        fieldConfig: $fieldConfig
+                    );
 
                     return $filter['operator']->compare( $fieldValue, $filter['value'] );
                 }
@@ -744,9 +749,13 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
             $fieldConfig = $this->fieldConfigs[$field] ?? null;
 
             $filteredIterator = new CallbackFilterIterator(
-                $filteredIterator,
-                static function ( $item ) use ( $filter, $fieldConfig ) {
-                    $fieldValue = ValueExtractor::get( $item, $filter['field'], null, '.', $fieldConfig );
+                iterator: $filteredIterator,
+                callback: static function ( $item ) use ( $filter, $fieldConfig ) {
+                    $fieldValue = ValueExtractor::get(
+                        item: $item,
+                        path: $filter['field'],
+                        fieldConfig: $fieldConfig
+                    );
 
                     return $filter['operator']->compare( $fieldValue, $filter['value'] );
                 }
@@ -760,18 +769,26 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * Apply sorting (requires materialization).
      */
     private function applySorting( Iterator $iterator ): Generator {
-        $items = iterator_to_array( $iterator, true );
+        $items = iterator_to_array( iterator: $iterator );
 
         $field = $this->sortConfig->field;
         $direction = $this->sortConfig->direction;
         $multiplier = SortConfig::SORT_ASC === $direction ? 1 : -1;
 
-        uasort( $items, function ( $a, $b ) use ( $field, $multiplier ) {
+        uasort( array: $items, callback: function ( $a, $b ) use ( $field, $multiplier ) {
             // Look up FieldConfig if field configs are available
             $fieldConfig = $this->fieldConfigs[$field] ?? null;
 
-            $valueA = ValueExtractor::get( $a, $field, null, '.', $fieldConfig );
-            $valueB = ValueExtractor::get( $b, $field, null, '.', $fieldConfig );
+            $valueA = ValueExtractor::get(
+                item: $a,
+                path: $field,
+                fieldConfig: $fieldConfig
+            );
+            $valueB = ValueExtractor::get(
+                item: $b,
+                path: $field,
+                fieldConfig: $fieldConfig
+            );
 
             return $multiplier * ( $valueA <=> $valueB );
         } );
@@ -785,7 +802,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     private function flattenGenerator( iterable $items, int $depth ): Generator {
         foreach ( $items as $item ) {
             if ( is_iterable( $item ) && 0 < $depth ) {
-                yield from $this->flattenGenerator( $item, $depth - 1 );
+                yield from $this->flattenGenerator( items: $item, depth: $depth - 1 );
             } else {
                 yield $item;
             }
