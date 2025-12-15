@@ -199,31 +199,20 @@ class ValueExtractor {
     }
 
     /**
-     * Get a value from an array or object using dot notation.
-     *
-     * @param mixed            $item        The item to extract from (array or object)
-     * @param string           $path        The path in dot notation (e.g., 'user.address.city')
-     * @param mixed            $default     Default value if path not found
-     * @param string           $separator   Path separator (default: '.')
-     * @param FieldConfig|null $fieldConfig Optional field configuration for external data resolution
-     *
-     * @return mixed Extracted or loaded value
-     *
-     * @throws QueryException on required field missing with Throw strategy
-     */
-    /**
-     * Get a value from an array or object using dot notation.
-     *
-     * @param mixed  $item      The item to extract from (array or object)
-     * @param string $path      The path in dot notation (e.g., 'user.address.city')
-     * @param mixed  $default   Default value if path not found
-     * @param string $separator Path separator (default: '.')
-     *
-     * @return mixed Extracted value or default if not found
-     */
+         * Get a value from an array or object using dot notation.
+         *
+         * @param mixed  $item      The item to extract from (array or object)
+         * @param string $path      The path in dot notation (e.g., 'user.address.city')
+         * @param mixed  $default   Default value if path not found
+         * @param string $separator Path separator (default: '.')
+         *
+         * @return mixed Extracted value or default if not found
+         *
+         * @throws QueryException When path is empty
+         */
     private static function getByPath( mixed $item, string $path, mixed $default, string $separator = '.' ): mixed {
         if ( empty( $path ) ) {
-            return $item;
+            throw new QueryException( 'Path cannot be empty' );
         }
 
         $keys = explode( $separator, $path );
