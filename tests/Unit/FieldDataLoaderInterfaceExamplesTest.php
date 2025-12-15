@@ -1,41 +1,43 @@
 <?php
 
+use Filtron\Support\FieldDataLoaderContext;
 use Filtron\Tests\MockData\Realistic\DatabaseUserLoader;
 
-it('supports closure loader example from documentation', function () {
+it( description: 'supports closure loader example from documentation', closure: static function (): void {
     // Example from the design: Simple API Loader (Closure)
-    $pricingLoader = function(mixed $productId, mixed $context): ?float {
+    $pricingLoader = static function ( mixed $productId, FieldDataLoaderContext $context ): ?float {
         // Simulate API call
-        return match($productId) {
+        return match ( $productId ) {
             'prod-123' => 29.99,
             'prod-456' => 49.99,
             default => null,
         };
     };
 
-    $result = $pricingLoader('prod-123', ['field' => 'price', 'item' => []]);
-    expect($result)->toBe(29.99);
+    $result = $pricingLoader( productId: 'prod-123', context: ['field' => 'price', 'item' => []] );
+    expect( value: $result )->toBe( expected: 29.99 );
 
-    $result2 = $pricingLoader('invalid', ['field' => 'price', 'item' => []]);
-    expect($result2)->toBeNull();
-});
+    $result2 = $pricingLoader( productId: 'invalid', context: ['field' => 'price', 'item' => []] );
+    expect( value: $result2 )->toBeNull();
+} );
 
-it('supports database loader interface implementation', function () {
+it( description: 'supports database loader interface implementation', closure: static function (): void {
     $loader = new DatabaseUserLoader();
 
-    $result = $loader->load(1, ['field' => 'user_name']);
-    expect($result)->toBe('John Doe');
+    $result = $loader->load( value: 1, context: ['field' => 'user_name'] );
+    expect( value: $result )->toBe( expected: 'John Doe' );
 
-    $result2 = $loader->load(999, ['field' => 'user_name']);
-    expect($result2)->toBeNull();
-});
+    $result2 = $loader->load( value: 999, context: ['field' => 'user_name'] );
+    expect( value: $result2 )->toBeNull();
+} );
 
-it('supports batch loading in interface implementation', function () {
+it( description: 'supports batch loading in interface implementation', closure: static function (): void {
     $loader = new DatabaseUserLoader();
 
-    $results = $loader->loadBatch([0 => 1, 1 => 2, 2 => 999], ['field' => 'user_name']);
-    expect($results)->toBeArray()
-        ->toHaveKey(0, 'John Doe')
-        ->toHaveKey(1, 'Jane Smith')
-        ->toHaveKey(2, null);
-});
+    $results = $loader->loadBatch( values: [0 => 1, 1 => 2, 2 => 999], context: ['field' => 'user_name'] );
+    expect( value: $results )->toBeArray()
+        ->toHaveKey( key: 0, value: 'John Doe' )
+        ->toHaveKey( key: 1, value: 'Jane Smith' )
+        ->toHaveKey( key: 2, value: null )
+    ;
+} );
