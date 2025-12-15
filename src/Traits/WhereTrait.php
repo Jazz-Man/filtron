@@ -11,7 +11,7 @@ trait WhereTrait {
          * @throws QueryException
          */
     public function whereNull( string $field ): self {
-        return $this->where( $field, Comparison::IsNull );
+        return $this->where(  $field, Comparison::IsNull );
     }
 
     /**
