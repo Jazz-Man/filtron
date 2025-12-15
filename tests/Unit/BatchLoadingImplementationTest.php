@@ -1,178 +1,198 @@
 <?php
 
 use Filtron\Contracts\FieldDataLoaderInterface;
-use Filtron\Enums\ErrorStrategy;
 use Filtron\Enums\Type;
 use Filtron\FieldConfig;
-use Filtron\Filtron;
+use Filtron\Support\FieldDataLoaderContext;
 use Filtron\Support\ValueExtractor;
 
 // Test for batch loading detection logic (Task 6.1)
-it('detects batch loading capability in loaders', function () {
+it( description: 'detects batch loading capability in loaders', closure: function (): void {
     $batchLoader = new class implements FieldDataLoaderInterface {
-        public function load(mixed $value, mixed $context): mixed
-        {
-            return $value . '_loaded';
+
+        public function load( mixed $value, mixed $context ): mixed {
+            return $value.'_loaded';
         }
 
-        public function loadBatch(array $values, mixed $context): array
-        {
-            return array_map(fn($v) => $v . '_batch_loaded', $values);
-        }
-    };
-
-    $simpleLoader = new class implements FieldDataLoaderInterface {
-        public function load(mixed $value, mixed $context): mixed
-        {
-            return $value . '_loaded';
-        }
-
-        public function loadBatch(array $values, mixed $context): array
-        {
-            // This loader doesn't properly implement batch, so it throws
-            throw new BadMethodCallException('Batch not supported');
+        public function loadBatch( array $values, mixed $context ): array {
+            return array_map( callback: static fn ( $v ) => $v.'_batch_loaded', array: $values );
         }
     };
 
     // Check if batch loader has the method
-    expect(method_exists($batchLoader, 'loadBatch'))->toBeTrue();
-    expect($batchLoader instanceof FieldDataLoaderInterface)->toBeTrue();
-    
+    expect( method_exists( object_or_class: $batchLoader, method: 'loadBatch' ) )
+        ->toBeTrue()
+        ->and( $batchLoader instanceof FieldDataLoaderInterface )
+        ->toBeTrue()
+    ;
+
     // The ValueExtractor should handle both cases appropriately
     $item = ['id' => 123];
-    $config = FieldConfig::external('test', $batchLoader, 'id');
-    
-    $result = ValueExtractor::get($item, 'id', null, '.', $config);
-    expect($result)->toBe('123_loaded'); // Uses individual load
-});
+    $config = FieldConfig::external( name: 'test', loader: $batchLoader, identifier: 'id' );
+
+    $result = ValueExtractor::get( item: $item, path: 'id', default: null, separator: '.', fieldConfig: $config );
+    expect( $result )->toBe( '123_loaded' ); // Uses individual load
+} );
 
 // Test for identifier collection within generator flow (Task 6.2)
-it('collects identifiers for batch processing', function () {
+it( description: 'collects identifiers for batch processing', closure: function (): void {
     $loader = new class implements FieldDataLoaderInterface {
+
         public int $batchCallCount = 0;
         public array $lastBatchValues = [];
-        
-        public function load(mixed $value, mixed $context): mixed
-        {
-            return $value . '_individual';
+
+        public function load( mixed $value, FieldDataLoaderContext $context ): mixed {
+            return $value.'_individual';
         }
 
-        public function loadBatch(array $values, mixed $context): array
-        {
-            $this->batchCallCount++;
+        public function loadBatch( array $values, FieldDataLoaderContext $context ): array {
+            ++$this->batchCallCount;
             $this->lastBatchValues = $values;
-            
-            $results = [];
-            foreach ($values as $key => $value) {
-                $results[$key] = $value . '_batch';
-            }
-            return $results;
+
+            return array_map( callback: static fn ( $value ) => $value.'_batch', array: $values );
         }
     };
 
-    $config = FieldConfig::external('batch_field', $loader, 'id');
-    
+    $config = FieldConfig::external(
+        name: 'batch_field',
+        loader: $loader,
+        identifier: 'id'
+    );
+
     // Test the batch processing with multiple items
     $items = [
         ['id' => 1, 'name' => 'Item 1'],
         ['id' => 2, 'name' => 'Item 2'],
-        ['id' => 3, 'name' => 'Item 3']
+        ['id' => 3, 'name' => 'Item 3'],
     ];
-    
-    $results = ValueExtractor::getBatch($items, 'id', $config);
-    
-    expect($results)->toBeArray()
-        ->toHaveCount(3)
-        ->toHaveKey(0, '1_batch')
-        ->toHaveKey(1, '2_batch')
-        ->toHaveKey(2, '3_batch');
-    
-    expect($loader->batchCallCount)->toBe(1);
-    expect($loader->lastBatchValues)->toBeArray()
-        ->toHaveCount(3)
-        ->toHaveKey(0, 1)
-        ->toHaveKey(1, 2)
-        ->toHaveKey(2, 3);
-});
+
+    $results = ValueExtractor::getBatch(
+        items: $items,
+        field: 'id',
+        fieldConfig: $config
+    );
+
+    expect( $results )
+        ->toBeArray()
+        ->toHaveCount( 3 )
+        ->toHaveKey( key: 0, value: '1_batch' )
+        ->toHaveKey( key: 1, value: '2_batch' )
+        ->toHaveKey( key: 2, value: '3_batch' )
+        ->and( $loader->batchCallCount )
+        ->toBe( 1 )
+        ->and( $loader->lastBatchValues )
+        ->toBeArray()
+        ->toHaveCount( 3 )
+        ->toHaveKey( key: 0, value: 1 )
+        ->toHaveKey( key: 1, value: 2 )
+        ->toHaveKey( key: 2, value: 3 )
+    ;
+} );
 
 // Test for batch loading results and failures handling (Task 6.3)
-it('handles batch loading results and failures properly', function () {
+it( description: 'handles batch loading results and failures properly', closure: function (): void {
     $loader = new class implements FieldDataLoaderInterface {
-        public function load(mixed $value, mixed $context): mixed
-        {
-            return $value . '_fallback';
+
+        public function load( mixed $value, FieldDataLoaderContext $context ): mixed {
+            return $value.'_fallback';
         }
 
-        public function loadBatch(array $values, mixed $context): array
-        {
+        public function loadBatch( array $values, FieldDataLoaderContext $context ): array {
             $results = [];
-            foreach ($values as $key => $value) {
-                if ($value === 'error_item') {
-                    throw new Exception('Batch processing error');
+
+            foreach ( $values as $key => $value ) {
+                if ( 'error_item' === $value ) {
+                    throw new Exception( 'Batch processing error' );
                 }
-                $results[$key] = $value . '_processed';
+                $results[$key] = $value.'_processed';
             }
+
             return $results;
         }
     };
 
-    $config = FieldConfig::external('test_field', $loader, 'id');
-    
+    $config = FieldConfig::external(
+        name: 'test_field',
+        loader: $loader,
+        identifier: 'id'
+    );
+
     $items = [
         ['id' => 1, 'name' => 'Item 1'],
         ['id' => 'error_item', 'name' => 'Error Item'],
-        ['id' => 3, 'name' => 'Item 3']
+        ['id' => 3, 'name' => 'Item 3'],
     ];
-    
+
     // When batch fails, it should fall back to individual processing
-    $results = ValueExtractor::getBatch($items, 'id', $config);
-    
+    $results = ValueExtractor::getBatch( items: $items, field: 'id', fieldConfig: $config );
+
     // Should have fallen back to individual processing due to batch error
-    expect($results)->toBeArray()
-        ->toHaveCount(3)
-        ->toHaveKey(0, '1_fallback')  // Individual processing after batch failure
-        ->toHaveKey(1, 'error_item_fallback')
-        ->toHaveKey(2, '3_fallback');
-});
+    expect( $results )
+        ->toBeArray()
+        ->toHaveCount( 3 )
+        ->toHaveKey( key: 0, value: '1_fallback' )  // Individual processing after batch failure
+        ->toHaveKey( key: 1, value: 'error_item_fallback' )
+        ->toHaveKey( key: 2, value: '3_fallback' )
+    ;
+} );
 
 // Test batch loading performance improvement (Task 6.4)
-it('demonstrates batch loading performance benefits', function () {
+it( description: 'demonstrates batch loading performance benefits', closure: function (): void {
     $loader = new class implements FieldDataLoaderInterface {
+
         public int $individualCalls = 0;
         public int $batchCalls = 0;
-        
-        public function load(mixed $value, mixed $context): mixed
-        {
-            $this->individualCalls++;
-            usleep(100); // Simulate some processing time
+
+        public function load( mixed $value, FieldDataLoaderContext $context ): mixed {
+            ++$this->individualCalls;
+            usleep( 100 ); // Simulate some processing time
+
             return $value * 2;
         }
 
-        public function loadBatch(array $values, mixed $context): array
-        {
-            $this->batchCalls++;
-            usleep(200); // Simulate batch processing (more efficient than individual calls)
-            return array_map(fn($v) => $v * 2, $values);
+        public function loadBatch( array $values, FieldDataLoaderContext $context ): array {
+            ++$this->batchCalls;
+            usleep( 200 ); // Simulate batch processing (more efficient than individual calls)
+
+            return array_map( callback: static fn ( $v ) => $v * 2, array: $values );
         }
     };
 
-    $config = FieldConfig::external('doubled_value', $loader, 'id', Type::Int);
+    $config = FieldConfig::external(
+        name: 'doubled_value',
+        loader: $loader,
+        identifier: 'id',
+        type: Type::Int
+    );
 
     $items = [];
-    for ($i = 1; $i <= 5; $i++) {
-        $items[] = ['id' => $i, 'name' => "Item $i"];
+
+    for ( $i = 1; 5 >= $i; ++$i ) {
+        $items[] = ['id' => $i, 'name' => "Item {$i}"];
     }
 
     // Process with batch loading
-    $results = ValueExtractor::getBatch($items, 'id', $config);
+    $results = ValueExtractor::getBatch(
+        items: $items,
+        field: 'id',
+        fieldConfig: $config
+    );
 
     // Verify results
-    expect($results)->toBeArray()->toHaveCount(5);
-    for ($i = 0; $i < 5; $i++) {
-        expect($results[$i])->toBe(($i + 1) * 2);
+    expect( $results )
+        ->toBeArray()
+        ->toHaveCount( 5 )
+    ;
+
+    for ( $i = 0; 5 > $i; ++$i ) {
+        expect( $results[$i] )->toBe( ( $i + 1 ) * 2 );
     }
 
     // Should have made 1 batch call instead of 5 individual calls
-    expect($loader->batchCalls)->toBe(1);
-    expect($loader->individualCalls)->toBe(0); // No individual calls when batch succeeds
-});
+    expect( $loader->batchCalls )
+        ->toBe( 1 )
+        ->and( $loader->individualCalls )
+        ->toBe( 0 )
+    ;
+    // No individual calls when batch succeeds
+} );
