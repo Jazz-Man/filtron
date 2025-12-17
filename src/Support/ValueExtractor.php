@@ -10,6 +10,7 @@ use Filtron\Enums\ErrorStrategy;
 use Filtron\Enums\Type;
 use Filtron\Exceptions\QueryException;
 use Filtron\FieldConfig;
+use Filtron\Dto\FieldConfigDto;
 
 /**
  * Extract values from arrays and objects using dot notation.
@@ -21,61 +22,69 @@ class ValueExtractor {
         string $path,
         mixed $default = null,
         string $separator = '.',
-        ?FieldConfig $fieldConfig = null
+        FieldConfig|FieldConfigDto|null $fieldConfig = null
     ): mixed {
         // If no FieldConfig provided, use existing dot notation behavior (backward compatibility)
         if ( null === $fieldConfig ) {
             return self::getByPath( item: $item, path: $path, default: $default, separator: $separator );
         }
 
-        // Use FieldConfig to determine resolution strategy
-        if ( null === $fieldConfig->loader ) {
-            // No loader - use dot notation on fieldConfig->field if provided, otherwise use original path
-            $fieldPath = $fieldConfig->field ?? $path;
+        // Check which type of FieldConfig we have
+        if ($fieldConfig instanceof FieldConfig) {
+            // Use old FieldConfig to determine resolution strategy
+            if ( null === $fieldConfig->loader ) {
+                // No loader - use dot notation on fieldConfig->field if provided, otherwise use original path
+                $fieldPath = $fieldConfig->field ?? $path;
 
-            return self::getByPath( item: $item, path: $fieldPath, default: $default, separator: $separator );
-        }
-
-        // Has loader - extract identifier and invoke loader
-        if ( null === $fieldConfig->identifier ) {
-            throw new QueryException( 'FieldConfig with loader must have identifier property set' );
-        }
-
-        // Extract identifier value using dot notation
-        $identifierValue = self::get(
-            item: $item,
-            path: $fieldConfig->identifier,
-            default: $default,
-            separator: $separator
-        );
-
-        $context = new FieldDataLoaderContext( item: $item, fieldConfig: $fieldConfig );
-
-        // Invoke loader based on type (interface or closure)
-
-        $loadedValue = null;
-
-        try {
-
-            if ( $fieldConfig->loader instanceof FieldDataLoaderInterface ) {
-                $loadedValue = $fieldConfig->loader->load( value: $identifierValue, context: $context );
-            } elseif ( \is_callable( $fieldConfig->loader ) ) {
-                // Closure loader
-                $loadedValue = ( $fieldConfig->loader )( $identifierValue, $context );
+                return self::getByPath( item: $item, path: $fieldPath, default: $default, separator: $separator );
             }
 
-            if ( ! empty( $loadedValue ) ) {
-                // Apply type validation if specified
-
-                $loadedValue = self::validateType( value: $loadedValue, type: $fieldConfig->type, config: $fieldConfig );
+            // Has loader - extract identifier and invoke loader
+            if ( null === $fieldConfig->identifier ) {
+                throw new QueryException( 'FieldConfig with loader must have identifier property set' );
             }
 
-        } catch ( Exception $e ) {
-            // Apply error strategy
-            return self::applyErrorStrategy( config: $fieldConfig, exception: $e );
+            // Extract identifier value using dot notation
+            $identifierValue = self::get(
+                item: $item,
+                path: $fieldConfig->identifier,
+                default: $default,
+                separator: $separator
+            );
+
+            $context = new FieldDataLoaderContext( item: $item, fieldConfig: $fieldConfig );
+
+            // Invoke loader based on type (interface or closure)
+
+            $loadedValue = null;
+
+            try {
+
+                if ( $fieldConfig->loader instanceof FieldDataLoaderInterface ) {
+                    $loadedValue = $fieldConfig->loader->load( value: $identifierValue, context: $context );
+                } elseif ( \is_callable( $fieldConfig->loader ) ) {
+                    // Closure loader
+                    $loadedValue = ( $fieldConfig->loader )( $identifierValue, $context );
+                }
+
+                if ( ! empty( $loadedValue ) ) {
+                    // Apply type validation if specified
+
+                    $loadedValue = self::validateType( value: $loadedValue, type: $fieldConfig->type, config: $fieldConfig );
+                }
+
+            } catch ( Exception $e ) {
+                // Apply error strategy
+                return self::applyErrorStrategy( config: $fieldConfig, exception: $e );
+            }
+
+            return $loadedValue;
+        } elseif ($fieldConfig instanceof FieldConfigDto) {
+            // For FieldConfigDto, we only do basic value extraction since it doesn't have loaders in this version
+            return self::getByPath( item: $item, path: $path, default: $default, separator: $separator );
         }
 
-        return $loadedValue;
+        return self::getByPath( item: $item, path: $path, default: $default, separator: $separator );
 
     }
 
@@ -84,7 +93,7 @@ class ValueExtractor {
      *
      * @param array            $items       Array of items to process
      * @param string           $field       The field name being processed
-     * @param FieldConfig|null $fieldConfig Field configuration
+     * @param FieldConfig|FieldConfigDto|null $fieldConfig Field configuration
      * @param mixed            $default     Default value
      * @param string           $separator   Path separator
      *
@@ -93,12 +102,12 @@ class ValueExtractor {
     public static function getBatch(
         array $items,
         string $field,
-        ?FieldConfig $fieldConfig = null,
+        FieldConfig|FieldConfigDto|null $fieldConfig = null,
         mixed $default = null,
         string $separator = '.'
     ): array {
         // If no FieldConfig or no loader, process each item individually with regular dot notation
-        if ( null === $fieldConfig || null === $fieldConfig->loader ) {
+        if ( null === $fieldConfig || !($fieldConfig instanceof FieldConfig) || null === $fieldConfig->loader ) {
 
             return array_map( callback: static fn ( $item ) => self::get(
                 item: $item,
@@ -109,8 +118,8 @@ class ValueExtractor {
             ), array: $items );
         }
 
-        // Check if the loader supports batch loading
-        if ( $fieldConfig->loader instanceof FieldDataLoaderInterface && method_exists(
+        // We only handle batch loading for the old FieldConfig type which has a loader
+        if ($fieldConfig instanceof FieldConfig && $fieldConfig->loader instanceof FieldDataLoaderInterface && method_exists(
             object_or_class: $fieldConfig->loader,
             method: 'loadBatch'
         ) ) {
@@ -293,19 +302,20 @@ class ValueExtractor {
      *
      * @param mixed       $value  The value to validate
      * @param Type        $type   The expected type
-     * @param FieldConfig $config The field configuration
+     * @param FieldConfig|FieldConfigDto $config The field configuration
      *
      * @return mixed The validated/coerced value
      *
      * @throws QueryException on type validation failure
      */
-    private static function validateType( mixed $value, Type $type, FieldConfig $config ): mixed {
+    private static function validateType( mixed $value, Type $type, FieldConfig|FieldConfigDto $config ): mixed {
+        $configName = $config instanceof FieldConfig ? $config->name : $config->name;
         return match ( $type ) {
             Type::String => \is_string( $value ) ? $value : (string) $value,
             Type::Int => \is_int( $value ) ? $value : (int) $value,
             Type::Float => (float) $value,
             Type::Bool => self::validateBoolean( value: $value, config: $config ),
-            Type::Array => \is_array( $value ) ? $value : throw new QueryException( "Value is not an array for field {$config->name}" ),
+            Type::Array => \is_array( $value ) ? $value : throw new QueryException( "Value is not an array for field {$configName}" ),
             default => $value,  // No type specified, accept any
         };
     }
@@ -314,13 +324,13 @@ class ValueExtractor {
      * Validate boolean value with appropriate coercion.
      *
      * @param mixed       $value  The value to validate
-     * @param FieldConfig $config The field configuration
+     * @param FieldConfig|FieldConfigDto $config The field configuration
      *
      * @return bool The validated boolean value
      *
      * @throws QueryException on type validation failure
      */
-    private static function validateBoolean( mixed $value, FieldConfig $config ): bool {
+    private static function validateBoolean( mixed $value, FieldConfig|FieldConfigDto $config ): bool {
         if ( \is_bool( $value ) ) {
             return $value;
         }
@@ -344,26 +354,30 @@ class ValueExtractor {
         }
 
         // For strict boolean validation, throw exception for non-boolean values
-        throw new QueryException( "Value cannot be coerced to boolean for field {$config->name}" );
+        $configName = $config instanceof FieldConfig ? $config->name : $config->name;
+        throw new QueryException( "Value cannot be coerced to boolean for field {$configName}" );
     }
 
     /**
      * Apply error strategy based on FieldConfig settings.
      *
-     * @param FieldConfig $config    The field configuration
+     * @param FieldConfig|FieldConfigDto $config    The field configuration
      * @param Exception   $exception The exception that occurred
      *
      * @return mixed The appropriate value based on error strategy
      *
      * @throws QueryException if error strategy is to throw
      */
-    private static function applyErrorStrategy( FieldConfig $config, Exception $exception ): mixed {
-        $strategy = $config->errorStrategy ?? ( $config->required ? ErrorStrategy::Throw : ErrorStrategy::UseDefault );
+    private static function applyErrorStrategy( FieldConfig|FieldConfigDto $config, Exception $exception ): mixed {
+        $configName = $config instanceof FieldConfig ? $config->name : $config->name;
+        $required = $config instanceof FieldConfig ? $config->required : $config->required;
+        $defaultValue = $config instanceof FieldConfig ? $config->defaultValue : null;
+        $strategy = $config instanceof FieldConfig ? $config->errorStrategy ?? ( $required ? ErrorStrategy::Throw : ErrorStrategy::UseDefault ) : ErrorStrategy::UseDefault;
 
         return match ( $strategy ) {
-            ErrorStrategy::Throw => throw new QueryException( "Field {$config->name} failed to load: {$exception->getMessage()}" ),
+            ErrorStrategy::Throw => throw new QueryException( "Field {$configName} failed to load: {$exception->getMessage()}" ),
             ErrorStrategy::Skip => null,  // Return null to indicate skip in filtering context
-            ErrorStrategy::UseDefault => $config->defaultValue,
+            ErrorStrategy::UseDefault => $config instanceof FieldConfig ? $defaultValue : null,
         };
     }
 }

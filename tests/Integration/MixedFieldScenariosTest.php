@@ -14,15 +14,15 @@ it( 'tests filter chains with both regular and external fields', function (): vo
         ['id' => 4, 'name' => 'Product D', 'category_id' => 'cat_3', 'status' => 'active'],
     ];
 
-    $configs = [
-        'name' => FieldConfig::regular( 'name', 'name', Type::String ),
-        'category_name' => FieldConfig::external(
+    $configs = new \Filtron\Collections\FieldConfigCollection([
+        \Filtron\FieldConfig::regular( 'name', 'name', Type::String ),
+        \Filtron\FieldConfig::external(
             name: 'category_name',
             loader: new SimpleValueAppenderLoader( '_category' ),
             identifier: 'category_id',
             type: Type::String
         ),
-    ];
+    ]);
 
     $result = Filtron::make( $data )
         ->withFieldConfigs( $configs )
@@ -49,14 +49,14 @@ it( 'tests filter groups (AND, OR, XOR) with mixed field types', function (): vo
         ['id' => 4, 'name' => 'Product D', 'category_id' => 'cat_3', 'status' => 'active'],
     ];
 
-    $configs = [
-        'category_name' => FieldConfig::external(
+    $configs = new \Filtron\Collections\FieldConfigCollection([
+        \Filtron\FieldConfig::external(
             name: 'category_name',
             loader: new SimpleValueAppenderLoader( '_category' ),
             identifier: 'category_id',
             type: Type::String
         ),
-    ];
+    ]);
 
     // Test OR group with mixed field types
     $result = Filtron::make( $data )
@@ -89,14 +89,14 @@ it( 'tests sorting by external fields (requires materialization)', function (): 
         ['id' => 3, 'name' => 'Product C', 'external_id' => 'value_20'],
     ];
 
-    $configs = [
-        'external_value' => FieldConfig::external(
+    $configs = new \Filtron\Collections\FieldConfigCollection([
+        \Filtron\FieldConfig::external(
             name: 'external_value',
             loader: new SimpleValueAppenderLoader( '_processed' ),
             identifier: 'external_id',
             type: Type::String
         ),
-    ];
+    ]);
 
     $result = Filtron::make( $data )
         ->withFieldConfigs( $configs )
@@ -127,14 +127,14 @@ it( 'tests select() with external fields', function (): void {
         ['id' => 2, 'name' => 'Product B', 'external_id' => 'ext_2'],
     ];
 
-    $configs = [
-        'external_field' => FieldConfig::external(
+    $configs = new \Filtron\Collections\FieldConfigCollection([
+        \Filtron\FieldConfig::external(
             name: 'external_field',
             loader: new SimpleValueAppenderLoader( '_loaded' ),
             identifier: 'external_id',
             type: Type::String
         ),
-    ];
+    ]);
 
     $result = Filtron::make( $data )
         ->withFieldConfigs( $configs )
@@ -165,20 +165,20 @@ it( 'tests end-to-end external field resolution in complex queries', function ()
         ['id' => 4, 'name' => 'Product D', 'category_id' => 'cat_3', 'price' => 300, 'external_rating_id' => 'rating_4'],
     ];
 
-    $configs = [
-        'category_name' => FieldConfig::external(
+    $configs = new \Filtron\Collections\FieldConfigCollection([
+        \Filtron\FieldConfig::external(
             name: 'category_name',
             loader: new SimpleValueAppenderLoader( '_category' ),
             identifier: 'category_id',
             type: Type::String
         ),
-        'rating' => FieldConfig::external(
+        \Filtron\FieldConfig::external(
             name: 'rating',
             loader: new SimpleValueAppenderLoader( '_stars' ),
             identifier: 'external_rating_id',
             type: Type::String
         ),
-    ];
+    ]);
 
     $result = Filtron::make( $data )
         ->withFieldConfigs( $configs )

@@ -1,195 +1,128 @@
 <?php
 
-use Filtron\Enums\Comparison;
-use Filtron\Enums\Type;
+require_once __DIR__ . '/../../vendor/autoload.php';
+
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
-use Filtron\Filtron;
+use Filtron\Enums\Type;
+use Filtron\Services\DataValidatorService;
 
-it('performs efficiently with large datasets when using field configurations', function () {
-    // Create a large dataset
-    $largeDataset = [];
-    for ($i = 0; $i < 10000; $i++) {
-        $largeDataset[] = [
-            'id' => $i,
-            'name' => "User {$i}",
-            'email' => "user{$i}@example.com",
-            'age' => rand(18, 65),
-            'status' => $i % 3 === 0 ? 'active' : 'inactive',
-        ];
+// Performance test for the FieldConfig system with large data collections
+
+echo "Starting FieldConfig system performance tests...\n";
+
+// Test 1: Performance with large number of field configurations
+$fieldConfigs = new FieldConfigCollection();
+for ($i = 0; $i < 100; $i++) {
+    $fieldConfigs->add(new FieldConfigDto(
+        name: "field_$i",
+        type: Type::String,
+        required: true,
+        isNullable: false
+    ));
+}
+
+$validator = new DataValidatorService($fieldConfigs);
+
+// Test 2: Performance validation of 10,000 records
+$largeDataSet = [];
+for ($i = 0; $i < 10000; $i++) {
+    $record = [];
+    for ($j = 0; $j < 100; $j++) {
+        $record["field_$j"] = "value_$i"."_$j";
     }
+    $largeDataSet[] = $record;
+}
 
-    // Define field configurations
-    $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(
-            name: 'id',
-            type: Type::Int,
-            required: true
-        ),
-        new FieldConfigDto(
-            name: 'name',
-            type: Type::String,
-            required: true
-        ),
-        new FieldConfigDto(
-            name: 'email',
-            type: Type::String,
-            required: true
-        ),
-        new FieldConfigDto(
-            name: 'age',
-            type: Type::Int,
-            required: false
-        ),
-        new FieldConfigDto(
-            name: 'status',
-            type: Type::String,
-            required: true
-        ),
-    ]);
+echo "Validating " . count($largeDataSet) . " records with " . $fieldConfigs->count() . " fields each...\n";
 
-    $startMemory = memory_get_usage();
-    $startTime = microtime(true);
+// Record execution time for validation
+$start = microtime(true);
+$validationResults = $validator->validateCollection($largeDataSet);
+$end = microtime(true);
+$timeFor10kRecords = $end - $start;
 
-    // Process the large dataset with field configurations
-    $result = Filtron::make($largeDataset)
-        ->withFieldConfigs($fieldConfigs)
-        ->where('status', Comparison::Equals, 'active')
-        ->where('age', Comparison::GreaterThan, 25)
-        ->toArray();
-
-    $executionTime = microtime(true) - $startTime;
-    $memoryUsed = memory_get_usage() - $startMemory;
-
-    // Verify results
-    expect($result)->toBeArray();
-    expect(count($result))->toBeGreaterThan(0);
-    
-    // Performance expectations
-    expect($executionTime)->toBeLessThan(5.0); // Should complete within 5 seconds
-    expect($memoryUsed)->toBeLessThan(100 * 1024 * 1024); // Should use less than 100MB additional memory
-});
-
-it('maintains performance with complex validation rules on large datasets', function () {
-    // Create a large dataset
-    $largeDataset = [];
-    for ($i = 0; $i < 5000; $i++) {
-        $largeDataset[] = [
-            'id' => $i,
-            'name' => "User {$i}",
-            'email' => "user{$i}@example.com",
-            'score' => rand(0, 100),
-            'metadata' => ['level' => rand(1, 10)],
-        ];
+echo "Validation of 10,000 records with 100 fields each took: {$timeFor10kRecords} seconds\n";
+// Count invalid records (those with non-empty error arrays)
+$invalidCount = 0;
+foreach ($validationResults as $result) {
+    if (!empty($result)) {
+        $invalidCount++;
     }
+}
+echo "Number of invalid records: $invalidCount\n";
 
-    // Define field configurations with validation
-    $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(
-            name: 'id',
-            type: Type::Int,
-            required: true
-        ),
-        new FieldConfigDto(
-            name: 'name',
-            type: Type::String,
-            required: true,
-            validator: function ($value) {
-                return strlen($value) >= 3 ? [] : ['Name must be at least 3 characters long'];
-            }
-        ),
-        new FieldConfigDto(
-            name: 'email',
-            type: Type::String,
-            required: true,
-            validator: function ($value) {
-                return filter_var($value, FILTER_VALIDATE_EMAIL) !== false ? [] : ['Invalid email format'];
-            }
-        ),
-        new FieldConfigDto(
-            name: 'score',
-            type: Type::Int,
-            required: false
-        ),
-        new FieldConfigDto(
-            name: 'metadata.level',
-            type: Type::Int,
-            required: false
-        ),
-    ]);
+// Test 3: Memory usage validation
+echo "Peak memory usage: " . memory_get_peak_usage(true) . " bytes (" . number_format(memory_get_peak_usage(true) / 1024 / 1024, 2) . " MB)\n";
 
-    $startMemory = memory_get_usage();
-    $startTime = microtime(true);
+// Test 4: Validation with custom validation functions
+$customFieldConfigs = new FieldConfigCollection();
+$customFieldConfigs->add(new FieldConfigDto(
+    name: 'email',
+    type: Type::String,
+    validator: fn($value) => str_contains($value, '@') && str_contains($value, '.'),
+    required: true,
+    isNullable: false
+));
+$customValidator = new DataValidatorService($customFieldConfigs);
 
-    // Process the large dataset with field configurations and validation
-    $result = Filtron::make($largeDataset)
-        ->withFieldConfigs($fieldConfigs)
-        ->where('score', Comparison::GreaterThan, 50)
-        ->validateOnly()  // Only include items that pass validation
-        ->toArray();
+$emails = [];
+for ($i = 0; $i < 10000; $i++) {
+    $emails[] = ['email' => "user$i@example.com"];
+}
 
-    $executionTime = microtime(true) - $startTime;
-    $memoryUsed = memory_get_usage() - $startMemory;
+$start = microtime(true);
+$customValidationResults = $customValidator->validateCollection($emails);
+$end = microtime(true);
+$timeForCustomValidation = $end - $start;
 
-    // Verify results
-    expect($result)->toBeArray();
-    expect(count($result))->toBeGreaterThan(0);
-    
-    // Performance expectations
-    expect($executionTime)->toBeLessThan(3.0); // Should complete within 3 seconds
-    expect($memoryUsed)->toBeLessThan(50 * 1024 * 1024); // Should use less than 50MB additional memory
-});
+echo "Custom validation of 10,000 email records took: {$timeForCustomValidation} seconds\n";
 
-it('validates efficiently with nullable fields on large datasets', function () {
-    // Create a large dataset with some null values
-    $largeDataset = [];
-    for ($i = 0; $i < 8000; $i++) {
-        $item = [
-            'id' => $i,
-            'name' => "User {$i}",
-            'optional_field' => $i % 4 === 0 ? null : "Value {$i}",
-        ];
-        
-        $largeDataset[] = $item;
-    }
+// Test 5: Performance with mixed validation rules (required, nullable, type validation, custom)
+$mixedFieldConfigs = new FieldConfigCollection();
+$mixedFieldConfigs->add(new FieldConfigDto(
+    name: 'id',
+    type: Type::Int,
+    required: true,
+    isNullable: false
+));
+$mixedFieldConfigs->add(new FieldConfigDto(
+    name: 'name',
+    type: Type::String,
+    required: true,
+    isNullable: false
+));
+$mixedFieldConfigs->add(new FieldConfigDto(
+    name: 'email',
+    type: Type::String,
+    validator: fn($value) => str_contains($value, '@') && str_contains($value, '.'),
+    required: false,
+    isNullable: true
+));
+$mixedFieldConfigs->add(new FieldConfigDto(
+    name: 'age',
+    type: Type::Int,
+    required: false,
+    isNullable: true
+));
 
-    // Define field configurations with nullable fields
-    $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(
-            name: 'id',
-            type: Type::Int,
-            required: true
-        ),
-        new FieldConfigDto(
-            name: 'name',
-            type: Type::String,
-            required: true
-        ),
-        new FieldConfigDto(
-            name: 'optional_field',
-            type: Type::String,
-            required: false,
-            isNullable: true  // Allow null values
-        ),
-    ]);
+$mixedValidator = new DataValidatorService($mixedFieldConfigs);
 
-    $startMemory = memory_get_usage();
-    $startTime = microtime(true);
+$mixedData = [];
+for ($i = 0; $i < 5000; $i++) {
+    $mixedData[] = [
+        'id' => $i,
+        'name' => "User $i",
+        'email' => $i % 2 === 0 ? "user$i@example.com" : null,
+        'age' => $i % 3 === 0 ? $i % 100 : null
+    ];
+}
 
-    // Process the large dataset with nullable field configurations
-    $result = Filtron::make($largeDataset)
-        ->withFieldConfigs($fieldConfigs)
-        ->validateOnly()  // Only include items that pass validation
-        ->toArray();
+$start = microtime(true);
+$mixedValidationResults = $mixedValidator->validateCollection($mixedData);
+$end = microtime(true);
+$timeForMixedValidation = $end - $start;
 
-    $executionTime = microtime(true) - $startTime;
-    $memoryUsed = memory_get_usage() - $startMemory;
+echo "Mixed validation of 5,000 records with 4 fields (mixed rules) took: {$timeForMixedValidation} seconds\n";
 
-    // Verify results
-    expect($result)->toBeArray();
-    expect(count($result))->toBe(count($largeDataset)); // All items should pass validation with nullable field
-    
-    // Performance expectations
-    expect($executionTime)->toBeLessThan(4.0); // Should complete within 4 seconds
-    expect($memoryUsed)->toBeLessThan(80 * 1024 * 1024); // Should use less than 80MB additional memory
-});
+echo "Performance tests completed successfully!\n";

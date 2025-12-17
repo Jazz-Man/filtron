@@ -17,25 +17,25 @@ it( 'works with a complete end-to-end example', function (): void {
     ];
 
     // Create field configurations
-    $configs = [
-        'name' => FieldConfig::regular(
+    $configs = new \Filtron\Collections\FieldConfigCollection([
+        \Filtron\FieldConfig::regular(
             name: 'name',
             field: 'name',
             type: Type::String
         ),
-        'category_name' => FieldConfig::external(
+        \Filtron\FieldConfig::external(
             name: 'category_name',
             loader: new SimpleValueAppenderLoader( '_category' ),
             identifier: 'category_id',
             type: Type::String
         ),
-        'processed_name' => FieldConfig::external(
+        \Filtron\FieldConfig::external(
             name: 'processed_name',
             loader: new SimpleValueAppenderLoader( '_processed' ),
             identifier: 'name',
             type: Type::String
         ),
-    ];
+    ]);
 
     // Apply filters using both regular and external fields
     $result = Filtron::make( $data )
@@ -63,21 +63,21 @@ it( 'handles error strategies in complex queries', function (): void {
         ['id' => 3, 'name' => 'Product C', 'external_id' => 'valid_3'],
     ];
 
-    $configs = [
-        'working_field' => FieldConfig::external(
+    $configs = new \Filtron\Collections\FieldConfigCollection([
+        \Filtron\FieldConfig::external(
             name: 'working_field',
             loader: new SimpleValueAppenderLoader( '_ok' ),
             identifier: 'external_id',
             type: Type::String
         ),
-        'failing_field' => FieldConfig::external(
+        \Filtron\FieldConfig::external(
             name: 'failing_field',
             loader: new SimpleFailingLoader(),
             identifier: 'external_id',
             defaultValue: 'default_value',
             errorStrategy: ErrorStrategy::UseDefault
         ),
-    ];
+    ]);
 
     $result = Filtron::make( $data )
         ->withFieldConfigs( $configs )
@@ -95,15 +95,15 @@ it( 'supports mixed regular, external, and non-configured fields', function (): 
         ['id' => 3, 'name' => 'Product C', 'external_id' => 'ext_3'],
     ];
 
-    $configs = [
-        'external_field' => FieldConfig::external(
+    $configs = new \Filtron\Collections\FieldConfigCollection([
+        \Filtron\FieldConfig::external(
             name: 'external_field',
             loader: new SimpleValueAppenderLoader( '_loaded' ),
             identifier: 'external_id',
             type: Type::String
         ),
         // No config for 'name' field, will use standard extraction
-    ];
+    ]);
 
     $result = Filtron::make( $data )
         ->withFieldConfigs( $configs )

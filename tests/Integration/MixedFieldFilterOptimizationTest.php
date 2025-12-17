@@ -17,15 +17,15 @@ it( 'demonstrates that regular filters naturally reduce external loader calls in
 
     // Create a loader that tracks how many times it's called
     $loader = new SimpleTrackingLoader();
-    $configs = [
-        'name' => FieldConfig::regular( 'name', 'name', Type::String ),
-        'external_field' => FieldConfig::external(
+    $configs = new \Filtron\Collections\FieldConfigCollection([
+        \Filtron\FieldConfig::regular( 'name', 'name', Type::String ),
+        \Filtron\FieldConfig::external(
             name: 'external_field',
             loader: $loader,
             identifier: 'external_id',
             type: Type::String
         ),
-    ];
+    ]);
 
     // Apply a regular filter first that reduces the dataset significantly,
     // then an external filter - the external loader should only be called
@@ -62,15 +62,15 @@ it( 'optimizes filter order by applying regular filters before external when arc
 
     // Create a loader that tracks how many times it's called
     $loader = new SimpleTrackingLoader();
-    $configs = [
-        'status' => FieldConfig::regular( 'status', 'status', Type::String ),
-        'external_field' => FieldConfig::external(
+    $configs = new \Filtron\Collections\FieldConfigCollection([
+        \Filtron\FieldConfig::regular( 'status', 'status', Type::String ),
+        \Filtron\FieldConfig::external(
             name: 'external_field',
             loader: $loader,
             identifier: 'external_id',
             type: Type::String
         ),
-    ];
+    ]);
 
     // If we could reorder filters internally, applying the regular 'status' filter first
     // (to get only 'active' items) would reduce the number of external loader calls
