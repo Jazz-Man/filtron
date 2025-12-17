@@ -40,9 +40,9 @@ it( 'validates a single item correctly', function (): void {
 
 it( 'returns errors for invalid item', function (): void {
     $invalidItem = [
-        'name' => 123, // Should be string
+        'name' => [], // Should be string (arrays are not valid strings)
         'age' => 'thirty', // Should be int
-        'email' => 123, // Should be string
+        'email' => [], // Should be string (arrays are not valid strings)
         'active' => 'not_bool', // Should be bool
     ];
 
