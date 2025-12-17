@@ -130,11 +130,10 @@ class ValueExtractor {
      *
      * @return mixed Extracted value or default if not found
      *
-     * @throws QueryException When path is empty
      */
     private static function getByPath( mixed $item, string $path, mixed $default, string $separator = '.' ): mixed {
         if ( empty( $path ) ) {
-            throw new QueryException( 'Path cannot be empty' );
+            return $item; // Return the original item when path is empty
         }
 
         $keys = explode( separator: $separator, string: $path );
