@@ -72,9 +72,9 @@ it('maintains lazy evaluation during field validation', function () {
         return strlen($value) >= 3 ? [] : ['Name must be at least 3 characters long'];
     };
 
-    // Create a generator
+    // Create a smaller generator for better lazy evaluation testing
     $trackingGenerator = function () {
-        for ($i = 0; $i < 500; $i++) {
+        for ($i = 0; $i < 50; $i++) {
             yield [
                 'id' => $i,
                 'name' => $i % 3 === 0 ? 'A' : "ValidName{$i}", // Some items will fail validation
@@ -122,7 +122,7 @@ it('maintains lazy evaluation during field validation', function () {
 
     // Should have validated only enough items to find 5 valid ones
     // Since every third item has an invalid name ('A'), we'd need to validate more than 5 items
-    expect($validationCallCount)->toBeLessThan(50);
+    expect($validationCallCount)->toBeLessThan(20);
     expect(count($results))->toBe(5);
 });
 
