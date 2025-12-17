@@ -3,7 +3,7 @@
 use Filtron\Support\FieldDataLoaderContext;
 use Filtron\Tests\MockData\Realistic\DatabaseUserLoader;
 
-it( description: 'supports closure loader example from documentation', closure: static function (): void {
+it( description: 'supports closure loader example from documentation', closure: function (): void {
     // Example from the design: Simple API Loader (Closure)
     $pricingLoader = static function ( mixed $productId, FieldDataLoaderContext $context ): ?float {
         // Simulate API call
@@ -21,7 +21,7 @@ it( description: 'supports closure loader example from documentation', closure: 
     expect( value: $result2 )->toBeNull();
 } );
 
-it( description: 'supports database loader interface implementation', closure: static function (): void {
+it( description: 'supports database loader interface implementation', closure: function (): void {
     $loader = new DatabaseUserLoader();
 
     $result = $loader->load( value: 1, context: ['field' => 'user_name'] );
@@ -31,7 +31,7 @@ it( description: 'supports database loader interface implementation', closure: s
     expect( value: $result2 )->toBeNull();
 } );
 
-it( description: 'supports batch loading in interface implementation', closure: static function (): void {
+it( description: 'supports batch loading in interface implementation', closure: function (): void {
     $loader = new DatabaseUserLoader();
 
     $results = $loader->loadBatch( values: [0 => 1, 1 => 2, 2 => 999], context: ['field' => 'user_name'] );
