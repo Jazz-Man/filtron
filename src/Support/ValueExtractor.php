@@ -79,8 +79,8 @@ class ValueExtractor {
             }
 
             return $loadedValue;
-        } elseif ($fieldConfig instanceof FieldConfigDto) {
-            // For FieldConfigDto, we only do basic value extraction since it doesn't have loaders in this version
+        } else {
+            // For FieldConfigDto, we only do basic value extraction since it doesn't have loaders
             return self::getByPath( item: $item, path: $path, default: $default, separator: $separator );
         }
 
