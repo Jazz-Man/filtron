@@ -4,9 +4,8 @@ declare( strict_types=1 );
 
 namespace Filtron\Serializer;
 
-use Filtron\Enums\ErrorStrategy;
+use Filtron\Dto\FieldConfigDto;
 use Filtron\Exceptions\DeserializationException;
-use Filtron\FieldConfig;
 use stdClass;
 
 /**
@@ -16,18 +15,14 @@ use stdClass;
  * Example:
  * ```php
  * $config = [
- *     'id' => new FieldConfig(
+ *     'id' => new FieldConfigDto(
  *         name: 'id',
- *         field: 'user_id',
  *         type: Type::Int,
  *         required: true,
  *     ),
- *     'name' => new FieldConfig(
+ *     'name' => new FieldConfigDto(
  *         name: 'name',
- *         field: 'user.profile.name',
  *         type: Type::String,
- *         trim: true,
- *         defaultValue: 'Unknown',
  *     ),
  * ];
  *
@@ -42,7 +37,7 @@ final class ObjectDeserializer extends DeserializerData {
          * Deserialize array data to stdClass using programmatic configuration.
          *
          * @param array<string, mixed>       $data         Source data
-         * @param array<string, FieldConfig> $fieldConfigs Field configuration map
+         * @param array<string, FieldConfigDto> $fieldConfigs Field configuration map
          *
          * @throws DeserializationException
          */
@@ -57,19 +52,13 @@ final class ObjectDeserializer extends DeserializerData {
                 // Set property on stdClass
                 $object->{$fieldConfig->name} = $value;
             } catch ( DeserializationException $e ) {
-                $onError = $fieldConfig->errorStrategy ?? ErrorStrategy::UseDefault;
-
-                // Handle based on error strategy
-                if ( ErrorStrategy::Throw === $onError ) {
+                // Handle based on field configuration requirements
+                if ($fieldConfig->required && ! $fieldConfig->isNullable) {
                     throw $e;
                 }
 
-                // Skip - don't set property
-                if ( ErrorStrategy::Skip === $onError ) {
-                    continue;
-                }
-
-                // UseDefault - already handled in extractValue
+                // For optional fields, continue without setting the property
+                continue;
             }
         }
 
