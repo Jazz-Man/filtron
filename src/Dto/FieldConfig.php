@@ -9,19 +9,25 @@ use Filtron\Enums\Type;
 readonly class FieldConfig
 {
     /**
-     * @param string $name The field name
-     * @param Type|null $type The expected type for the field
      * @param callable|null $validator Custom validation function
-     * @param bool $required Whether the field is required
-     * @param bool $isNullable Whether the field can be null
      */
     public function __construct(
         public string $name,
         public ?Type $type = null,
-        public ?callable $validator = null,
         public bool $required = false,
-        public bool $isNullable = false
+        public bool $isNullable = false,
+        private mixed $validator = null,
     ) {
+    }
+
+    /**
+     * Get the validator callable
+     *
+     * @return callable|null
+     */
+    public function getValidator(): callable|null
+    {
+        return $this->validator;
     }
 
     /**
@@ -54,8 +60,8 @@ readonly class FieldConfig
         }
 
         // Run custom validator if provided
-        if ($this->validator !== null && $value !== null) {
-            $validatorResult = ($this->validator)($value);
+        if ($this->getValidator() !== null && $value !== null) {
+            $validatorResult = ($this->getValidator())($value);
             if ($validatorResult !== true) {
                 $error = is_string($validatorResult) ? $validatorResult : "Field '{$this->name}' validation failed.";
                 $errors[] = $error;
