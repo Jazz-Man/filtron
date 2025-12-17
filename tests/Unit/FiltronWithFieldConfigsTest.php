@@ -5,7 +5,7 @@ use Filtron\Exceptions\QueryException;
 use Filtron\FieldConfig;
 use Filtron\Filtron;
 
-it( description: 'adds withFieldConfigs method to Filtron', closure: static function (): void {
+it( description: 'adds withFieldConfigs method to Filtron', closure: function (): void {
     $data = [
         ['id' => 1, 'name' => 'Product A'],
         ['id' => 2, 'name' => 'Product B'],
@@ -20,7 +20,7 @@ it( description: 'adds withFieldConfigs method to Filtron', closure: static func
     expect( $result )->toBeInstanceOf( Filtron::class );
 } );
 
-it( description: 'validates all configs are FieldConfig instances', closure: static function (): void {
+it( description: 'validates all configs are FieldConfig instances', closure: function (): void {
     $data = [
         ['id' => 1, 'name' => 'Product A'],
     ];
@@ -35,7 +35,7 @@ it( description: 'validates all configs are FieldConfig instances', closure: sta
     ;
 } );
 
-it( description: 'returns new Filtron instance with configs', closure: static function (): void {
+it( description: 'returns new Filtron instance with configs', closure: function (): void {
     $data = [
         ['id' => 1, 'name' => 'Product A'],
     ];
@@ -53,7 +53,7 @@ it( description: 'returns new Filtron instance with configs', closure: static fu
     ; // Should be a new instance
 } );
 
-it( description: 'stores configs for later use', closure: static function (): void {
+it( description: 'stores configs for later use', closure: function (): void {
     $data = [
         ['id' => 1, 'name' => 'Product A'],
     ];
