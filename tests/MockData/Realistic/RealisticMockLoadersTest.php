@@ -18,10 +18,12 @@ final class RealisticMockLoadersTest extends TestCase {
     public function testPricingApiLoader(): void {
         $priceMap = ['prod1' => 19.99, 'prod2' => 29.99];
         $loader = new PricingApiLoader( $priceMap, 0.001 ); // 1ms delay for testing
+        $fieldConfig = new \Filtron\FieldConfig('test_field');
+        $context = new \Filtron\Support\FieldDataLoaderContext('test_field', $fieldConfig);
 
-        self::assertSame( 19.99, $loader->load( 'prod1', null ) );
-        self::assertSame( 29.99, $loader->load( 'prod2', null ) );
-        self::assertNull( $loader->load( 'nonexistent', null ) );
+        self::assertSame( 19.99, $loader->load( 'prod1', $context ) );
+        self::assertSame( 29.99, $loader->load( 'prod2', $context ) );
+        self::assertNull( $loader->load( 'nonexistent', $context ) );
     }
 
     public function testUserProfileDatabaseLoader(): void {
@@ -30,30 +32,36 @@ final class RealisticMockLoadersTest extends TestCase {
             'user2' => ['name' => 'Jane Smith', 'email' => 'jane@example.com'],
         ];
         $loader = new UserProfileDatabaseLoader( $profileMap, 0.001 ); // 1ms delay for testing
+        $fieldConfig = new \Filtron\FieldConfig('test_field');
+        $context = new \Filtron\Support\FieldDataLoaderContext('test_field', $fieldConfig);
 
         $expected1 = ['name' => 'John Doe', 'email' => 'john@example.com'];
         $expected2 = ['name' => 'Jane Smith', 'email' => 'jane@example.com'];
 
-        self::assertSame( $expected1, $loader->load( 'user1', null ) );
-        self::assertSame( $expected2, $loader->load( 'user2', null ) );
-        self::assertNull( $loader->load( 'nonexistent', null ) );
+        self::assertSame( $expected1, $loader->load( 'user1', $context ) );
+        self::assertSame( $expected2, $loader->load( 'user2', $context ) );
+        self::assertNull( $loader->load( 'nonexistent', $context ) );
     }
 
     public function testInventoryCacheLoader(): void {
         $inventoryMap = ['item1' => 10, 'item2' => 25, 'item3' => 0];
         $loader = new InventoryCacheLoader( $inventoryMap, 0.001 ); // 1ms delay for testing
+        $fieldConfig = new \Filtron\FieldConfig('test_field');
+        $context = new \Filtron\Support\FieldDataLoaderContext('test_field', $fieldConfig);
 
-        self::assertSame( 10, $loader->load( 'item1', null ) );
-        self::assertSame( 25, $loader->load( 'item2', null ) );
-        self::assertSame( 0, $loader->load( 'item3', null ) );
-        self::assertNull( $loader->load( 'nonexistent', null ) );
+        self::assertSame( 10, $loader->load( 'item1', $context ) );
+        self::assertSame( 25, $loader->load( 'item2', $context ) );
+        self::assertSame( 0, $loader->load( 'item3', $context ) );
+        self::assertNull( $loader->load( 'nonexistent', $context ) );
     }
 
     public function testRealisticBatchLoading(): void {
         $priceMap = ['prod1' => 19.99, 'prod2' => 29.99, 'prod3' => 9.99];
         $loader = new PricingApiLoader( $priceMap, 0.001 ); // 1ms delay for testing
+        $fieldConfig = new \Filtron\FieldConfig('test_field');
+        $context = new \Filtron\Support\FieldDataLoaderContext('test_field', $fieldConfig);
 
-        $results = $loader->loadBatch( ['prod1', 'prod2', 'nonexistent', 'prod3'], null );
+        $results = $loader->loadBatch( ['prod1', 'prod2', 'nonexistent', 'prod3'], $context );
 
         self::assertSame( [19.99, 29.99, null, 9.99], $results );
     }
