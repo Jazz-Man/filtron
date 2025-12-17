@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Filtron\Collections;
 
 use Filtron\Dto\FieldConfigDto;
-use Filtron\FieldConfig;
 use ArrayIterator;
 use Countable;
 use IteratorAggregate;
@@ -13,38 +12,38 @@ use IteratorAggregate;
 /**
  * Class FieldConfigCollection
  *
- * Manages an array of FieldConfig objects.
+ * Manages an array of FieldConfigDto objects.
  */
 class FieldConfigCollection implements IteratorAggregate, Countable
 {
     /**
-     * @var array<FieldConfigDto|FieldConfig> Array of field configurations
+     * @var array<FieldConfigDto> Array of field configurations
      */
     private array $fieldConfigs = [];
 
     /**
      * Creates a new FieldConfigCollection with optional initial field configs.
      *
-     * @param (FieldConfigDto|FieldConfig)[] $fieldConfigs Initial field configurations
+     * @param FieldConfigDto[] $fieldConfigs Initial field configurations
      */
     public function __construct(array $fieldConfigs = [])
     {
         foreach ($fieldConfigs as $fieldConfig) {
-            if (! $fieldConfig instanceof FieldConfigDto && ! $fieldConfig instanceof FieldConfig) {
-                throw new \InvalidArgumentException('All items must be instances of FieldConfigDto or FieldConfig');
+            if (! $fieldConfig instanceof FieldConfigDto) {
+                throw new \InvalidArgumentException('All items must be instances of FieldConfigDto');
             }
             $this->add($fieldConfig);
         }
     }
 
     /**
-     * Adds a FieldConfig to the collection.
+     * Adds a FieldConfigDto to the collection.
      *
-     * @param FieldConfigDto|FieldConfig $fieldConfig The field configuration to add
+     * @param FieldConfigDto $fieldConfig The field configuration to add
      *
      * @return self Returns this collection for method chaining
      */
-    public function add(FieldConfigDto|FieldConfig $fieldConfig): self
+    public function add(FieldConfigDto $fieldConfig): self
     {
         $this->fieldConfigs[$fieldConfig->name] = $fieldConfig;
 
@@ -52,13 +51,13 @@ class FieldConfigCollection implements IteratorAggregate, Countable
     }
 
     /**
-     * Gets a FieldConfig by name.
+     * Gets a FieldConfigDto by name.
      *
      * @param string $name The name of the field configuration to retrieve
      *
-     * @return FieldConfigDto|FieldConfig|null The field configuration if found, null otherwise
+     * @return FieldConfigDto|null The field configuration if found, null otherwise
      */
-    public function get(string $name): FieldConfigDto|FieldConfig|null
+    public function get(string $name): FieldConfigDto|null
     {
         return $this->fieldConfigs[$name] ?? null;
     }
@@ -66,7 +65,7 @@ class FieldConfigCollection implements IteratorAggregate, Countable
     /**
      * Gets all FieldConfigs in the collection.
      *
-     * @return array<FieldConfigDto|FieldConfig> Array of field configurations
+     * @return array<FieldConfigDto> Array of field configurations
      */
     public function all(): array
     {
@@ -74,7 +73,7 @@ class FieldConfigCollection implements IteratorAggregate, Countable
     }
 
     /**
-     * Removes a FieldConfig by name from the collection.
+     * Removes a FieldConfigDto by name from the collection.
      *
      * @param string $name The name of the field configuration to remove
      * @return bool True if the field configuration was removed, false if it didn't exist
@@ -91,7 +90,7 @@ class FieldConfigCollection implements IteratorAggregate, Countable
     }
 
     /**
-     * Checks if a FieldConfig with the given name exists in the collection.
+     * Checks if a FieldConfigDto with the given name exists in the collection.
      *
      * @param string $name The name of the field configuration to check for
      * @return bool True if the field configuration exists, false otherwise
@@ -124,7 +123,7 @@ class FieldConfigCollection implements IteratorAggregate, Countable
     /**
      * Gets an iterator for the collection.
      *
-     * @return ArrayIterator<int, FieldConfigDto|FieldConfig>
+     * @return ArrayIterator<int, FieldConfigDto>
      */
     public function getIterator(): ArrayIterator
     {

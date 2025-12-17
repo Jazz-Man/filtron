@@ -836,19 +836,11 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         $externalFilters = [];
 
         foreach ( $filters as $filter ) {
-            $field = $filter['field'];
-            // Check if this field has an external loader configured
-            $fieldConfig = $this->fieldConfigs?->get($field);
-            $isExternal = $fieldConfig?->loader !== null;
-
-            if ( $isExternal ) {
-                $externalFilters[] = $filter;
-            } else {
-                $regularFilters[] = $filter;
-            }
+            // Since FieldConfigDto doesn't support loaders, all filters are treated as regular filters
+            $regularFilters[] = $filter;
         }
 
-        // Apply regular filters first to reduce the dataset
+        // Apply regular filters
         $filteredIterator = $iterator;
 
         foreach ( $regularFilters as $filter ) {
@@ -858,27 +850,6 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
                     // Look up FieldConfig if field configs are available
                     $fieldConfig = $this->fieldConfigs?->get($filter['field']);
 
-                    $fieldValue = ValueExtractor::get(
-                        item: $item,
-                        path: $filter['field'],
-                        fieldConfig: $fieldConfig
-                    );
-
-                    return $filter['operator']->compare( $fieldValue, $filter['value'] );
-                }
-            );
-        }
-
-        // Then apply external filters to the smaller dataset
-        // For now, continue with individual processing, but the architecture allows for future
-        // batch loading improvements that maintain lazy evaluation without materializing the full dataset
-        foreach ( $externalFilters as $filter ) {
-            $field = $filter['field'];
-            $fieldConfig = $this->fieldConfigs?->get($field);
-
-            $filteredIterator = new CallbackFilterIterator(
-                iterator: $filteredIterator,
-                callback: static function ( $item ) use ( $filter, $fieldConfig ) {
                     $fieldValue = ValueExtractor::get(
                         item: $item,
                         path: $filter['field'],
