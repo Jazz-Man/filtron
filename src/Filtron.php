@@ -918,6 +918,19 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
                 fieldConfig: $fieldConfig
             );
 
+            // Handle null values: nulls should always be sorted last regardless of direction
+            if (null === $valueA && null === $valueB) {
+                // Both are null, maintain relative order
+                return 0;
+            } elseif (null === $valueA) {
+                // Only valueA is null, put it last regardless of sort direction
+                return 1; // positive value means $valueA is greater (last)
+            } elseif (null === $valueB) {
+                // Only valueB is null, put it last regardless of sort direction
+                return -1; // negative value means $valueB is greater (last)
+            }
+
+            // Both values are non-null, use standard comparison
             return $multiplier * ( $valueA <=> $valueB );
         } );
 
