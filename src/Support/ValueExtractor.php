@@ -164,14 +164,14 @@ class ValueExtractor {
      *
      * @param mixed       $value  The value to validate
      * @param Type        $type   The expected type
-     * @param FieldConfig|FieldConfigDto $config The field configuration
+     * @param FieldConfigDto $config The field configuration
      *
      * @return mixed The validated/coerced value
      *
      * @throws QueryException on type validation failure
      */
-    private static function validateType( mixed $value, Type $type, FieldConfig|FieldConfigDto $config ): mixed {
-        $configName = $config instanceof FieldConfig ? $config->name : $config->name;
+    private static function validateType( mixed $value, Type $type, FieldConfigDto $config ): mixed {
+        $configName = $config->name;
         return match ( $type ) {
             Type::String => \is_string( $value ) ? $value : (string) $value,
             Type::Int => \is_int( $value ) ? $value : (int) $value,
@@ -186,13 +186,13 @@ class ValueExtractor {
      * Validate boolean value with appropriate coercion.
      *
      * @param mixed       $value  The value to validate
-     * @param FieldConfig|FieldConfigDto $config The field configuration
+     * @param FieldConfigDto $config The field configuration
      *
      * @return bool The validated boolean value
      *
      * @throws QueryException on type validation failure
      */
-    private static function validateBoolean( mixed $value, FieldConfig|FieldConfigDto $config ): bool {
+    private static function validateBoolean( mixed $value, FieldConfigDto $config ): bool {
         if ( \is_bool( $value ) ) {
             return $value;
         }
@@ -216,30 +216,7 @@ class ValueExtractor {
         }
 
         // For strict boolean validation, throw exception for non-boolean values
-        $configName = $config instanceof FieldConfig ? $config->name : $config->name;
+        $configName = $config->name;
         throw new QueryException( "Value cannot be coerced to boolean for field {$configName}" );
-    }
-
-    /**
-     * Apply error strategy based on FieldConfig settings.
-     *
-     * @param FieldConfig|FieldConfigDto $config    The field configuration
-     * @param Exception   $exception The exception that occurred
-     *
-     * @return mixed The appropriate value based on error strategy
-     *
-     * @throws QueryException if error strategy is to throw
-     */
-    private static function applyErrorStrategy( FieldConfig|FieldConfigDto $config, Exception $exception ): mixed {
-        $configName = $config instanceof FieldConfig ? $config->name : $config->name;
-        $required = $config instanceof FieldConfig ? $config->required : $config->required;
-        $defaultValue = $config instanceof FieldConfig ? $config->defaultValue : null;
-        $strategy = $config instanceof FieldConfig ? $config->errorStrategy ?? ( $required ? ErrorStrategy::Throw : ErrorStrategy::UseDefault ) : ErrorStrategy::UseDefault;
-
-        return match ( $strategy ) {
-            ErrorStrategy::Throw => throw new QueryException( "Field {$configName} failed to load: {$exception->getMessage()}" ),
-            ErrorStrategy::Skip => null,  // Return null to indicate skip in filtering context
-            ErrorStrategy::UseDefault => $config instanceof FieldConfig ? $defaultValue : null,
-        };
     }
 }
