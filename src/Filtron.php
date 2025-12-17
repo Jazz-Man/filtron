@@ -148,6 +148,82 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     }
 
     /**
+     * Gets the field configuration for a specific field.
+     *
+     * @param string $fieldName The name of the field to retrieve
+     *
+     * @return FieldConfigDto|null The field configuration if found, null otherwise
+     */
+    public function getFieldConfig(string $fieldName): ?FieldConfigDto {
+        if (null === $this->fieldConfigs) {
+            return null;
+        }
+
+        return $this->fieldConfigs->get($fieldName);
+    }
+
+    /**
+     * Checks if a field configuration exists.
+     *
+     * @param string $fieldName The name of the field to check
+     *
+     * @return bool True if the field configuration exists, false otherwise
+     */
+    public function hasFieldConfig(string $fieldName): bool {
+        if (null === $this->fieldConfigs) {
+            return false;
+        }
+
+        return $this->fieldConfigs->has($fieldName);
+    }
+
+    /**
+     * Removes a field configuration.
+     *
+     * @param string $fieldName The name of the field configuration to remove
+     *
+     * @return self New Filtron instance without the specified field configuration
+     */
+    public function removeFieldConfig(string $fieldName): self {
+        $fieldConfigs = $this->fieldConfigs ?? new FieldConfigCollection();
+        $fieldConfigs->remove($fieldName);
+
+        return new self(
+            source: $this->source,
+            sortConfig: $this->sortConfig,
+            fieldConfigs: $fieldConfigs,
+            queuedFilters: $this->queuedFilters
+        );
+    }
+
+    /**
+     * Gets all field configurations.
+     *
+     * @return array<string, FieldConfigDto> Array of field configurations indexed by name
+     */
+    public function getFieldConfigs(): array {
+        if (null === $this->fieldConfigs) {
+            return [];
+        }
+
+        return $this->fieldConfigs->all();
+    }
+
+    /**
+     * Clears all field configurations.
+     *
+     * @return self New Filtron instance without any field configurations
+     */
+    public function clearFieldConfigs(): self {
+        return new self(
+            source: $this->source,
+            sortConfig: $this->sortConfig,
+            fieldConfigs: null,
+            queuedFilters: $this->queuedFilters
+        );
+    }
+
+    /**
      * Create Filtron from a generator factory (Closure)
      * This enables rewindable generators.
      *
