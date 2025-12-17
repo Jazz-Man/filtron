@@ -9,11 +9,13 @@ use Filtron\Contracts\FieldDataLoaderInterface;
 use Filtron\Enums\ErrorStrategy;
 use Filtron\Enums\Type;
 use InvalidArgumentException;
+use JetBrains\PhpStorm\Deprecated;
 
 /**
  * FieldConfig represents a configuration for a field in Filtron, supporting both
  * regular fields with dot notation and external fields with loaders.
  */
+#[Deprecated( 'Use FieldConfigDto instead' )]
 final readonly class FieldConfig {
 
     /**
