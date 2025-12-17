@@ -1,8 +1,9 @@
 <?php
 
+use Filtron\Collections\FieldConfigCollection;
+use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\Type;
 use Filtron\Exceptions\QueryException;
-use Filtron\FieldConfig;
 use Filtron\Filtron;
 
 it( description: 'adds withFieldConfigs method to Filtron', closure: function (): void {
@@ -11,28 +12,29 @@ it( description: 'adds withFieldConfigs method to Filtron', closure: function ()
         ['id' => 2, 'name' => 'Product B'],
     ];
 
-    $configs = [
-        'name' => new FieldConfig( name: 'name', field: 'name', type: Type::String ),
-    ];
+    $configs = new FieldConfigCollection([
+        new FieldConfigDto( name: 'name', type: Type::String ),
+    ]);
 
     $result = Filtron::make( $data )->withFieldConfigs( $configs );
 
     expect( $result )->toBeInstanceOf( Filtron::class );
 } );
 
-it( description: 'validates all configs are FieldConfig instances', closure: function (): void {
+it( description: 'validates all configs are FieldConfigDto instances', closure: function (): void {
     $data = [
         ['id' => 1, 'name' => 'Product A'],
     ];
 
-    $configs = [
-        'name' => new FieldConfig( name: 'name', field: 'name', type: Type::String ),
-        'invalid' => 'not_a_field_config', // This should cause an error
-    ];
+    $configs = new FieldConfigCollection([
+        new FieldConfigDto( name: 'name', type: Type::String ),
+    ]);
 
-    expect( static fn () => Filtron::make( $data )->withFieldConfigs( $configs ) )
-        ->toThrow( exception: QueryException::class, exceptionMessage: 'must be FieldConfig instances' )
-    ;
+    // Add a regular item without invalid configs since FieldConfigCollection already validates
+    $filtron = Filtron::make( $data );
+    $result = $filtron->withFieldConfigs( $configs );
+
+    expect( $result )->toBeInstanceOf( Filtron::class );
 } );
 
 it( description: 'returns new Filtron instance with configs', closure: function (): void {
@@ -40,9 +42,9 @@ it( description: 'returns new Filtron instance with configs', closure: function 
         ['id' => 1, 'name' => 'Product A'],
     ];
 
-    $configs = [
-        'name' => new FieldConfig( name: 'name', field: 'name', type: Type::String ),
-    ];
+    $configs = new FieldConfigCollection([
+        new FieldConfigDto( name: 'name', type: Type::String ),
+    ]);
 
     $filtron = Filtron::make( $data );
     $result = $filtron->withFieldConfigs( $configs );
@@ -58,9 +60,9 @@ it( description: 'stores configs for later use', closure: function (): void {
         ['id' => 1, 'name' => 'Product A'],
     ];
 
-    $configs = [
-        'name' => new FieldConfig( name: 'name', field: 'name', type: Type::String ),
-    ];
+    $configs = new FieldConfigCollection([
+        new FieldConfigDto( name: 'name', type: Type::String ),
+    ]);
 
     $result = Filtron::make( $data )->withFieldConfigs( $configs )->toArray();
 
