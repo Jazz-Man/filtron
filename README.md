@@ -2,7 +2,7 @@
 
 Flexible PHP framework for filtering, sorting and exploring entity data collections.
 
-Filtron is a lightweight, framework-independent PHP library that provides elegant and powerful data filtering, sorting, and querying capabilities. Built with PHP 8.1+ using SPL iterators (CallbackFilterIterator, LimitIterator) combined with generators for memory-efficient lazy evaluation.
+Filtron is a lightweight, framework-independent PHP library that provides elegant and powerful data filtering, sorting, and querying capabilities. Built with PHP 8.2+ using SPL iterators (CallbackFilterIterator, LimitIterator) combined with generators for memory-efficient lazy evaluation.
 
 ## Features
 
@@ -12,17 +12,18 @@ Filtron is a lightweight, framework-independent PHP library that provides elegan
 - SPL Architecture - Uses PHP's Standard Library iterators for maintainability
 - Fluent API - Chainable methods for readable queries
 - Framework Independent - Pure PHP with zero dependencies
-- Type Safe - Full PHP 8.1+ type declarations and Enums
+- Type Safe - Full PHP 8.2+ type declarations and Enums
 - Dot Notation - Access nested array/object properties
 - Nested Data Handling - flatMap, pluck, flatten for complex structures
 - High Performance - Optimized for both small and large datasets
+- Object Mapping - Map to objects with MapField attributes
 
 ## Installation
 
 You can install Filtron using Composer:
 
 ```bash
-composer require your-vendor/filtron
+composer require jazzman/filtron
 ```
 
 ## Basic Usage
@@ -166,6 +167,31 @@ $extracted = $collection->select('name', 'email')->toArray();
 $emails = $collection->pluck('contact.email')->toArray();
 ```
 
+### Object Mapping with MapField
+
+Convert your data arrays to strongly-typed objects using PHP attributes:
+
+```php
+use Filtron\Attributes\MapField;
+
+class User {
+    #[MapField('user_id', required: true)]
+    public int $id;
+
+    #[MapField('user.name', trim: true)]
+    public string $name;
+
+    #[MapField('user.profile.age', strict: true)]
+    public int $age;
+
+    #[MapField('user.email', default: 'no-email@example.com')]
+    public string $email;
+}
+
+// Map array data to User objects
+$users = Filtron::make($data)->mapToClass(User::class)->toArray();
+```
+
 ### Utility Methods
 
 Various utility methods for common collection operations:
@@ -185,7 +211,7 @@ $customFiltered = $collection->whereCallback(function ($item) {
 
 // Iterating through results
 $collection->each(function ($item, $index) {
-    echo "Processing item {$index}: {$item['name']}\\n";
+    echo "Processing item {$index}: {$item['name']}\n";
 });
 
 // Count operations
@@ -277,7 +303,7 @@ use Filtron\Enums\Comparison;
 $result = $collection->where('field', Comparison::Equals, 'value')->toArray();
 
 // Available comparison options:
-// Comparison::Equals, Comparison::NotEquals, Comparison::GreaterThan, 
+// Comparison::Equals, Comparison::NotEquals, Comparison::GreaterThan,
 // Comparison::GreaterThanOrEqual, Comparison::LesserThan, Comparison::LesserThanOrEqual,
 // Comparison::Between, Comparison::NotBetween, Comparison::In, Comparison::NotIn,
 // Comparison::Regexp, Comparison::NotRegexp, Comparison::Contains,
@@ -302,7 +328,7 @@ $largeDataset = Filtron::lazy(function () {
 $filtered = $largeDataset->where('value', Comparison::GreaterThan, 50);
 foreach ($filtered as $item) {
     // Process each item without loading entire dataset into memory
-    echo $item['id'] . "\\n";
+    echo $item['id'] . "\n";
     if ($item['id'] > 100) break; // Early termination
 }
 ```
@@ -312,5 +338,5 @@ foreach ($filtered as $item) {
 Filtron includes comprehensive test coverage:
 
 ```bash
-composer test
+composer run tests
 ```
