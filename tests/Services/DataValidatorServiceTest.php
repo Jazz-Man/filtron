@@ -1,17 +1,17 @@
 <?php
 
 use Filtron\Collections\FieldConfigCollection;
-use Filtron\Dto\FieldConfig;
+use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\Type;
 use Filtron\Services\DataValidatorService;
 
 beforeEach( function (): void {
     // Common setup for tests
     $this->validFieldConfigs = new FieldConfigCollection( [
-        new FieldConfig( name: 'name', type: Type::String, required: true ),
-        new FieldConfig( name: 'age', type: Type::Int, required: true ),
-        new FieldConfig( name: 'email', type: Type::String, required: false ),
-        new FieldConfig( name: 'active', type: Type::Bool, required: false ),
+        new FieldConfigDto( name: 'name', type: Type::String, required: true ),
+        new FieldConfigDto( name: 'age', type: Type::Int, required: true ),
+        new FieldConfigDto( name: 'email', type: Type::String, required: false ),
+        new FieldConfigDto( name: 'active', type: Type::Bool, required: false ),
     ] );
 
     $this->validatorService = new DataValidatorService( $this->validFieldConfigs );
@@ -85,8 +85,8 @@ it( 'handles missing required fields', function (): void {
 
 it( 'handles nullable fields correctly', function (): void {
     $fieldConfigs = new FieldConfigCollection( [
-        new FieldConfig( name: 'name', type: Type::String, required: true ),
-        new FieldConfig( name: 'age', type: Type::Int, required: false, isNullable: true ),
+        new FieldConfigDto( name: 'name', type: Type::String, required: true ),
+        new FieldConfigDto( name: 'age', type: Type::Int, required: false, isNullable: true ),
     ] );
 
     $validatorService = new DataValidatorService( $fieldConfigs );
@@ -256,8 +256,8 @@ it( 'checks if individual item is valid', function (): void {
 
 it( 'allows updating field configurations', function (): void {
     $newFieldConfigs = new FieldConfigCollection( [
-        new FieldConfig( name: 'title', type: Type::String, required: true ),
-        new FieldConfig( name: 'salary', type: Type::Float, required: false ),
+        new FieldConfigDto( name: 'title', type: Type::String, required: true ),
+        new FieldConfigDto( name: 'salary', type: Type::Float, required: false ),
     ] );
 
     $this->validatorService->setFieldConfigs( $newFieldConfigs );
@@ -267,8 +267,8 @@ it( 'allows updating field configurations', function (): void {
 
 it( 'validates with updated field configurations', function (): void {
     $newFieldConfigs = new FieldConfigCollection( [
-        new FieldConfig( name: 'title', type: Type::String, required: true ),
-        new FieldConfig( name: 'salary', type: Type::Float, required: false ),
+        new FieldConfigDto( name: 'title', type: Type::String, required: true ),
+        new FieldConfigDto( name: 'salary', type: Type::Float, required: false ),
     ] );
 
     $this->validatorService->setFieldConfigs( $newFieldConfigs );
@@ -285,8 +285,8 @@ it( 'validates with updated field configurations', function (): void {
 
 it( 'returns errors when validating with updated field configurations', function (): void {
     $newFieldConfigs = new FieldConfigCollection( [
-        new FieldConfig( name: 'title', type: Type::String, required: true ),
-        new FieldConfig( name: 'salary', type: Type::Float, required: false ),
+        new FieldConfigDto( name: 'title', type: Type::String, required: true ),
+        new FieldConfigDto( name: 'salary', type: Type::Float, required: false ),
     ] );
 
     $this->validatorService->setFieldConfigs( $newFieldConfigs );
@@ -355,7 +355,7 @@ it( 'works with custom validators', function (): void {
     $customValidator = static fn ( $value ) => 'invalid' !== $value ? true : 'Value cannot be "invalid"';
 
     $fieldConfigs = new FieldConfigCollection( [
-        new FieldConfig( name: 'status', type: Type::String, required: true, validator: $customValidator ),
+        new FieldConfigDto( name: 'status', type: Type::String, required: true, validator: $customValidator ),
     ] );
 
     $validatorService = new DataValidatorService( $fieldConfigs );
@@ -374,8 +374,8 @@ it( 'works with custom validators', function (): void {
 
 it( 'handles null values for non-required fields', function (): void {
     $fieldConfigs = new FieldConfigCollection( [
-        new FieldConfig( name: 'name', type: Type::String, required: true ),
-        new FieldConfig( name: 'description', type: Type::String, required: false ),
+        new FieldConfigDto( name: 'name', type: Type::String, required: true ),
+        new FieldConfigDto( name: 'description', type: Type::String, required: false ),
     ] );
 
     $validatorService = new DataValidatorService( $fieldConfigs );
@@ -393,8 +393,8 @@ it( 'handles null values for non-required fields', function (): void {
 it( 'handles deeply nested field configurations', function (): void {
     // Though the service doesn't handle nested fields directly, it validates them as plain strings
     $fieldConfigs = new FieldConfigCollection( [
-        new FieldConfig( name: 'user.name.first', type: Type::String, required: true ),
-        new FieldConfig( name: 'user.name.last', type: Type::String, required: true ),
+        new FieldConfigDto( name: 'user.name.first', type: Type::String, required: true ),
+        new FieldConfigDto( name: 'user.name.last', type: Type::String, required: true ),
     ] );
 
     $validatorService = new DataValidatorService( $fieldConfigs );

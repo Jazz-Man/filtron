@@ -6,7 +6,7 @@ namespace Filtron\Dto;
 
 use Filtron\Enums\Type;
 
-readonly class FieldConfig
+readonly class FieldConfigDto
 {
     /**
      * @param callable|null $validator Custom validation function
