@@ -5,12 +5,10 @@ declare( strict_types=1 );
 namespace Filtron\Support;
 
 use Exception;
-use Filtron\Contracts\FieldDataLoaderInterface;
+use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\ErrorStrategy;
 use Filtron\Enums\Type;
 use Filtron\Exceptions\QueryException;
-use Filtron\FieldConfig;
-use Filtron\Dto\FieldConfigDto;
 
 /**
  * Extract values from arrays and objects using dot notation.
@@ -22,68 +20,14 @@ class ValueExtractor {
         string $path,
         mixed $default = null,
         string $separator = '.',
-        FieldConfig|FieldConfigDto|null $fieldConfig = null
+        FieldConfigDto|null $fieldConfig = null
     ): mixed {
-        // If no FieldConfig provided, use existing dot notation behavior (backward compatibility)
+        // If no FieldConfigDto provided, use existing dot notation behavior (backward compatibility)
         if ( null === $fieldConfig ) {
             return self::getByPath( item: $item, path: $path, default: $default, separator: $separator );
         }
 
-        // Check which type of FieldConfig we have
-        if ($fieldConfig instanceof FieldConfig) {
-            // Use old FieldConfig to determine resolution strategy
-            if ( null === $fieldConfig->loader ) {
-                // No loader - use dot notation on fieldConfig->field if provided, otherwise use original path
-                $fieldPath = $fieldConfig->field ?? $path;
-
-                return self::getByPath( item: $item, path: $fieldPath, default: $default, separator: $separator );
-            }
-
-            // Has loader - extract identifier and invoke loader
-            if ( null === $fieldConfig->identifier ) {
-                throw new QueryException( 'FieldConfig with loader must have identifier property set' );
-            }
-
-            // Extract identifier value using dot notation
-            $identifierValue = self::get(
-                item: $item,
-                path: $fieldConfig->identifier,
-                default: $default,
-                separator: $separator
-            );
-
-            $context = new FieldDataLoaderContext( item: $item, fieldConfig: $fieldConfig );
-
-            // Invoke loader based on type (interface or closure)
-
-            $loadedValue = null;
-
-            try {
-
-                if ( $fieldConfig->loader instanceof FieldDataLoaderInterface ) {
-                    $loadedValue = $fieldConfig->loader->load( value: $identifierValue, context: $context );
-                } elseif ( \is_callable( $fieldConfig->loader ) ) {
-                    // Closure loader
-                    $loadedValue = ( $fieldConfig->loader )( $identifierValue, $context );
-                }
-
-                if ( ! empty( $loadedValue ) ) {
-                    // Apply type validation if specified
-
-                    $loadedValue = self::validateType( value: $loadedValue, type: $fieldConfig->type, config: $fieldConfig );
-                }
-
-            } catch ( Exception $e ) {
-                // Apply error strategy
-                return self::applyErrorStrategy( config: $fieldConfig, exception: $e );
-            }
-
-            return $loadedValue;
-        } else {
-            // For FieldConfigDto, we only do basic value extraction since it doesn't have loaders
-            return self::getByPath( item: $item, path: $path, default: $default, separator: $separator );
-        }
-
+        // For FieldConfigDto, we only do basic value extraction since it doesn't have loaders
         return self::getByPath( item: $item, path: $path, default: $default, separator: $separator );
 
     }
@@ -93,7 +37,7 @@ class ValueExtractor {
      *
      * @param array            $items       Array of items to process
      * @param string           $field       The field name being processed
-     * @param FieldConfig|FieldConfigDto|null $fieldConfig Field configuration
+     * @param FieldConfigDto|null $fieldConfig Field configuration
      * @param mixed            $default     Default value
      * @param string           $separator   Path separator
      *
@@ -102,101 +46,19 @@ class ValueExtractor {
     public static function getBatch(
         array $items,
         string $field,
-        FieldConfig|FieldConfigDto|null $fieldConfig = null,
+        FieldConfigDto|null $fieldConfig = null,
         mixed $default = null,
         string $separator = '.'
     ): array {
-        // If no FieldConfig or no loader, process each item individually with regular dot notation
-        if ( null === $fieldConfig || !($fieldConfig instanceof FieldConfig) || null === $fieldConfig->loader ) {
-
-            return array_map( callback: static fn ( $item ) => self::get(
-                item: $item,
-                path: $field,
-                default: $default,
-                separator: $separator,
-                fieldConfig: $fieldConfig
-            ), array: $items );
-        }
-
-        // We only handle batch loading for the old FieldConfig type which has a loader
-        if ($fieldConfig instanceof FieldConfig && $fieldConfig->loader instanceof FieldDataLoaderInterface && method_exists(
-            object_or_class: $fieldConfig->loader,
-            method: 'loadBatch'
-        ) ) {
-            // Extract all identifier values for batch processing
-            $identifierValues = [];
-            $itemKeys = []; // Keep track of original item keys
-
-            foreach ( $items as $key => $item ) {
-                $identifierValue = self::get(
-                    item: $item,
-                    path: $fieldConfig->identifier,
-                    default: $default,
-                    separator: $separator
-                );
-                $identifierValues[$key] = $identifierValue;
-                $itemKeys[] = $key;
-            }
-
-            // Create context for loader
-            $context = [
-                'field' => $fieldConfig->name,
-                'identifier_path' => $fieldConfig->identifier,
-            ];
-
-            try {
-                // Call batch loader
-                $batchResults = $fieldConfig->loader->loadBatch(
-                    values: $identifierValues,
-                    context: $context
-                );
-
-                // Process results with type validation and error handling
-                $results = [];
-
-                foreach ( $itemKeys as $key ) {
-                    $loadedValue = $batchResults[$key] ?? $default;
-
-                    // Apply type validation if specified
-                    if ( null !== $fieldConfig->type ) {
-                        try {
-                            $loadedValue = self::validateType(
-                                value: $loadedValue,
-                                type: $fieldConfig->type,
-                                config: $fieldConfig
-                            );
-                        } catch ( Exception $e ) {
-                            // Apply error strategy
-                            $loadedValue = self::applyErrorStrategy( config: $fieldConfig, exception: $e );
-                        }
-                    }
-
-                    $results[$key] = $loadedValue;
-                }
-
-                return $results;
-            } catch ( Exception $e ) {
-                // If batch loading fails, fall back to individual loading
-
-                return array_map( callback: static fn ( $item ) => self::get(
-                    item: $item,
-                    path: $field,
-                    default: $default,
-                    separator: $separator,
-                    fieldConfig: $fieldConfig
-                ), array: $items );
-            }
-        } else {
-            // Loader doesn't support batch, process individually
-
-            return array_map( callback: static fn ( $item ) => self::get(
-                item: $item,
-                path: $field,
-                default: $default,
-                separator: $separator,
-                fieldConfig: $fieldConfig
-            ), array: $items );
-        }
+        // Process each item individually with regular dot notation
+        // (Batch loading functionality was removed as FieldConfigDto doesn't support external loaders)
+        return array_map( callback: static fn ( $item ) => self::get(
+            item: $item,
+            path: $field,
+            default: $default,
+            separator: $separator,
+            fieldConfig: $fieldConfig
+        ), array: $items );
     }
 
     /**
