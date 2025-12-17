@@ -9,10 +9,13 @@ use CallbackFilterIterator;
 use Closure;
 use Countable;
 use Exception;
+use Filtron\Collections\FieldConfigCollection;
 use Filtron\Constants\WhereInterface;
+use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\Comparison;
 use Filtron\Enums\GroupRelation;
 use Filtron\Exceptions\DeserializationException;
+use Filtron\Services\DataValidatorService;
 use Filtron\Exceptions\InvalidArgument;
 use Filtron\Exceptions\InvalidJsonException;
 use Filtron\Exceptions\QueryException;
@@ -53,13 +56,13 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * Private constructor - use static factory methods.
      *
      * @param Closure|iterable                                                     $source        Data source - Closure for rewindable generators, or iterable
-     * @param array<string, FieldConfig>                                           $fieldConfigs  Field configurations indexed by name
+     * @param FieldConfigCollection|null                                           $fieldConfigs  Field configurations collection
      * @param array<int, array{field: string, operator: Comparison, value: mixed}> $queuedFilters
      */
     private function __construct(
         private Closure|iterable $source,
         private ?SortConfig $sortConfig = null,
-        #[Deprecated] private ?array $fieldConfigs = null,
+        private ?FieldConfigCollection $fieldConfigs = null,
         private array $queuedFilters = []
     ) {}
 
@@ -73,45 +76,75 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     }
 
     /**
-     * Configure field mappings with FieldConfig instances.
+     * Configure field mappings with FieldConfigCollection.
      *
-     * @param array<string, FieldConfig> $configs Field configurations indexed by name
+     * @param FieldConfigCollection $fieldConfigs Field configuration collection
      *
      * @return self New Filtron instance with configs
-     *
-     * @throws QueryException If any config value is not FieldConfig instance
      */
-    public function withFieldConfigs( array $configs ): self {
-        // Validate all values are FieldConfig instances
-        foreach ( $configs as $key => $config ) {
-            if ( ! $config instanceof FieldConfig ) {
-                throw new QueryException( \sprintf( 'All config values must be FieldConfig instances. Invalid config at key "%s"', $key ) );
-            }
-        }
+    public function withFieldConfigs( FieldConfigCollection $fieldConfigs ): self {
+        return new self(
+            source: $this->source,
+            sortConfig: $this->sortConfig,
+            fieldConfigs: $fieldConfigs,
+            queuedFilters: $this->queuedFilters
+        );
+    }
+
+    /**
+     * Add a single field configuration to the existing collection.
+     *
+     * @param FieldConfigDto $fieldConfig Field configuration to add
+     *
+     * @return self New Filtron instance with updated configs
+     */
+    public function addFieldConfig( FieldConfigDto $fieldConfig ): self {
+        $fieldConfigs = $this->fieldConfigs ?? new FieldConfigCollection();
+        $fieldConfigs->add( $fieldConfig );
 
         return new self(
             source: $this->source,
             sortConfig: $this->sortConfig,
-            fieldConfigs: $configs,
+            fieldConfigs: $fieldConfigs,
             queuedFilters: $this->queuedFilters
         );
     }
-    
+
     /**
-     * Configure field mappings with FieldConfig instances.
+     * Validates a value against a specific field configuration.
      *
-     * @param array<string, FieldConfig> $configs Field configurations indexed by name
+     * @param string $fieldName The name of the field to validate against
+     * @param mixed  $value     The value to validate
      *
-     * @return self New Filtron instance with configs
-     *
-     * @throws QueryException If any config value is not FieldConfig instance
+     * @return array<string> List of validation errors
      */
-    
-    public function withFieldConfigsNew(array $configs)
-    {
-        return $this->map(function ($value) use ($configs) {
-            return ArrayDeserializer::deserialize($value, $configs);
-        });
+    public function validateField(string $fieldName, mixed $value): array {
+        if (null === $this->fieldConfigs) {
+            return []; // No field configs provided, so no validation to perform
+        }
+
+        $fieldConfig = $this->fieldConfigs->get($fieldName);
+        if (null === $fieldConfig) {
+            return ["Field '{$fieldName}' is not defined in the field configurations."];
+        }
+
+        return $fieldConfig->validate($value);
+    }
+
+    /**
+     * Validates an entire item (array) against all field configurations.
+     *
+     * @param array<string, mixed> $item The item to validate
+     *
+     * @return array<string, array<string>> Associative array of field names to arrays of error messages
+     */
+    public function validateItem(array $item): array {
+        if (null === $this->fieldConfigs) {
+            return []; // No field configs provided, so no validation to perform
+        }
+
+        $validatorService = new DataValidatorService($this->fieldConfigs);
+        return $validatorService->validateItem($item);
     }
 
     /**
@@ -152,6 +185,11 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * @throws QueryException
      */
     public function where( string $field, Comparison $operator, mixed $value = null ): self {
+        // Optionally validate that the field exists in field configs if provided
+        if (null !== $this->fieldConfigs && !$this->fieldConfigs->has($field)) {
+            // We can log or handle unknown fields if needed, but for now just queue the filter
+        }
+
         // Queue the filter instead of immediately applying it
         $queuedFilters = $this->queuedFilters;
         $queuedFilters[] = [
@@ -178,30 +216,27 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * Example:
      * ```php
-     * $arrayConfig = [
-     *     'id' => new FieldConfig(
+     * $fieldConfigs = new FieldConfigCollection([
+     *     new FieldConfigDto(
      *         name: 'id',
-     *         field: 'user_id.name',
      *         type: Type::Int,
      *     ),
-     *     'name' => new FieldConfig(
+     *     new FieldConfigDto(
      *         name: 'name',
-     *         field: 'profile.name',
      *         type: Type::String,
      *     ),
-     * ];
+     * ]);
      *
-     * $users = Filtron::make($data)->mapToDynamic($arrayConfig)->toArray();
+     * $users = Filtron::make($data)->withFieldConfigs($fieldConfigs)->mapToDynamic()->toArray();
      * // Each item is stdClass with $user->id and $user->name
      * ```
-     *
-     * @param array<string, FieldConfig> $fieldConfigs Field configuration map where keys are property names
      *
      * @return self A new Filtron instance with stdClass objects
      *
      * @throws DeserializationException If validation fails
      */
-    public function mapToDynamic( array $fieldConfigs ): self {
+    public function mapToDynamic(): self {
+        $fieldConfigs = $this->fieldConfigs ?? new FieldConfigCollection();
 
         $newSource = function () use ( $fieldConfigs ): Generator {
             foreach ( $this->resolveIterator( source: $this->source ) as $key => $value ) {
@@ -210,7 +245,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
                     throw new DeserializationException( \sprintf( 'Cannot deserialize non-array value to stdClass. Got: %s', get_debug_type( $value ) ) );
                 }
 
-                yield $key => ObjectDeserializer::deserialize( data: $value, fieldConfigs: $fieldConfigs );
+                yield $key => ObjectDeserializer::deserialize( data: $value, fieldConfigs: $fieldConfigs->all() );
             }
         };
 
@@ -354,7 +389,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     public function pluck( string $field ): self {
         return $this->map( callback: function ( $item ) use ( $field ) {
             // Look up FieldConfig if field configs are available
-            $fieldConfig = $this->fieldConfigs[$field] ?? null;
+            $fieldConfig = $this->fieldConfigs?->get($field);
 
             return ValueExtractor::get(
                 item: $item,
@@ -440,7 +475,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
 
             foreach ( $fields as $field ) {
                 // Look up FieldConfig if field configs are available
-                $fieldConfig = $this->fieldConfigs[$field] ?? null;
+                $fieldConfig = $this->fieldConfigs?->get($field);
 
                 $result[$field] = ValueExtractor::get(
                     item: $item,
@@ -677,7 +712,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         $fieldConfigs = $this->fieldConfigs; // Capture fieldConfigs to use in closure
         $newSource = fn () => new CallbackFilterIterator(
             iterator: $this->resolveIterator( $currentSource ),
-            callback: static fn ( $item ) => $builder->matches( item: $item, fieldConfigs: $fieldConfigs )
+            callback: static fn ( $item ) => $builder->matches( item: $item, fieldConfigs: $fieldConfigs?->all() )
         );
 
         return new self(
@@ -727,9 +762,8 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         foreach ( $filters as $filter ) {
             $field = $filter['field'];
             // Check if this field has an external loader configured
-            $isExternal = isset( $this->fieldConfigs[$field] )
-                          && null !== $this->fieldConfigs[$field]
-                          && null !== $this->fieldConfigs[$field]->loader;
+            $fieldConfig = $this->fieldConfigs?->get($field);
+            $isExternal = $fieldConfig?->loader !== null;
 
             if ( $isExternal ) {
                 $externalFilters[] = $filter;
@@ -746,7 +780,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
                 iterator: $filteredIterator,
                 callback: function ( $item ) use ( $filter ) {
                     // Look up FieldConfig if field configs are available
-                    $fieldConfig = $this->fieldConfigs[$filter['field']] ?? null;
+                    $fieldConfig = $this->fieldConfigs?->get($filter['field']);
 
                     $fieldValue = ValueExtractor::get(
                         item: $item,
@@ -764,7 +798,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         // batch loading improvements that maintain lazy evaluation without materializing the full dataset
         foreach ( $externalFilters as $filter ) {
             $field = $filter['field'];
-            $fieldConfig = $this->fieldConfigs[$field] ?? null;
+            $fieldConfig = $this->fieldConfigs?->get($field);
 
             $filteredIterator = new CallbackFilterIterator(
                 iterator: $filteredIterator,
@@ -795,7 +829,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
 
         uasort( array: $items, callback: function ( $a, $b ) use ( $field, $multiplier ) {
             // Look up FieldConfig if field configs are available
-            $fieldConfig = $this->fieldConfigs[$field] ?? null;
+            $fieldConfig = $this->fieldConfigs?->get($field);
 
             $valueA = ValueExtractor::get(
                 item: $a,
@@ -812,6 +846,107 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         } );
 
         yield from $items;
+    }
+
+    /**
+     * Validates items against field configurations and returns only valid items.
+     *
+     * @return self New Filtron instance containing only valid items
+     */
+    public function validateOnly(): self {
+        $fieldConfigs = $this->fieldConfigs ?? new FieldConfigCollection();
+        $validatorService = new DataValidatorService($fieldConfigs);
+
+        $newSource = function () use ($validatorService): Generator {
+            foreach ($this->resolveIterator($this->source) as $key => $item) {
+                if (!is_array($item)) {
+                    yield $key => $item;
+                    continue;
+                }
+
+                if ($validatorService->isItemValid($item)) {
+                    yield $key => $item;
+                }
+            }
+        };
+
+        return new self(
+            source: $newSource,
+            sortConfig: $this->sortConfig,
+            fieldConfigs: $this->fieldConfigs,
+            queuedFilters: $this->queuedFilters
+        );
+    }
+
+    /**
+     * Validates items and returns items that have validation errors.
+     *
+     * @return self New Filtron instance containing only invalid items with their errors
+     */
+    public function validateInvalid(): self {
+        $fieldConfigs = $this->fieldConfigs ?? new FieldConfigCollection();
+        $validatorService = new DataValidatorService($fieldConfigs);
+
+        $newSource = function () use ($validatorService): Generator {
+            foreach ($this->resolveIterator($this->source) as $key => $item) {
+                if (!is_array($item)) {
+                    yield $key => $item;
+                    continue;
+                }
+
+                if (!$validatorService->isItemValid($item)) {
+                    $errors = $validatorService->validateItem($item);
+                    // Adding the errors to the item for visibility
+                    if (is_array($item)) {
+                        $itemWithErrors = $item;
+                        $itemWithErrors['_validation_errors'] = $errors;
+                        yield $key => $itemWithErrors;
+                    } else {
+                        yield $key => $item;
+                    }
+                }
+            }
+        };
+
+        return new self(
+            source: $newSource,
+            sortConfig: $this->sortConfig,
+            fieldConfigs: $this->fieldConfigs,
+            queuedFilters: $this->queuedFilters
+        );
+    }
+
+    /**
+     * Applies validation to items and adds validation errors to each item under '_validation_errors' key.
+     *
+     * @return self New Filtron instance with validation errors added to each item
+     */
+    public function addValidationErrors(): self {
+        $fieldConfigs = $this->fieldConfigs ?? new FieldConfigCollection();
+        $validatorService = new DataValidatorService($fieldConfigs);
+
+        $newSource = function () use ($validatorService): Generator {
+            foreach ($this->resolveIterator($this->source) as $key => $item) {
+                if (!is_array($item)) {
+                    yield $key => $item;
+                    continue;
+                }
+
+                $errors = $validatorService->validateItem($item);
+
+                $itemWithErrors = $item;
+                $itemWithErrors['_validation_errors'] = $errors;
+
+                yield $key => $itemWithErrors;
+            }
+        };
+
+        return new self(
+            source: $newSource,
+            sortConfig: $this->sortConfig,
+            fieldConfigs: $this->fieldConfigs,
+            queuedFilters: $this->queuedFilters
+        );
     }
 
     /**
