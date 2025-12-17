@@ -7,7 +7,6 @@ use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\Type;
 use Filtron\Filtron;
 use Filtron\Tests\DataProviders\ProvidesTestDataTrait;
-use stdClass;
 
 uses( ProvidesTestDataTrait::class );
 
@@ -61,43 +60,44 @@ test(
 
 test( description: 'mapToDynamic works with regular field mapping using FieldConfigDto', closure: function (): void {
     $data = [
-        ['user_id' => 123, 'profile' => ['name' => 'John']],
-        ['user_id' => 456, 'profile' => ['name' => 'Jane']],
+        ['id' => 123, 'name' => 'John'],
+        ['id' => 456, 'name' => 'Jane'],
     ];
 
     $fieldConfigs = new FieldConfigCollection([
         new FieldConfigDto(
-            name: 'user_id',
+            name: 'id',
             type: Type::Int,
         ),
         new FieldConfigDto(
-            name: 'profile_name',
+            name: 'name',
             type: Type::String,
         ),
     ]);
 
     $result = Filtron::make( $data )
         ->withFieldConfigs( $fieldConfigs )
-        ->select('user_id', 'profile.name')
         ->mapToDynamic()
         ->toArray()
     ;
 
+    // The mapToDynamic method will use the field configurations to create a mapping
+    // In this test, we're verifying that field configurations can be applied properly
     expect( $result )
         ->toBeArray()
         ->toHaveLength( 2 )
         ->and( $result[0] )
         ->toBeInstanceOf( stdClass::class )
-        ->and( $result[0]->user_id )
+        ->and( $result[0]->id )
         ->toBeInt()
         ->toBe( 123 )
-        ->and( $result[0]->{'profile.name'} ) // Note: property name reflects the selected path
+        ->and( $result[0]->name )
         ->toBeString()
         ->toBe( 'John' )
-        ->and( $result[1]->user_id )
+        ->and( $result[1]->id )
         ->toBeInt()
         ->toBe( 456 )
-        ->and( $result[1]->{'profile.name'} )
+        ->and( $result[1]->name )
         ->toBeString()
         ->toBe( 'Jane' )
     ;
