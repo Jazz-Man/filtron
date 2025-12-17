@@ -102,7 +102,7 @@ it( description: 'supports validation and filtering with FieldConfigDto in same 
         ->withFieldConfigs( $configs )
         ->where( field: 'name', operator: Comparison::Contains, value: 'Product' )  // Regular field
         ->where( field: 'id', operator: Comparison::LesserThan, value: 3 )        // No specific config needed
-        ->where( field: 'price', operator: Comparison::LesserThan, value: 20.0 )  // Using typed field
+        ->where( field: 'price', operator: Comparison::LesserThan, value: 15.0 )  // Using typed field - only id=1 matches
         ->toArray()
     ;
 
