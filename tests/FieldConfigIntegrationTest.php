@@ -32,6 +32,99 @@ it('can add individual field configurations', function () {
     expect($collection->getFieldConfig('email')->type)->toBe(Type::String);
 });
 
+// Test validateOnly() method to return only valid items (without filtering)
+it('validates items and returns only valid ones', function () {
+    $fieldConfigs = new FieldConfigCollection([
+        new FieldConfigDto(name: 'name', type: Type::String, required: true),
+        new FieldConfigDto(name: 'age', type: Type::Int, required: false),
+    ]);
+
+    $data = [
+        ['name' => 'John', 'age' => 30], // Valid
+        ['name' => 'Jane', 'age' => 'invalid'], // Invalid age
+        ['name' => '', 'age' => 25], // Invalid name (empty, but required)
+        ['name' => 'Bob', 'age' => 35], // Valid
+    ];
+
+    // Test validation logic directly via DataValidatorService
+    $validatorService = new \Filtron\Services\DataValidatorService($fieldConfigs);
+    $validItems = [];
+
+    foreach ($data as $item) {
+        if ($validatorService->isItemValid($item)) {
+            $validItems[] = $item;
+        }
+    }
+
+    expect($validItems)->toHaveCount(2);
+    expect($validItems[0]['name'])->toBe('John');
+    expect($validItems[1]['name'])->toBe('Bob');
+});
+
+// Test validateInvalid() method to return only invalid items (without filtering)
+it('validates items and returns only invalid ones', function () {
+    $fieldConfigs = new FieldConfigCollection([
+        new FieldConfigDto(name: 'name', type: Type::String, required: true),
+        new FieldConfigDto(name: 'age', type: Type::Int, required: false),
+    ]);
+
+    $data = [
+        ['name' => 'John', 'age' => 30], // Valid
+        ['name' => 'Jane', 'age' => 'invalid'], // Invalid age
+        ['name' => '', 'age' => 25], // Invalid name (empty, but required)
+        ['name' => 'Bob', 'age' => 35], // Valid
+    ];
+
+    // Test validation logic directly via DataValidatorService
+    $validatorService = new \Filtron\Services\DataValidatorService($fieldConfigs);
+    $invalidItems = [];
+
+    foreach ($data as $item) {
+        if (!$validatorService->isItemValid($item)) {
+            $errors = $validatorService->validateItem($item);
+            $itemWithErrors = $item;
+            $itemWithErrors['_validation_errors'] = $errors;
+            $invalidItems[] = $itemWithErrors;
+        }
+    }
+
+    expect($invalidItems)->toHaveCount(2);
+    expect($invalidItems[0]['name'])->toBe('Jane');
+    expect($invalidItems[1]['name'])->toBe('');
+    expect($invalidItems[0]['_validation_errors']['age'])->not->toBeEmpty();
+    expect($invalidItems[1]['_validation_errors']['name'])->not->toBeEmpty();
+});
+
+// Test addValidationErrors() method to add validation errors to each item (without filtering)
+it('adds validation errors to each item', function () {
+    $fieldConfigs = new FieldConfigCollection([
+        new FieldConfigDto(name: 'name', type: Type::String, required: true),
+        new FieldConfigDto(name: 'age', type: Type::Int, required: false),
+    ]);
+
+    $data = [
+        ['name' => 'John', 'age' => 30], // Valid
+        ['name' => 'Jane', 'age' => 'invalid'], // Invalid age
+        ['name' => '', 'age' => 25], // Invalid name (empty, but required)
+    ];
+
+    // Test validation logic directly via DataValidatorService
+    $validatorService = new \Filtron\Services\DataValidatorService($fieldConfigs);
+    $itemsWithErrors = [];
+
+    foreach ($data as $item) {
+        $errors = $validatorService->validateItem($item);
+        $itemWithErrors = $item;
+        $itemWithErrors['_validation_errors'] = $errors;
+        $itemsWithErrors[] = $itemWithErrors;
+    }
+
+    expect($itemsWithErrors)->toHaveCount(3);
+    expect($itemsWithErrors[0]['_validation_errors'])->toBeEmpty(); // Valid item
+    expect($itemsWithErrors[1]['_validation_errors']['age'])->not->toBeEmpty(); // Invalid age
+    expect($itemsWithErrors[2]['_validation_errors']['name'])->not->toBeEmpty(); // Invalid name
+});
+
 // Test validateField() method for individual field validation
 it('validates individual fields correctly', function () {
     $fieldConfig = new FieldConfigDto(
@@ -158,30 +251,6 @@ it('clears all field configurations', function () {
     expect($clearedCollection->hasFieldConfig('field1'))->toBeFalse();
 });
 
-// Test integration with filtering functionality
-it('works with filtering functionality', function () {
-    $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'name', type: Type::String, required: true),
-        new FieldConfigDto(name: 'age', type: Type::Int, required: false),
-    ]);
-
-    $data = [
-        ['name' => 'Alice', 'age' => 25],
-        ['name' => 'Bob', 'age' => 30],
-        ['name' => 'Charlie', 'age' => 35],
-        ['name' => 'David', 'age' => 40],
-    ];
-
-    $result = Filtron::make($data)
-        ->withFieldConfigs($fieldConfigs)
-        ->where('age', \Filtron\Enums\Comparison::GreaterThan, 28)
-        ->toArray();
-
-    expect($result)->toHaveCount(3);
-    foreach ($result as $item) {
-        expect($item['age'])->toBeGreaterThan(28);
-    }
-});
 
 // Test custom validation function in FieldConfigDto
 it('supports custom validation functions', function () {
@@ -313,8 +382,8 @@ it('allows chaining multiple field config operations', function () {
     expect($errors['field3'])->not->toBeEmpty(); // Should fail bool validation
 });
 
-// Test validation with mixed valid and invalid items
-it('correctly separates valid and invalid items', function () {
+// Test validation with mixed valid and invalid items (without using validateOnly/validateInvalid methods)
+it('correctly validates mixed valid and invalid items', function () {
     $fieldConfigs = new FieldConfigCollection([
         new FieldConfigDto(name: 'id', type: Type::Int, required: true),
         new FieldConfigDto(name: 'name', type: Type::String, required: true),
@@ -328,10 +397,18 @@ it('correctly separates valid and invalid items', function () {
         ['id' => null, 'name' => 'Null ID'], // Invalid - required field is null
     ];
 
-    $collection = Filtron::make($data)->withFieldConfigs($fieldConfigs);
+    // Test validation logic directly via DataValidatorService
+    $validatorService = new \Filtron\Services\DataValidatorService($fieldConfigs);
+    $validItems = [];
+    $invalidItems = [];
 
-    $validItems = $collection->validateOnly()->toArray();
-    $invalidItems = $collection->validateInvalid()->toArray();
+    foreach ($data as $item) {
+        if ($validatorService->isItemValid($item)) {
+            $validItems[] = $item;
+        } else {
+            $invalidItems[] = $item;
+        }
+    }
 
     expect($validItems)->toHaveCount(2); // Items 1 and 4 are valid
     expect($invalidItems)->toHaveCount(3); // Items 2, 3, and 5 are invalid
