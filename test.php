@@ -1,9 +1,9 @@
 <?php
 
 use Filtron\Attributes\MapField;
+use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\Comparison;
 use Filtron\Enums\Type;
-use Filtron\FieldConfig;
 use Filtron\Filtron;
 
 require_once __DIR__.'/vendor/autoload.php';
@@ -15,8 +15,8 @@ class test {
 
     #[MapField( 'productName', required: true )]
     public string $name;
-    
-    
+
+
     #[MapField( 'price', required: true )]
     public string $price;
 }
@@ -29,28 +29,33 @@ try {
     ];
 
     $arrayConfig = [
-        'productId' => new FieldConfig(
+        'productId' => new FieldConfigDto(
             name: 'productId',
-            field: 'id',
             type: Type::Int,
+            required: true
         ),
-        'productName' => new FieldConfig(
+        'productName' => new FieldConfigDto(
             name: 'productName',
-            field: 'name',
             type: Type::String,
-            trim: true,  // Enable trim functionality
+            required: true
         ),
-        'productPrice' => new FieldConfig(
+        'productPrice' => new FieldConfigDto(
             name: 'productPrice',
-            field: 'price',
             type: Type::Float,
+            required: true
         ),
     ];
 
+    // Create FieldConfigCollection with all required field configurations
+    $fieldConfigs = new \Filtron\Collections\FieldConfigCollection([
+        new FieldConfigDto(name: 'id', type: Type::Int, required: true),
+        new FieldConfigDto(name: 'name', type: Type::String, required: true),
+        new FieldConfigDto(name: 'price', type: Type::Float, required: true)
+    ]);
+
     $result = Filtron::make( $data )
-        ->withFieldConfigsNew( $arrayConfig )
-        ->where('productPrice' ,Comparison::Equals, 10.99)
-//        ->mapToClass( test::class )
+        ->withFieldConfigs( $fieldConfigs )
+        ->select('id', 'name', 'price')
         ->toArray()
     ;
 
