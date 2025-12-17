@@ -1,102 +1,184 @@
-# Plan for Removing FieldConfig-Related Tests
+# Detailed Plan for Removing FieldConfig-Related Tests
 
 ## Overview
-This document outlines the plan for removing all tests related to the deprecated `FieldConfig` class from the Filtron codebase, while keeping the core functionality intact for now.
+This document outlines the comprehensive plan for removing all tests related to the deprecated `FieldConfig` class from the Filtron codebase. The `FieldConfig` class has been marked as deprecated and replaced by `FieldConfigDto`, so we need to remove or update all tests that rely on the old class.
 
-## Current State Analysis
-- The `FieldConfig` class (src/FieldConfig.php) is marked as deprecated
-- Multiple test files currently test the FieldConfig functionality
-- The tests cover various aspects of the FieldConfig class including:
-  - Basic functionality and creation
-  - External data loading features
-  - Batch loading capabilities
-  - Integration with other components
-
-## Test Files to Remove or Update
+## Complete List of Test Files Using FieldConfig
 
 ### Direct FieldConfig Tests
 1. `tests/Unit/FieldConfigTest.php` - Direct tests for the FieldConfig class
-2. `tests/Unit/FieldConfigCreationTest.php` - Tests for FieldConfig creation
+2. `tests/Unit/FieldConfigCreationTest.php` - Tests for FieldConfig creation methods
 
-### FieldConfig Usage Tests
-3. `tests/Unit/FiltronWithFieldConfigsTest.php` - Various FieldConfig usage tests
-4. `tests/Unit/FiltronLazyLoadingTest.php` - External field loading tests using FieldConfig
+### Unit Tests Using FieldConfig
+3. `tests/Unit/FiltronWithFieldConfigsTest.php` - Tests for withFieldConfigs method using FieldConfig
+4. `tests/Unit/FiltronLazyLoadingTest.php` - Tests for lazy loading functionality using FieldConfig
 5. `tests/Unit/FiltronFieldConfigIntegrationTest.php` - Integration tests with field configs
-6. `tests/Unit/BatchLoadingImplementationTest.php` - Batch loading tests using FieldConfig
+6. `tests/Unit/BatchLoadingImplementationTest.php` - Batch loading implementation tests using FieldConfig
+7. `tests/Unit/FieldDataLoaderInterfaceBatchTest.php` - Batch loading tests with FieldConfig
 
-### Feature-Specific Tests Using FieldConfig
-7. `tests/Integration/BatchLoadingWorkflowTest.php` - Integration test for batch loading with FieldConfig
-8. `tests/Integration/MixedFieldScenariosTest.php` - Mixed field scenario tests using FieldConfig
-9. `tests/Integration/ExternalDataSourcesIntegrationTest.php` - External data integration tests with FieldConfig
-10. `tests/Integration/MixedFieldFilterOptimizationTest.php` - Mixed field filter tests using FieldConfig
+### Integration Tests Using FieldConfig
+8. `tests/Integration/BatchLoadingWorkflowTest.php` - Integration test for batch loading workflow with FieldConfig
+9. `tests/Integration/MixedFieldScenariosTest.php` - Mixed field scenarios using FieldConfig
+10. `tests/Integration/ExternalDataSourcesIntegrationTest.php` - External data sources integration with FieldConfig
+11. `tests/Integration/MixedFieldFilterOptimizationTest.php` - Filter optimization tests using FieldConfig
+12. `tests/Integration/FieldConfigSystemIntegrationTest.php` - Integration tests for the FieldConfig system (Note: This file uses FieldConfigDto, not FieldConfig)
 
-### Support Component Tests Using FieldConfig
-11. `tests/Support/ValueExtractorFieldConfigTest.php` - Value extractor tests with FieldConfig
-12. `tests/Support/ValueExtractorErrorStrategyTest.php` - Error strategy tests using FieldConfig
-13. `tests/Support/ValueExtractorTypeValidationTest.php` - Type validation tests with FieldConfig
-14. `tests/Support/ValueExtractorBatchLoadingTest.php` - Batch loading tests using FieldConfig
+### Support Tests Using FieldConfig
+13. `tests/Support/ValueExtractorFieldConfigTest.php` - Value extractor functionality with FieldConfig
+14. `tests/Support/ValueExtractorErrorStrategyTest.php` - Error strategy tests using FieldConfig
+15. `tests/Support/ValueExtractorTypeValidationTest.php` - Type validation tests with FieldConfig
+16. `tests/Support/ValueExtractorBatchLoadingTest.php` - Batch loading tests using FieldConfig
+17. `tests/Support/ValueExtractorBackwardCompatibilityTest.php` - Backward compatibility tests with FieldConfig
 
 ### Method-Specific Tests Using FieldConfig
-15. `tests/Methods/MapToDynamicTest.php` - Tests for dynamic mapping with FieldConfig
+18. `tests/Methods/MapToDynamicTest.php` - Tests for mapToDynamic method using FieldConfig
 
 ### Performance Tests Using FieldConfig
-16. `tests/Performance/BatchLoadingPerformanceTest.php` - Performance tests with FieldConfig
+19. `tests/Performance/BatchLoadingPerformanceTest.php` - Performance tests for batch loading with FieldConfig
+20. `tests/Performance/FieldConfigPerformanceTest.php` - Performance tests specifically for FieldConfig system (Note: This file uses FieldConfigDto, not FieldConfig)
 
-### Other Test Files
-17. `tests/Unit/FieldDataLoaderInterfaceBatchTest.php` - Field config in batch loading
-18. `test.php` - Usage in test array config (may need to be updated rather than removed)
+### Mock Data Tests Using FieldConfig
+21. `tests/MockData/Realistic/RealisticMockLoadersTest.php` - Realistic mock loader tests with FieldConfig
+22. `tests/MockData/Simple/SimpleMockLoadersTest.php` - Simple mock loader tests with FieldConfig
 
-## Migration Strategy
+### Other Files Using FieldConfig
+23. `test.php` - Main test file using FieldConfig
+24. `src/Serializer/ArrayDeserializer.php` - Array deserializer using FieldConfig
+25. `src/Serializer/ObjectDeserializer.php` - Object deserializer using FieldConfig
+26. `src/Serializer/DeserializerData.php` - Deserializer data using FieldConfig
+27. `src/Support/FieldDataLoaderContext.php` - Field data loader context using FieldConfig
+28. `src/Support/FilterGroupBuilder.php` - Filter group builder using FieldConfig
+29. `src/Support/ValueExtractor.php` - Value extractor using FieldConfig
+30. `src/Collections/FieldConfigCollection.php` - Field configuration collection using FieldConfig
 
-### Phase 1: Identify Critical Tests to Convert
-1. Determine which tests verify core functionality vs. FieldConfig-specific functionality
-2. Focus on preserving the core functionality tests by converting them to use new approach
-3. Identify tests that can be safely removed as they specifically test deprecated features
+## Categorization and Action Plan
 
-### Phase 2: Update Test Dependencies
-1. Update tests that can be converted to use new FieldConfigDto approach
-2. Remove or refactor tests that specifically test the deprecated external loading features
+### Remove Completely (Deprecated Functionality Tests)
+These files test the deprecated FieldConfig class and its functionality directly:
+- `tests/Unit/FieldConfigTest.php` - Remove completely
+- `tests/Unit/FieldConfigCreationTest.php` - Remove completely
 
-### Phase 3: Clean Up
-1. Remove test files that are no longer needed
-2. Update any remaining references to FieldConfig in tests
+### Convert to Use FieldConfigDto (Core Functionality Tests)
+These files test core functionality but use the deprecated FieldConfig - convert to use FieldConfigDto:
+- `tests/Unit/FiltronWithFieldConfigsTest.php` - Convert FieldConfig usages to FieldConfigDto
+- `tests/Unit/FiltronLazyLoadingTest.php` - Convert FieldConfig usages to FieldConfigDto
+- `tests/Unit/FiltronFieldConfigIntegrationTest.php` - Convert FieldConfig usages to FieldConfigDto
+- `tests/Unit/BatchLoadingImplementationTest.php` - Convert FieldConfig usages to FieldConfigDto
+- `tests/Unit/FieldDataLoaderInterfaceBatchTest.php` - Convert FieldConfig usages to FieldConfigDto
 
-## Detailed Steps
+### Convert Integration Tests
+- `tests/Integration/BatchLoadingWorkflowTest.php` - Convert FieldConfig usages to FieldConfigDto
+- `tests/Integration/MixedFieldScenariosTest.php` - Convert FieldConfig usages to FieldConfigDto
+- `tests/Integration/ExternalDataSourcesIntegrationTest.php` - Convert FieldConfig usages to FieldConfigDto
+- `tests/Integration/MixedFieldFilterOptimizationTest.php` - Convert FieldConfig usages to FieldConfigDto
 
-### For Unit Tests
-1. Remove `tests/Unit/FieldConfigTest.php` and `tests/Unit/FieldConfigCreationTest.php` (direct tests of deprecated class)
-2. Update other unit tests to work with new configuration approach if they test core functionality
+### Convert Support Tests
+- `tests/Support/ValueExtractorFieldConfigTest.php` - Convert FieldConfig usages to FieldConfigDto
+- `tests/Support/ValueExtractorErrorStrategyTest.php` - Convert FieldConfig usages to FieldConfigDto
+- `tests/Support/ValueExtractorTypeValidationTest.php` - Convert FieldConfig usages to FieldConfigDto
+- `tests/Support/ValueExtractorBatchLoadingTest.php` - Convert FieldConfig usages to FieldConfigDto
+- `tests/Support/ValueExtractorBackwardCompatibilityTest.php` - Convert FieldConfig usages to FieldConfigDto
 
-### For Integration Tests
-1. Evaluate each integration test to see if it can be converted to test equivalent functionality with new approach
-2. Remove tests that only verify FieldConfig-specific behavior
+### Convert Method Tests
+- `tests/Methods/MapToDynamicTest.php` - Convert FieldConfig usages to FieldConfigDto
 
-### For Support Tests
-1. Convert `tests/Support/ValueExtractorFieldConfigTest.php` to test ValueExtractor with new approach
-2. Update other ValueExtractor tests to reflect new configuration system
+### Convert Performance Tests
+- `tests/Performance/BatchLoadingPerformanceTest.php` - Convert FieldConfig usages to FieldConfigDto
 
-### For Other Test Files
-1. Update `test.php` to remove FieldConfig usage
-2. Consider if other test files need to be updated rather than removed
+### Convert Mock Tests
+- `tests/MockData/Realistic/RealisticMockLoadersTest.php` - Convert FieldConfig usages to FieldConfigDto
+- `tests/MockData/Simple/SimpleMockLoadersTest.php` - Convert FieldConfig usages to FieldConfigDto
 
-## Risks and Considerations
+### Update Other Files
+- `test.php` - Update to use FieldConfigDto instead of FieldConfig
+- Update source files that reference FieldConfig to use FieldConfigDto
 
-1. **Coverage Loss**: Ensure core functionality is still covered by tests after FieldConfig tests are removed
-2. **Functionality Verification**: Some tests may verify important functionality that needs to be preserved in new form
-3. **Regression Prevention**: Maintain sufficient test coverage to prevent regressions
+## Detailed Implementation Steps
 
-## Implementation Sequence
+### Phase 1: Preparation and Analysis
+1. Analyze each test file to understand what specific functionality is being tested
+2. Identify which tests verify core functionality versus deprecated FieldConfig-specific behavior
+3. Make a backup of the current state before making changes
 
-1. First, analyze each test file to determine if it can be converted or should be removed
-2. Preserve core functionality tests by converting them to new approach
-3. Remove tests that only verify deprecated FieldConfig-specific features
-4. Update any remaining test references to FieldConfig
-5. Run test suite to ensure coverage is maintained
+### Phase 2: Update Source Files
+1. Update `src/Serializer/ArrayDeserializer.php` to use FieldConfigDto instead of FieldConfig
+2. Update `src/Serializer/ObjectDeserializer.php` to use FieldConfigDto instead of FieldConfig
+3. Update `src/Serializer/DeserializerData.php` to use FieldConfigDto instead of FieldConfig
+4. Update `src/Support/FieldDataLoaderContext.php` to use FieldConfigDto instead of FieldConfig
+5. Update `src/Support/FilterGroupBuilder.php` to use FieldConfigDto instead of FieldConfig
+6. Update `src/Support/ValueExtractor.php` to use FieldConfigDto instead of FieldConfig
+7. Update `src/Collections/FieldConfigCollection.php` to use FieldConfigDto instead of FieldConfig
+
+### Phase 3: Update Test Files with Core Functionality
+1. Update `tests/Unit/FiltronWithFieldConfigsTest.php` to use FieldConfigDto
+2. Update `tests/Unit/FiltronLazyLoadingTest.php` to use FieldConfigDto
+3. Update `tests/Unit/FiltronFieldConfigIntegrationTest.php` to use FieldConfigDto
+4. Update `tests/Unit/BatchLoadingImplementationTest.php` to use FieldConfigDto
+5. Update `tests/Unit/FieldDataLoaderInterfaceBatchTest.php` to use FieldConfigDto
+
+### Phase 4: Update Integration Tests
+1. Update `tests/Integration/BatchLoadingWorkflowTest.php` to use FieldConfigDto
+2. Update `tests/Integration/MixedFieldScenariosTest.php` to use FieldConfigDto
+3. Update `tests/Integration/ExternalDataSourcesIntegrationTest.php` to use FieldConfigDto
+4. Update `tests/Integration/MixedFieldFilterOptimizationTest.php` to use FieldConfigDto
+
+### Phase 5: Update Support Tests
+1. Update `tests/Support/ValueExtractorFieldConfigTest.php` to use FieldConfigDto
+2. Update `tests/Support/ValueExtractorErrorStrategyTest.php` to use FieldConfigDto
+3. Update `tests/Support/ValueExtractorTypeValidationTest.php` to use FieldConfigDto
+4. Update `tests/Support/ValueExtractorBatchLoadingTest.php` to use FieldConfigDto
+5. Update `tests/Support/ValueExtractorBackwardCompatibilityTest.php` to use FieldConfigDto
+
+### Phase 6: Update Method and Performance Tests
+1. Update `tests/Methods/MapToDynamicTest.php` to use FieldConfigDto
+2. Update `tests/Performance/BatchLoadingPerformanceTest.php` to use FieldConfigDto
+
+### Phase 7: Update Mock Tests and Utility Files
+1. Update `tests/MockData/Realistic/RealisticMockLoadersTest.php` to use FieldConfigDto
+2. Update `tests/MockData/Simple/SimpleMockLoadersTest.php` to use FieldConfigDto
+3. Update `test.php` to use FieldConfigDto
+
+### Phase 8: Remove Purely Deprecated Test Files
+1. Remove `tests/Unit/FieldConfigTest.php`
+2. Remove `tests/Unit/FieldConfigCreationTest.php`
+
+### Phase 9: Verification and Testing
+1. Run the test suite to ensure all changes work correctly
+2. Verify that core functionality remains intact
+3. Check that no functionality is lost in the conversion process
+4. Update any additional test files that may fail due to the changes
+
+## Risks and Mitigation Strategies
+
+### Risk: Loss of Test Coverage
+- **Mitigation**: Carefully analyze each test to determine if it tests core functionality that should be preserved with the new FieldConfigDto
+- **Action**: For each test that verifies core functionality, ensure the conversion maintains that coverage
+
+### Risk: Breaking Existing Functionality
+- **Mitigation**: Run the complete test suite after each phase to catch regressions early
+- **Action**: Maintain backward compatibility where possible during transition
+
+### Risk: Complex Conversions
+- **Mitigation**: Some conversions might be complex due to differences between FieldConfig and FieldConfigDto
+- **Action**: Thoroughly understand both classes before attempting conversions
+
+### Risk: Performance Implications
+- **Mitigation**: Monitor performance tests to ensure FieldConfigDto doesn't introduce performance issues
+- **Action**: Compare performance before and after the conversion
 
 ## Success Criteria
 
-- All FieldConfig-specific tests removed or converted
-- Core functionality still covered by tests
-- Test suite passes after changes
-- No reduction in overall test coverage that would impact quality
-- All remaining tests use new configuration approach
+1. All deprecated FieldConfig usages in tests are removed or converted to FieldConfigDto
+2. Core functionality remains fully tested and operational
+3. Test suite passes completely after all changes are made
+4. Codebase no longer has references to the deprecated FieldConfig class
+5. All new references use FieldConfigDto instead of FieldConfig
+6. No functionality is lost during the conversion process
+7. Performance remains consistent or improves compared to the old implementation
+
+## Post-Implementation Steps
+
+1. Remove the deprecated FieldConfig class entirely from the codebase once all references are updated
+2. Update documentation to reflect the removal of FieldConfig and the use of FieldConfigDto
+3. Update any examples or tutorials that might reference the deprecated class
+4. Consider refactoring the FieldConfigCollection class to work exclusively with FieldConfigDto
