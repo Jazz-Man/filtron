@@ -66,6 +66,28 @@ foreach ($invalidItems as $item) {
     }
 }
 
+// Example of filtering with trait methods
+echo "\nProducts with price greater than 15:\n";
+$expensiveProducts = $collection
+    ->validateOnly()
+    ->whereGreaterThan('price', 15)
+    ->toArray();
+
+foreach ($expensiveProducts as $item) {
+    echo "  - Name: {$item['name']}, Price: \${$item['price']}\n";
+}
+
+// Example using whereEquals
+echo "\nProducts with in_stock equal to true:\n";
+$inStockProducts = $collection
+    ->validateOnly()
+    ->whereEquals('in_stock', true)
+    ->toArray();
+
+foreach ($inStockProducts as $item) {
+    echo "  - Name: {$item['name']}, In Stock: " . var_export($item['in_stock'], true) . "\n";
+}
+
 // Test that the result matches our expectations
 // Product A (valid), Product B (valid), and Product D (valid because in_stock is nullable) = 3 valid
 // Product with empty name and negative price = 1 invalid
