@@ -1,14 +1,14 @@
 <?php
 
-require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__.'/../vendor/autoload.php';
 
-use Filtron\Filtron;
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\Type;
-use Filtron\Enums\Comparison;
+use Filtron\Filtron;
+use Filtron\Support\TypeValidator;
 
-echo "=== Advanced FieldConfigDto Validation Example ===\n\n";
+dump( "=== Advanced FieldConfigDto Validation Example ===\n" );
 
 // Sample data with more complex validation requirements
 $products = [
@@ -20,26 +20,34 @@ $products = [
 ];
 
 // Define field configurations with custom validators
-$fieldConfigs = new FieldConfigCollection([
+$fieldConfigs = new FieldConfigCollection( [
     new FieldConfigDto(
         name: 'id',
         type: Type::Int,
-        required: true
+        required: true,
+        validator: static fn ( $value ) => TypeValidator::isInt( $value ) ? true : 'ID must be an integer'
     ),
     new FieldConfigDto(
         name: 'name',
         type: Type::String,
         required: true,
-        validator: function($value) {
-            if (empty(trim($value))) {
+        validator: static function ( $value ) {
+            if ( ! TypeValidator::isString( $value ) ) {
+                return 'Product name must be a string';
+            }
+
+            if ( empty( trim( $value ) ) ) {
                 return 'Product name cannot be empty';
             }
-            if (strlen($value) < 2) {
+
+            if ( strlen( $value ) < 2 ) {
                 return 'Product name must be at least 2 characters';
             }
-            if (strlen($value) > 100) {
+
+            if ( strlen( $value ) > 100 ) {
                 return 'Product name cannot exceed 100 characters';
             }
+
             return true;
         }
     ),
@@ -47,13 +55,19 @@ $fieldConfigs = new FieldConfigCollection([
         name: 'price',
         type: Type::Float,
         required: true,
-        validator: function($value) {
-            if ($value < 0) {
+        validator: static function ( $value ) {
+            if ( ! TypeValidator::isFloat( $value ) ) {
+                return 'Price must be a valid float';
+            }
+
+            if ( 0 > $value ) {
                 return 'Price cannot be negative';
             }
-            if ($value > 10000) {
+
+            if ( 10000 < $value ) {
                 return 'Price cannot exceed $10,000';
             }
+
             return true;
         }
     ),
@@ -61,36 +75,45 @@ $fieldConfigs = new FieldConfigCollection([
         name: 'category',
         type: Type::String,
         required: true,
-        validator: fn($value) => in_array($value, ['Electronics', 'Clothing', 'Education', 'Home', 'Sports'])
-            ? true : 'Invalid category: must be one of Electronics, Clothing, Education, Home, or Sports'
+        validator: static function ( $value ) {
+            if ( ! TypeValidator::isString( $value ) ) {
+                return 'Category must be a string';
+            }
+
+            return TypeValidator::inArray( $value, ['Electronics', 'Clothing', 'Education', 'Home', 'Sports'] )
+                ? true : 'Invalid category: must be one of Electronics, Clothing, Education, Home, or Sports';
+        }
     ),
     new FieldConfigDto(
         name: 'in_stock',
         type: Type::Bool,
         required: false,
-        isNullable: true // in_stock can be null
+        isNullable: true, // in_stock can be null
+        validator: static fn ( $value ) => null === $value || TypeValidator::isBool( $value ) ? true : 'In stock must be a boolean or null'
     ),
-]);
+] );
 
-$collection = Filtron::make($products)
-    ->withFieldConfigs($fieldConfigs);
+$collection = Filtron::make( $products )
+    ->withFieldConfigs( $fieldConfigs )
+;
 
-echo "Total products: " . count($products) . "\n";
+dump( 'Total products: '.count( $products ) );
 
 // Get only valid items
 $validProducts = $collection->validateOnly()->toArray();
-echo "Valid products: " . count($validProducts) . "\n";
+dump( 'Valid products: '.count( $validProducts ) );
 
 // Get invalid items with their errors
 $invalidItems = $collection->validateInvalid()->toArray();
-echo "Invalid products: " . count($invalidItems) . "\n";
+dump( 'Invalid products: '.count( $invalidItems ) );
 
 // Display validation errors for invalid items
-foreach ($invalidItems as $item) {
-    if (isset($item['_validation_errors'])) {
-        echo "Item ID: " . $item['id'] . "\n";
-        foreach ($item['_validation_errors'] as $field => $errors) {
-            echo "  Field '$field': " . implode(', ', $errors) . "\n";
+foreach ( $invalidItems as $item ) {
+    if ( isset( $item['_validation_errors'] ) ) {
+        dump( 'Item ID: '.$item['id'] );
+
+        foreach ( $item['_validation_errors'] as $field => $errors ) {
+            dump( "  Field '{$field}': ".implode( ', ', $errors ) );
         }
     }
 }
@@ -98,12 +121,14 @@ foreach ($invalidItems as $item) {
 // Example of filtering valid items by price
 $expensiveValidProducts = $collection
     ->validateOnly()
-    ->whereGreaterThan('price', 500)
-    ->toArray();
+    ->whereGreaterThan( 'price', 500 )
+    ->toArray()
+;
 
-echo "\nExpensive valid products (>$500): " . count($expensiveValidProducts) . "\n";
-foreach ($expensiveValidProducts as $product) {
-    echo "- {$product['name']}: \${$product['price']}\n";
+dump( "\nExpensive valid products (>$500): ".count( $expensiveValidProducts ) );
+
+foreach ( $expensiveValidProducts as $product ) {
+    dump( "- {$product['name']}: \${$product['price']}" );
 }
 
-echo "\n";
+dump( "\n" );
