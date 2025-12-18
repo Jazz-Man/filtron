@@ -6,7 +6,6 @@ namespace Filtron\Support;
 
 use Exception;
 use Filtron\Dto\FieldConfigDto;
-use Filtron\Enums\ErrorStrategy;
 use Filtron\Enums\Type;
 use Filtron\Exceptions\QueryException;
 
