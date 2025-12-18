@@ -6,8 +6,9 @@ use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\Type;
 use Filtron\Filtron;
+use Filtron\Support\TypeValidator;
 
-echo "=== FieldConfigDto with Filtering Example ===\n\n";
+dump("=== FieldConfigDto with Filtering Example ===\n");
 
 // Sample user data with various validation criteria
 $users = [
