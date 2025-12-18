@@ -2,11 +2,11 @@
 
 ## Executive Summary
 
-Based on the architectural discussion with Jan, we're focusing on a minimalist MVP approach. This plan outlines a Proof of Concept (POC) implementation of the FieldConfig system, focusing only on essential validation functionality without complex abstractions. The goal is to validate the fields-first concept while keeping implementation as simple as possible.
+Based on the architectural discussion with Jan, we're focusing on a minimalist MVP approach. This plan outlines a Proof of Concept (POC) implementation of the FieldConfigDto system, focusing only on essential validation functionality without complex abstractions. The goal is to validate the fields-first concept while keeping implementation as simple as possible.
 
 ## Core Components
 
-1. **FieldConfig** - Simple base class for field configuration (immutable)
+1. **FieldConfigDto** - Simple base class for field configuration (immutable)
 2. **Type System** - Using existing Type enum without extensions
 3. **Callable Validation** - Simple callable-based validation per field
 4. **Error Reporting** - Basic error collection through getErrors() method
@@ -16,7 +16,7 @@ Based on the architectural discussion with Jan, we're focusing on a minimalist M
 
 ```
 1. Field Definition (simple constructor API)
-   $fieldConfig = new FieldConfig(...);
+   $fieldConfig = new FieldConfigDto(...);
 
 2. Direct Data Validation 
    Data -> Callable Validation -> Boolean result + Error messages
@@ -30,9 +30,9 @@ Based on the architectural discussion with Jan, we're focusing on a minimalist M
 
 ## Implementation Approach
 
-### Step 1: Simple FieldConfig Class
+### Step 1: Simple FieldConfigDto Class
 
-- Create `FieldConfig` class with minimal properties:
+- Create `FieldConfigDto` class with minimal properties:
   - `name` (string) - Field identifier
   - `type` (?Type enum) - Data type specification (nullable)
   - `validator` (?callable) - Optional custom validation function
@@ -74,15 +74,15 @@ Based on the architectural discussion with Jan, we're focusing on a minimalist M
 
 ### Step 6: Testing
 
-- Unit tests for FieldConfig basic functionality
+- Unit tests for FieldConfigDto basic functionality
 - Tests for nullable behavior
 - Integration tests with filtering
 
 ## Example Implementation
 
-### FieldConfig Class Definition
+### FieldConfigDto Class Definition
 ```php
-readonly class FieldConfig 
+readonly class FieldConfigDto 
 {
     public function __construct(
         public string $name,
@@ -148,7 +148,7 @@ readonly class FieldConfig
 
 ```php
 // Text field with validation
-$titleField = new FieldConfig(
+$titleField = new FieldConfigDto(
     name: 'title',
     type: Type::String,
     validator: fn($value) => strlen($value) <= 100 ? true : 'Title must not exceed 100 characters',
@@ -156,7 +156,7 @@ $titleField = new FieldConfig(
 );
 
 // Nullable price field
-$priceField = new FieldConfig(
+$priceField = new FieldConfigDto(
     name: 'price',
     type: Type::Float,
     validator: fn($value) => $value >= 0 ? true : 'Price must be non-negative',
@@ -165,7 +165,7 @@ $priceField = new FieldConfig(
 );
 
 // Status field with enum validation
-$statusField = new FieldConfig(
+$statusField = new FieldConfigDto(
     name: 'status',
     type: Type::String,
     validator: fn($value) => in_array($value, ['active', 'inactive', 'pending']) 
@@ -204,7 +204,7 @@ $result = Filtron::create($data)
 
 ## Next Steps
 
-1. Create a simple POC implementation of FieldConfig
+1. Create a simple POC implementation of FieldConfigDto
 2. Test basic validation functionality
 3. Implement nullable support with clear rules
 4. Integrate with Filtron core for filtering
