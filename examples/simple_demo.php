@@ -8,8 +8,9 @@ use Filtron\Filtron;
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\Type;
+use Filtron\Support\TypeValidator;
 
-echo "=== Simple FieldConfigDto Demo ===\n\n";
+dump("=== Simple FieldConfigDto Demo ===\n");
 
 // Simple data to test with
 $data = [
@@ -25,13 +26,13 @@ $fieldConfigs = new FieldConfigCollection([
         name: 'name',
         type: Type::String,
         required: true,
-        validator: fn($value) => !empty(trim($value)) ? true : 'Name cannot be empty'
+        validator: fn($value) => TypeValidator::isString($value) && !empty(trim($value)) ? true : 'Name must be a string and cannot be empty'
     ),
     new FieldConfigDto(
         name: 'price',
         type: Type::Float,
         required: true,
-        validator: fn($value) => $value >= 0 ? true : 'Price must be non-negative'
+        validator: fn($value) => TypeValidator::isFloat($value) && $value >= 0 ? true : 'Price must be a float and non-negative'
     ),
     new FieldConfigDto(
         name: 'in_stock',
@@ -47,45 +48,45 @@ $collection = Filtron::make($data)->withFieldConfigs($fieldConfigs);
 $validItems = $collection->validateOnly()->toArray();
 $invalidItems = $collection->validateInvalid()->toArray();
 
-echo "Original items: " . count($data) . "\n";
-echo "Valid items: " . count($validItems) . "\n";
-echo "Invalid items: " . count($invalidItems) . "\n";
+dump("Original items: " . count($data));
+dump("Valid items: " . count($validItems));
+dump("Invalid items: " . count($invalidItems));
 
-echo "\nValid items:\n";
+dump("\nValid items:");
 foreach ($validItems as $item) {
-    echo "  - Name: {$item['name']}, Price: \${$item['price']}, In Stock: " . var_export($item['in_stock'], true) . "\n";
+    dump("  - Name: {$item['name']}, Price: \${$item['price']}, In Stock: " . var_export($item['in_stock'], true));
 }
 
-echo "\nInvalid items:\n";
+dump("\nInvalid items:");
 foreach ($invalidItems as $item) {
-    echo "  - Name: {$item['name']}, Price: \${$item['price']}, In Stock: " . var_export($item['in_stock'], true) . "\n";
+    dump("  - Name: {$item['name']}, Price: \${$item['price']}, In Stock: " . var_export($item['in_stock'], true));
     if (isset($item['_validation_errors'])) {
         foreach ($item['_validation_errors'] as $field => $errors) {
-            echo "    Error in {$field}: " . implode(', ', $errors) . "\n";
+            dump("    Error in {$field}: " . implode(', ', $errors));
         }
     }
 }
 
 // Example of filtering with trait methods
-echo "\nProducts with price greater than 15:\n";
+dump("\nProducts with price greater than 15:");
 $expensiveProducts = $collection
     ->validateOnly()
     ->whereGreaterThan('price', 15)
     ->toArray();
 
 foreach ($expensiveProducts as $item) {
-    echo "  - Name: {$item['name']}, Price: \${$item['price']}\n";
+    dump("  - Name: {$item['name']}, Price: \${$item['price']}");
 }
 
 // Example using whereEquals
-echo "\nProducts with in_stock equal to true:\n";
+dump("\nProducts with in_stock equal to true:");
 $inStockProducts = $collection
     ->validateOnly()
     ->whereEquals('in_stock', true)
     ->toArray();
 
 foreach ($inStockProducts as $item) {
-    echo "  - Name: {$item['name']}, In Stock: " . var_export($item['in_stock'], true) . "\n";
+    dump("  - Name: {$item['name']}, In Stock: " . var_export($item['in_stock'], true));
 }
 
 // Test that the result matches our expectations
