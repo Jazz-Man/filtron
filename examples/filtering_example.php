@@ -1,12 +1,11 @@
 <?php
 
-require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__.'/../vendor/autoload.php';
 
-use Filtron\Filtron;
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\Type;
-use Filtron\Enums\Comparison;
+use Filtron\Filtron;
 
 echo "=== FieldConfigDto with Filtering Example ===\n\n";
 
@@ -21,7 +20,7 @@ $users = [
 ];
 
 // Define field configurations
-$fieldConfigs = new FieldConfigCollection([
+$fieldConfigs = new FieldConfigCollection( [
     new FieldConfigDto(
         name: 'id',
         type: Type::Int,
@@ -31,19 +30,23 @@ $fieldConfigs = new FieldConfigCollection([
         name: 'username',
         type: Type::String,
         required: true,
-        validator: function($value) {
-            if (empty(trim($value))) {
+        validator: static function ( $value ) {
+            if ( empty( trim( $value ) ) ) {
                 return 'Username cannot be empty';
             }
-            if (strlen($value) < 3) {
+
+            if ( strlen( $value ) < 3 ) {
                 return 'Username must be at least 3 characters';
             }
-            if (strlen($value) > 20) {
+
+            if ( strlen( $value ) > 20 ) {
                 return 'Username cannot exceed 20 characters';
             }
-            if (!preg_match('/^[a-zA-Z0-9_]+$/', $value)) {
+
+            if ( ! preg_match( '/^[a-zA-Z0-9_]+$/', $value ) ) {
                 return 'Username can only contain letters, numbers, and underscores';
             }
+
             return true;
         }
     ),
@@ -51,71 +54,77 @@ $fieldConfigs = new FieldConfigCollection([
         name: 'email',
         type: Type::String,
         required: true,
-        validator: fn($value) => filter_var($value, FILTER_VALIDATE_EMAIL) !== false ? true : 'Invalid email format'
+        validator: static fn ( $value ) => filter_var( $value, FILTER_VALIDATE_EMAIL ) !== false ? true : 'Invalid email format'
     ),
     new FieldConfigDto(
         name: 'age',
         type: Type::Int,
         required: false,
         isNullable: true,
-        validator: fn($value) => $value === null || ($value >= 13 && $value <= 120) ? true : 'Age must be between 13 and 120'
+        validator: static fn ( $value ) => null === $value || ( 13 <= $value && 120 >= $value ) ? true : 'Age must be between 13 and 120'
     ),
     new FieldConfigDto(
         name: 'status',
         type: Type::String,
         required: true,
-        validator: fn($value) => in_array($value, ['active', 'inactive', 'pending']) ? true : 'Status must be active, inactive, or pending'
+        validator: static fn ( $value ) => in_array( $value, ['active', 'inactive', 'pending'], true ) ? true : 'Status must be active, inactive, or pending'
     ),
     new FieldConfigDto(
         name: 'score',
         type: Type::Int,
         required: true,
-        validator: fn($value) => $value >= 0 && $value <= 100 ? true : 'Score must be between 0 and 100'
+        validator: static fn ( $value ) => 0 <= $value && 100 >= $value ? true : 'Score must be between 0 and 100'
     ),
-]);
+] );
 
-$collection = Filtron::make($users)
-    ->withFieldConfigs($fieldConfigs);
+$collection = Filtron::make( $users )
+    ->withFieldConfigs( $fieldConfigs )
+;
 
-echo "Total users: " . count($users) . "\n";
+echo 'Total users: '.count( $users )."\n";
 
 // Validate and filter users
 $validUsers = $collection->validateOnly()->toArray();
-echo "Valid users: " . count($validUsers) . "\n";
+echo 'Valid users: '.count( $validUsers )."\n";
 
 // Filter active users with high scores
 $activeHighScorers = $collection
     ->validateOnly()
-    ->whereEquals('status', 'active')
-    ->whereGreaterThan('score', 80)
-    ->orderBy('score', 'desc')
-    ->toArray();
+    ->whereEquals( 'status', 'active' )
+    ->whereGreaterThan( 'score', 80 )
+    ->orderBy( 'score', 'desc' )
+    ->toArray()
+;
 
 echo "\nActive users with scores > 80:\n";
-foreach ($activeHighScorers as $user) {
+
+foreach ( $activeHighScorers as $user ) {
     echo "- {$user['username']} (ID: {$user['id']}, Score: {$user['score']})\n";
 }
 
 // Show users with validation errors
 $invalidUsers = $collection->validateInvalid()->toArray();
-echo "\nUsers with validation errors: " . count($invalidUsers) . "\n";
+echo "\nUsers with validation errors: ".count( $invalidUsers )."\n";
 
-foreach ($invalidUsers as $user) {
+foreach ( $invalidUsers as $user ) {
     echo "User ID {$user['id']} (Username: {$user['username']}):\n";
-    foreach ($user['_validation_errors'] as $field => $errors) {
-        echo "  {$field}: " . implode(', ', $errors) . "\n";
+
+    foreach ( $user['_validation_errors'] as $field => $errors ) {
+        echo "  {$field}: ".implode( ', ', $errors )."\n";
     }
 }
 
 // Example of using select with field configurations
 $filteredData = $collection
     ->validateOnly()
-    ->whereEquals('status', 'active')
-    ->select('username', 'email', 'score')
-    ->toArray();
+    ->whereEquals( 'status', 'active' )
+    ->select( 'username', 'email', 'score' )
+    ->toArray()
+;
 
 echo "\nSelected fields for active users:\n";
-foreach ($filteredData as $user) {
+
+foreach ( $filteredData as $user ) {
     echo "- {$user['username']}, {$user['email']}, Score: {$user['score']}\n";
 }
 
@@ -123,30 +132,33 @@ foreach ($filteredData as $user) {
 echo "\nUsers with scores between 80 and 90:\n";
 $between80And90 = $collection
     ->validateOnly()
-    ->whereBetween('score', 80, 90)
-    ->toArray();
+    ->whereBetween( 'score', 80, 90 )
+    ->toArray()
+;
 
-foreach ($between80And90 as $user) {
+foreach ( $between80And90 as $user ) {
     echo "- {$user['username']}, Score: {$user['score']}\n";
 }
 
 echo "\nUsers with scores NOT in the 70-80 range:\n";
 $notBetween70And80 = $collection
     ->validateOnly()
-    ->whereNotBetween('score', 70, 80)
-    ->toArray();
+    ->whereNotBetween( 'score', 70, 80 )
+    ->toArray()
+;
 
-foreach ($notBetween70And80 as $user) {
+foreach ( $notBetween70And80 as $user ) {
     echo "- {$user['username']}, Score: {$user['score']}\n";
 }
 
 echo "\nUsers with status NOT equal to 'active':\n";
 $notActiveUsers = $collection
     ->validateOnly()
-    ->whereNotEquals('status', 'active')
-    ->toArray();
+    ->whereNotEquals( 'status', 'active' )
+    ->toArray()
+;
 
-foreach ($notActiveUsers as $user) {
+foreach ( $notActiveUsers as $user ) {
     echo "- {$user['username']}, Status: {$user['status']}\n";
 }
 
