@@ -5,7 +5,6 @@ declare( strict_types=1 );
 namespace Filtron\Serializer;
 
 use Filtron\Attributes\MapField;
-use Filtron\Enums\ErrorStrategy;
 use Filtron\Enums\Type;
 use Filtron\Exceptions\DeserializationException;
 use Filtron\Exceptions\InvalidArgument;
@@ -50,21 +49,13 @@ final class JsonDeserializer {
             /** @var MapField $mapField */
             $mapField = $attributes[0]->newInstance();
 
-            try {
-                $value = self::extractValue(
-                    data: $data,
-                    mapField: $mapField,
-                    property: $property,
-                    className: $className
-                );
-                $property->setValue( objectOrValue: $instance, value: $value );
-            } catch ( DeserializationException $e ) {
-                // Handle based on error strategy
-                if ( ErrorStrategy::Throw === $mapField->onError ) {
-                    throw $e;
-                }
-                // Skip or UseDefault already handled in extractValue
-            }
+            $value = self::extractValue(
+                data: $data,
+                mapField: $mapField,
+                property: $property,
+                className: $className
+            );
+            $property->setValue( objectOrValue: $instance, value: $value );
         }
 
         return $instance;
@@ -89,7 +80,7 @@ final class JsonDeserializer {
 
         // Check if field is required
         if ( $mapField->required && null === $value ) {
-            if ( ErrorStrategy::UseDefault === $mapField->onError && null !== $mapField->default ) {
+            if ( null !== $mapField->default ) {
                 return $mapField->default;
             }
 
@@ -120,8 +111,8 @@ final class JsonDeserializer {
                 $scalarType = Type::tryFromName( $type->getName() );
 
                 if ( null !== $scalarType && ! $scalarType->validate( $value ) ) {
-                    // Type validation failed
-                    if ( ErrorStrategy::UseDefault === $mapField->onError && null !== $mapField->default ) {
+                    // Type validation failed - use default if available, otherwise throw exception
+                    if ( null !== $mapField->default ) {
                         return $mapField->default;
                     }
 
