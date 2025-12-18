@@ -1,14 +1,14 @@
 <?php
 
-require_once __DIR__ . '/../vendor/autoload.php';
+require_once __DIR__.'/../vendor/autoload.php';
 
-use Filtron\Filtron;
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\Type;
+use Filtron\Filtron;
 use Filtron\Support\TypeValidator;
 
-dump("=== Basic FieldConfigDto Usage Example ===\n");
+dump( "=== Basic FieldConfigDto Usage Example ===\n" );
 
 // Sample data
 $data = [
@@ -20,79 +20,83 @@ $data = [
 ];
 
 // Define field configurations
-$fieldConfigs = new FieldConfigCollection([
+$fieldConfigs = new FieldConfigCollection( [
     new FieldConfigDto(
         name: 'id',
         type: Type::Int,
         required: true,
-        validator: fn($value) => TypeValidator::isInt($value) ? true : 'ID must be an integer'
+        validator: static fn ( $value ) => TypeValidator::isInt( $value ) ? true : 'ID must be an integer'
     ),
     new FieldConfigDto(
         name: 'name',
         type: Type::String,
         required: true,
-        validator: fn($value) => TypeValidator::isString($value) && !empty(trim($value)) ? true : 'Name must be a string and cannot be empty'
+        validator: static fn ( $value ) => TypeValidator::isString( $value ) && ! empty( trim( $value ) ) ? true : 'Name must be a string and cannot be empty'
     ),
     new FieldConfigDto(
         name: 'age',
         type: Type::Int,
         required: false,
         isNullable: true, // age can be null
-        validator: fn($value) => $value === null || (TypeValidator::isInt($value) && $value >= 0) ? true : 'Age must be an integer and non-negative'
+        validator: static fn ( $value ) => null === $value || ( TypeValidator::isInt( $value ) && 0 <= $value ) ? true : 'Age must be an integer and non-negative'
     ),
     new FieldConfigDto(
         name: 'email',
         type: Type::String,
         required: true,
-        validator: fn($value) => TypeValidator::isEmail($value) ? true : 'Must be a valid email address'
+        validator: static fn ( $value ) => TypeValidator::isEmail( $value ) ? true : 'Must be a valid email address'
     ),
-]);
+] );
 
 // Create Filtron collection with field configurations
-$collection = Filtron::make($data)
-    ->withFieldConfigs($fieldConfigs);
+$collection = Filtron::make( $data )
+    ->withFieldConfigs( $fieldConfigs )
+;
 
-echo "Original data count: " . count($data) . "\n";
+dump( 'Original data count: '.count( $data ) );
 
 // Get items that pass validation
 $validItems = $collection->validateOnly()->toArray();
-echo "Valid items count: " . count($validItems) . "\n";
+dump( 'Valid items count: '.count( $validItems ) );
 
 // Display valid items
-foreach ($validItems as $item) {
-    echo "- Valid item: ID={$item['id']}, Name={$item['name']}, Age={$item['age']}, Email={$item['email']}\n";
+foreach ( $validItems as $item ) {
+    dump( "- Valid item: ID={$item['id']}, Name={$item['name']}, Age={$item['age']}, Email={$item['email']}" );
 }
 
 // Additional filtering examples using trait methods
-echo "\nUsers with age greater than 30:\n";
+dump( "\nUsers with age greater than 30:" );
 $olderUsers = $collection
     ->validateOnly()
-    ->whereGreaterThan('age', 30)
-    ->toArray();
+    ->whereGreaterThan( 'age', 30 )
+    ->toArray()
+;
 
-foreach ($olderUsers as $item) {
-    echo "- ID={$item['id']}, Name={$item['name']}, Age={$item['age']}\n";
+foreach ( $olderUsers as $item ) {
+    dump( "- ID={$item['id']}, Name={$item['name']}, Age={$item['age']}" );
 }
 
-echo "\nUsers with age between 25 and 35:\n";
+dump( "\nUsers with age between 25 and 35:" );
 $ageBetweenUsers = $collection
     ->validateOnly()
-    ->whereBetween('age', 25, 35)
-    ->toArray();
+    ->whereBetween( 'age', 25, 35 )
+    ->toArray()
+;
 
-foreach ($ageBetweenUsers as $item) {
-    echo "- ID={$item['id']}, Name={$item['name']}, Age={$item['age']}\n";
+foreach ( $ageBetweenUsers as $item ) {
+    dump( "- ID={$item['id']}, Name={$item['name']}, Age={$item['age']}" );
 }
 
 // Example with whereEquals
-echo "\nUsers with specific email (john@example.com):\n";
+dump( "\nUsers with specific email (john@example.com):" );
 $johnUser = $collection
     ->validateOnly()
-    ->whereEquals('email', 'john@example.com')
-    ->toArray();
+    ->whereEquals( 'email', 'john@example.com' )
+    ->toArray()
+;
 
-foreach ($johnUser as $item) {
-    echo "- ID={$item['id']}, Name={$item['name']}, Email={$item['email']}\n";
+foreach ( $johnUser as $item ) {
+    dump( "- ID={$item['id']}, Name={$item['name']}, Email={$item['email']}" );
 }
 
-echo "\n";
+dump( "\n" );
