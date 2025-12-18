@@ -184,6 +184,13 @@ trait WhereTrait {
     /**
      * @throws QueryException
      */
+    public function whereEquals( string $field, mixed $value ): self {
+        return $this->where( $field, Comparison::Equals, $value );
+    }
+
+    /**
+     * @throws QueryException
+     */
     public function whereNotEquals( string $field, mixed $value ): self {
         return $this->where( $field, Comparison::NotEquals, $value );
     }
