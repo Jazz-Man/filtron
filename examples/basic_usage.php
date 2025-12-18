@@ -6,8 +6,9 @@ use Filtron\Filtron;
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\Type;
+use Filtron\Support\TypeValidator;
 
-echo "=== Basic FieldConfigDto Usage Example ===\n\n";
+dump("=== Basic FieldConfigDto Usage Example ===\n");
 
 // Sample data
 $data = [
@@ -23,26 +24,27 @@ $fieldConfigs = new FieldConfigCollection([
     new FieldConfigDto(
         name: 'id',
         type: Type::Int,
-        required: true
+        required: true,
+        validator: fn($value) => TypeValidator::isInt($value) ? true : 'ID must be an integer'
     ),
     new FieldConfigDto(
         name: 'name',
         type: Type::String,
         required: true,
-        validator: fn($value) => !empty(trim($value)) ? true : 'Name cannot be empty'
+        validator: fn($value) => TypeValidator::isString($value) && !empty(trim($value)) ? true : 'Name must be a string and cannot be empty'
     ),
     new FieldConfigDto(
         name: 'age',
         type: Type::Int,
         required: false,
         isNullable: true, // age can be null
-        validator: fn($value) => $value === null || $value >= 0 ? true : 'Age must be non-negative'
+        validator: fn($value) => $value === null || (TypeValidator::isInt($value) && $value >= 0) ? true : 'Age must be an integer and non-negative'
     ),
     new FieldConfigDto(
         name: 'email',
         type: Type::String,
         required: true,
-        validator: fn($value) => filter_var($value, FILTER_VALIDATE_EMAIL) !== false ? true : 'Invalid email format'
+        validator: fn($value) => TypeValidator::isEmail($value) ? true : 'Must be a valid email address'
     ),
 ]);
 
