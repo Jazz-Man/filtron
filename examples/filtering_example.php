@@ -25,13 +25,18 @@ $fieldConfigs = new FieldConfigCollection( [
     new FieldConfigDto(
         name: 'id',
         type: Type::Int,
-        required: true
+        required: true,
+        validator: static fn ( $value ) => TypeValidator::isInt( $value ) ? true : 'ID must be an integer'
     ),
     new FieldConfigDto(
         name: 'username',
         type: Type::String,
         required: true,
         validator: static function ( $value ) {
+            if ( ! TypeValidator::isString( $value ) ) {
+                return 'Username must be a string';
+            }
+
             if ( empty( trim( $value ) ) ) {
                 return 'Username cannot be empty';
             }
@@ -55,26 +60,32 @@ $fieldConfigs = new FieldConfigCollection( [
         name: 'email',
         type: Type::String,
         required: true,
-        validator: static fn ( $value ) => filter_var( $value, FILTER_VALIDATE_EMAIL ) !== false ? true : 'Invalid email format'
+        validator: static fn ( $value ) => TypeValidator::isEmail( $value ) ? true : 'Must be a valid email address'
     ),
     new FieldConfigDto(
         name: 'age',
         type: Type::Int,
         required: false,
         isNullable: true,
-        validator: static fn ( $value ) => null === $value || ( 13 <= $value && 120 >= $value ) ? true : 'Age must be between 13 and 120'
+        validator: static fn ( $value ) => null === $value || ( TypeValidator::isInt( $value ) && 13 <= $value && 120 >= $value ) ? true : 'Age must be an integer between 13 and 120'
     ),
     new FieldConfigDto(
         name: 'status',
         type: Type::String,
         required: true,
-        validator: static fn ( $value ) => in_array( $value, ['active', 'inactive', 'pending'], true ) ? true : 'Status must be active, inactive, or pending'
+        validator: static function ( $value ) {
+            if ( ! TypeValidator::isString( $value ) ) {
+                return 'Status must be a string';
+            }
+
+            return in_array( $value, ['active', 'inactive', 'pending'], true ) ? true : 'Status must be active, inactive, or pending';
+        }
     ),
     new FieldConfigDto(
         name: 'score',
         type: Type::Int,
         required: true,
-        validator: static fn ( $value ) => 0 <= $value && 100 >= $value ? true : 'Score must be between 0 and 100'
+        validator: static fn ( $value ) => TypeValidator::isInt( $value ) && 0 <= $value && 100 >= $value ? true : 'Score must be an integer between 0 and 100'
     ),
 ] );
 
@@ -82,11 +93,11 @@ $collection = Filtron::make( $users )
     ->withFieldConfigs( $fieldConfigs )
 ;
 
-echo 'Total users: '.count( $users )."\n";
+dump('Total users: '.count( $users ));
 
 // Validate and filter users
 $validUsers = $collection->validateOnly()->toArray();
-echo 'Valid users: '.count( $validUsers )."\n";
+dump('Valid users: '.count( $validUsers ));
 
 // Filter active users with high scores
 $activeHighScorers = $collection
@@ -97,21 +108,21 @@ $activeHighScorers = $collection
     ->toArray()
 ;
 
-echo "\nActive users with scores > 80:\n";
+dump("\nActive users with scores > 80:");
 
 foreach ( $activeHighScorers as $user ) {
-    echo "- {$user['username']} (ID: {$user['id']}, Score: {$user['score']})\n";
+    dump("- {$user['username']} (ID: {$user['id']}, Score: {$user['score']})");
 }
 
 // Show users with validation errors
 $invalidUsers = $collection->validateInvalid()->toArray();
-echo "\nUsers with validation errors: ".count( $invalidUsers )."\n";
+dump("\nUsers with validation errors: ".count( $invalidUsers ));
 
 foreach ( $invalidUsers as $user ) {
-    echo "User ID {$user['id']} (Username: {$user['username']}):\n";
+    dump("User ID {$user['id']} (Username: {$user['username']}):");
 
     foreach ( $user['_validation_errors'] as $field => $errors ) {
-        echo "  {$field}: ".implode( ', ', $errors )."\n";
+        dump("  {$field}: ".implode( ', ', $errors ));
     }
 }
 
@@ -123,14 +134,14 @@ $filteredData = $collection
     ->toArray()
 ;
 
-echo "\nSelected fields for active users:\n";
+dump("\nSelected fields for active users:");
 
 foreach ( $filteredData as $user ) {
-    echo "- {$user['username']}, {$user['email']}, Score: {$user['score']}\n";
+    dump("- {$user['username']}, {$user['email']}, Score: {$user['score']}");
 }
 
 // Additional examples of trait methods
-echo "\nUsers with scores between 80 and 90:\n";
+dump("\nUsers with scores between 80 and 90:");
 $between80And90 = $collection
     ->validateOnly()
     ->whereBetween( 'score', 80, 90 )
@@ -138,10 +149,10 @@ $between80And90 = $collection
 ;
 
 foreach ( $between80And90 as $user ) {
-    echo "- {$user['username']}, Score: {$user['score']}\n";
+    dump("- {$user['username']}, Score: {$user['score']}");
 }
 
-echo "\nUsers with scores NOT in the 70-80 range:\n";
+dump("\nUsers with scores NOT in the 70-80 range:");
 $notBetween70And80 = $collection
     ->validateOnly()
     ->whereNotBetween( 'score', 70, 80 )
@@ -149,10 +160,10 @@ $notBetween70And80 = $collection
 ;
 
 foreach ( $notBetween70And80 as $user ) {
-    echo "- {$user['username']}, Score: {$user['score']}\n";
+    dump("- {$user['username']}, Score: {$user['score']}");
 }
 
-echo "\nUsers with status NOT equal to 'active':\n";
+dump("\nUsers with status NOT equal to 'active':");
 $notActiveUsers = $collection
     ->validateOnly()
     ->whereNotEquals( 'status', 'active' )
@@ -160,7 +171,7 @@ $notActiveUsers = $collection
 ;
 
 foreach ( $notActiveUsers as $user ) {
-    echo "- {$user['username']}, Status: {$user['status']}\n";
+    dump("- {$user['username']}, Status: {$user['status']}");
 }
 
-echo "\n";
+dump("\n");
