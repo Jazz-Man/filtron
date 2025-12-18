@@ -4,9 +4,12 @@ declare( strict_types=1 );
 
 namespace Filtron\Enums;
 
+use JetBrains\PhpStorm\Deprecated;
+
 /**
  * Strategy for handling type validation errors during deserialization.
  */
+#[Deprecated( 'Use validation methods in FieldConfigDto instead' )]
 enum ErrorStrategy: string {
 
     /**
