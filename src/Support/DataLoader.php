@@ -2,13 +2,13 @@
 
 declare( strict_types=1 );
 
-namespace Filtron;
+namespace Filtron\Support;
 
 use Filtron\Dto\FieldConfigDto;
 use JetBrains\PhpStorm\Deprecated;
 
 #[Deprecated( 'This is just an MVP or POC concept; it is not certain that we will use this class in this particular implementation. A separate data loading and validation class as suggested by Jan' )]
-class Loadtron {
+class DataLoader {
 
     private array $fieldConfigs = [];
     private array $data = [];
