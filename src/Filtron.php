@@ -716,7 +716,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     /**
      * Get iterator for foreach support
      * This is where the magic happens - SPL chain + generators execute here.
-     * Applies queued filters in optimized order (regular before external) to reduce external loader calls.
+     * Applies queued filters to the data.
      *
      * @return Traversable<int, mixed>
      *
@@ -824,21 +824,14 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     }
 
     /**
-     * Apply queued filters in optimized order (regular filters before external filters).
-     * This optimization reduces external loader calls by filtering the dataset with
-     * regular filters first, so fewer items need to have their external data loaded.
+     * Apply queued filters.
      *
      * @param array<int, array{field: string, operator: Comparison, value: mixed}> $filters
      */
     private function applyOptimizedFilters( Iterator $iterator, array $filters ): Iterator {
-        // Separate regular and external filters
-        $regularFilters = [];
+        // Since FieldConfigDto doesn't support loaders, all filters are treated as regular filters
+        $regularFilters = $filters;
         $externalFilters = [];
-
-        foreach ( $filters as $filter ) {
-            // Since FieldConfigDto doesn't support loaders, all filters are treated as regular filters
-            $regularFilters[] = $filter;
-        }
 
         // Apply regular filters
         $filteredIterator = $iterator;
