@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Filtron\Dto;
 
 use Filtron\Enums\Type;
+use JetBrains\PhpStorm\Deprecated;
 
 readonly class FieldConfigDto
 {
@@ -72,6 +73,23 @@ readonly class FieldConfigDto
     }
 
     /**
+     * Validates a value against this field configuration and returns a structured result.
+     *
+     * @param mixed $value The value to validate
+     * @return ValidationResult Structured validation result
+     */
+    public function validateWithResult(mixed $value): ValidationResult
+    {
+        $errors = $this->validate($value);
+
+        if (empty($errors)) {
+            return ValidationResult::success();
+        }
+
+        return ValidationResult::failure($errors);
+    }
+
+    /**
      * Checks if a value is valid according to this field configuration.
      *
      * @param mixed $value The value to validate
@@ -83,11 +101,23 @@ readonly class FieldConfigDto
     }
 
     /**
+     * Checks if a value is valid according to this field configuration using structured validation result.
+     *
+     * @param mixed $value The value to validate
+     * @return bool Whether the value is valid
+     */
+    public function isValidWithResult(mixed $value): bool
+    {
+        return $this->validateWithResult($value)->isValid();
+    }
+
+    /**
      * Gets validation errors for a value.
      *
      * @param mixed $value The value to validate
      * @return array<string> List of validation errors
      */
+    #[Deprecated('Use validateWithResult() method which provides structured validation results instead')]
     public function getErrors(mixed $value): array
     {
         return $this->validate($value);
