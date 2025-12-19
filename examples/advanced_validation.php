@@ -23,13 +23,13 @@ $products = [
 $fieldConfigs = new FieldConfigCollection( [
     new FieldConfigDto(
         name: 'id',
-        type: Type::Int,
+        type: TypeEnum::Int,
         required: true,
         validator: static fn ( $value ) => TypeValidator::isInt( $value ) ? true : 'ID must be an integer'
     ),
     new FieldConfigDto(
         name: 'name',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: static function ( $value ) {
             if ( ! TypeValidator::isString( $value ) ) {
@@ -53,7 +53,7 @@ $fieldConfigs = new FieldConfigCollection( [
     ),
     new FieldConfigDto(
         name: 'price',
-        type: Type::Float,
+        type: TypeEnum::Float,
         required: true,
         validator: static function ( $value ) {
             if ( ! TypeValidator::isFloat( $value ) ) {
@@ -73,7 +73,7 @@ $fieldConfigs = new FieldConfigCollection( [
     ),
     new FieldConfigDto(
         name: 'category',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: static function ( $value ) {
             if ( ! TypeValidator::isString( $value ) ) {
@@ -86,7 +86,7 @@ $fieldConfigs = new FieldConfigCollection( [
     ),
     new FieldConfigDto(
         name: 'in_stock',
-        type: Type::Bool,
+        type: TypeEnum::Bool,
         required: false,
         isNullable: true, // in_stock can be null
         validator: static fn ( $value ) => null === $value || TypeValidator::isBool( $value ) ? true : 'In stock must be a boolean or null'

@@ -23,25 +23,25 @@ $externalObjects = [
 $fieldConfigs = new FieldConfigCollection( [
     new FieldConfigDto(
         name: 'id',
-        type: Type::Int,
+        type: TypeEnum::Int,
         required: true,
         validator: static fn ( $value ) => TypeValidator::isInt( $value ) ? true : 'ID must be an integer'
     ),
     new FieldConfigDto(
         name: 'name',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: static fn ( $value ) => TypeValidator::isString( $value ) && ! empty( trim( $value ) ) ? true : 'Name must be a string and cannot be empty'
     ),
     new FieldConfigDto(
         name: 'email',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: static fn ( $value ) => TypeValidator::isEmail( $value ) ? true : 'Must be a valid email address'
     ),
     new FieldConfigDto(
         name: 'age',
-        type: Type::Int,
+        type: TypeEnum::Int,
         required: true,
         validator: static fn ( $value ) => TypeValidator::isInt( $value ) && 0 <= $value ? true : 'Age must be a non-negative integer'
     ),

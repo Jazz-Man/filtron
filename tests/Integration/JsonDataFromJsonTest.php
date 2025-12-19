@@ -17,7 +17,7 @@ test( 'test fromJson with simple array data', function (): void {
     expect( $collection->count() )->toBe( 2 );
 
     // Test filtering
-    $filtered = $collection->where( 'id', Comparison::Equals, 1 )->first();
+    $filtered = $collection->where( 'id', ComparisonEnum::Equals, 1 )->first();
     expect( $filtered['name'] )->toBe( 'Test' );
 } );
 
@@ -31,7 +31,7 @@ test( 'test fromJson with commits data (array structure)', function (): void {
     expect( $commitsCollection->count() )->toBeGreaterThan( 0 );
 
     // Test filtering by author name
-    $commitsByRobert = $commitsCollection->where( 'commit.author.name', Comparison::Equals, 'Robert Butti' )->toArray();
+    $commitsByRobert = $commitsCollection->where( 'commit.author.name', ComparisonEnum::Equals, 'Robert Butti' )->toArray();
     expect( count( $commitsByRobert ) )->toBeGreaterThan( 0 );
 } );
 
@@ -43,6 +43,6 @@ test( 'test manual handling of nested JSON structures', function (): void {
     expect( $postsCollection->count() )->toBe( 30 );
 
     // Test filtering by id
-    $firstPost = $postsCollection->where( 'id', Comparison::Equals, 1 )->first();
+    $firstPost = $postsCollection->where( 'id', ComparisonEnum::Equals, 1 )->first();
     expect( $firstPost['title'] )->toBe( 'His mother had always taught him' );
 } );

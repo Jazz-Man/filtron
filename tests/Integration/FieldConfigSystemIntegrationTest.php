@@ -2,7 +2,7 @@
 
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
-use Filtron\Enums\Type;
+use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
 use Filtron\Services\DataValidatorService;
 
@@ -11,64 +11,64 @@ it('creates field configurations with various types and validation rules', funct
     // String type field config
     $stringField = new FieldConfigDto(
         name: 'name',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true
     );
     
     expect($stringField->name)->toBe('name');
-    expect($stringField->type)->toBe(Type::String);
+    expect($stringField->type)->toBe(TypeEnum::String);
     expect($stringField->required)->toBeTrue();
     
     // Integer type field config
     $intField = new FieldConfigDto(
         name: 'age',
-        type: Type::Int,
+        type: TypeEnum::Int,
         required: false
     );
     
     expect($intField->name)->toBe('age');
-    expect($intField->type)->toBe(Type::Int);
+    expect($intField->type)->toBe(TypeEnum::Int);
     expect($intField->required)->toBeFalse();
     
     // Float type field config
     $floatField = new FieldConfigDto(
         name: 'price',
-        type: Type::Float,
+        type: TypeEnum::Float,
         required: true
     );
     
     expect($floatField->name)->toBe('price');
-    expect($floatField->type)->toBe(Type::Float);
+    expect($floatField->type)->toBe(TypeEnum::Float);
     expect($floatField->required)->toBeTrue();
     
     // Boolean type field config
     $boolField = new FieldConfigDto(
         name: 'active',
-        type: Type::Bool,
+        type: TypeEnum::Bool,
         required: false
     );
     
     expect($boolField->name)->toBe('active');
-    expect($boolField->type)->toBe(Type::Bool);
+    expect($boolField->type)->toBe(TypeEnum::Bool);
     expect($boolField->required)->toBeFalse();
     
     // Array type field config
     $arrayField = new FieldConfigDto(
         name: 'tags',
-        type: Type::Array,
+        type: TypeEnum::Array,
         required: false
     );
     
     expect($arrayField->name)->toBe('tags');
-    expect($arrayField->type)->toBe(Type::Array);
+    expect($arrayField->type)->toBe(TypeEnum::Array);
     expect($arrayField->required)->toBeFalse();
 });
 
 // Test adding field configurations to a collection
 it('adds field configurations to a collection', function () {
-    $fieldConfig1 = new FieldConfigDto(name: 'id', type: Type::Int, required: true);
-    $fieldConfig2 = new FieldConfigDto(name: 'name', type: Type::String, required: true);
-    $fieldConfig3 = new FieldConfigDto(name: 'email', type: Type::String, required: false);
+    $fieldConfig1 = new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true);
+    $fieldConfig2 = new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true);
+    $fieldConfig3 = new FieldConfigDto(name: 'email', type: TypeEnum::String, required: false);
     
     $collection = new FieldConfigCollection();
     $collection->add($fieldConfig1);
@@ -90,9 +90,9 @@ it('adds field configurations to a collection', function () {
 // Test creating collection with initial field configs
 it('creates collection with initial field configurations', function () {
     $fieldConfigs = [
-        new FieldConfigDto(name: 'id', type: Type::Int, required: true),
-        new FieldConfigDto(name: 'title', type: Type::String, required: true),
-        new FieldConfigDto(name: 'description', type: Type::String, required: false),
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true),
+        new FieldConfigDto(name: 'title', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'description', type: TypeEnum::String, required: false),
     ];
     
     $collection = new FieldConfigCollection($fieldConfigs);
@@ -109,10 +109,10 @@ it('creates collection with initial field configurations', function () {
 // Test DataValidatorService integration
 it('validates data using DataValidatorService', function () {
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'id', type: Type::Int, required: true),
-        new FieldConfigDto(name: 'name', type: Type::String, required: true),
-        new FieldConfigDto(name: 'price', type: Type::Float, required: false),
-        new FieldConfigDto(name: 'active', type: Type::Bool, required: false),
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'price', type: TypeEnum::Float, required: false),
+        new FieldConfigDto(name: 'active', type: TypeEnum::Bool, required: false),
     ]);
     
     $validatorService = new DataValidatorService($fieldConfigs);
@@ -157,8 +157,8 @@ it('validates data using DataValidatorService', function () {
 // Test validating collections of items
 it('validates collections of items using DataValidatorService', function () {
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'id', type: Type::Int, required: true),
-        new FieldConfigDto(name: 'name', type: Type::String, required: true),
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
     ]);
     
     $validatorService = new DataValidatorService($fieldConfigs);
@@ -195,10 +195,10 @@ it('validates collections of items using DataValidatorService', function () {
 // Test Filtron integration with field configurations
 it('integrates field configurations with Filtron filtering system', function () {
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'id', type: Type::Int, required: true),
-        new FieldConfigDto(name: 'name', type: Type::String, required: true),
-        new FieldConfigDto(name: 'price', type: Type::Float, required: false),
-        new FieldConfigDto(name: 'active', type: Type::Bool, required: false),
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'price', type: TypeEnum::Float, required: false),
+        new FieldConfigDto(name: 'active', type: TypeEnum::Bool, required: false),
     ]);
     
     $data = [
@@ -236,10 +236,10 @@ it('integrates field configurations with Filtron filtering system', function () 
 // Test error aggregation and reporting
 it('aggregates and reports validation errors properly', function () {
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'id', type: Type::Int, required: true),
-        new FieldConfigDto(name: 'name', type: Type::String, required: true),
-        new FieldConfigDto(name: 'email', type: Type::String, required: true),
-        new FieldConfigDto(name: 'age', type: Type::Int, required: false),
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'email', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'age', type: TypeEnum::Int, required: false),
     ]);
     
     $validatorService = new DataValidatorService($fieldConfigs);
@@ -281,10 +281,10 @@ it('validates with custom validators for complex validation', function () {
     };
     
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'id', type: Type::Int, required: true),
-        new FieldConfigDto(name: 'name', type: Type::String, required: true),
-        new FieldConfigDto(name: 'email', type: Type::String, required: true, validator: $emailValidator),
-        new FieldConfigDto(name: 'price', type: Type::Float, required: true, validator: $positiveNumberValidator),
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'email', type: TypeEnum::String, required: true, validator: $emailValidator),
+        new FieldConfigDto(name: 'price', type: TypeEnum::Float, required: true, validator: $positiveNumberValidator),
     ]);
     
     $validatorService = new DataValidatorService($fieldConfigs);
@@ -316,9 +316,9 @@ it('validates with custom validators for complex validation', function () {
 // Test with both valid and invalid data
 it('properly handles both valid and invalid data', function () {
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'id', type: Type::Int, required: true),
-        new FieldConfigDto(name: 'name', type: Type::String, required: true),
-        new FieldConfigDto(name: 'score', type: Type::Float, required: false),
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'score', type: TypeEnum::Float, required: false),
     ]);
     
     $validatorService = new DataValidatorService($fieldConfigs);
@@ -357,11 +357,11 @@ it('properly handles both valid and invalid data', function () {
 // Test different data types and edge cases
 it('handles different data types and edge cases', function () {
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'int_field', type: Type::Int, required: false),
-        new FieldConfigDto(name: 'float_field', type: Type::Float, required: false),
-        new FieldConfigDto(name: 'string_field', type: Type::String, required: false),
-        new FieldConfigDto(name: 'bool_field', type: Type::Bool, required: false),
-        new FieldConfigDto(name: 'array_field', type: Type::Array, required: false),
+        new FieldConfigDto(name: 'int_field', type: TypeEnum::Int, required: false),
+        new FieldConfigDto(name: 'float_field', type: TypeEnum::Float, required: false),
+        new FieldConfigDto(name: 'string_field', type: TypeEnum::String, required: false),
+        new FieldConfigDto(name: 'bool_field', type: TypeEnum::Bool, required: false),
+        new FieldConfigDto(name: 'array_field', type: TypeEnum::Array, required: false),
     ]);
     
     $validatorService = new DataValidatorService($fieldConfigs);
@@ -424,10 +424,10 @@ it('handles different data types and edge cases', function () {
 // Test nullable fields
 it('handles nullable fields correctly', function () {
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'required_nullable', type: Type::String, required: true, isNullable: true),
-        new FieldConfigDto(name: 'required_non_nullable', type: Type::String, required: true, isNullable: false),
-        new FieldConfigDto(name: 'optional_nullable', type: Type::String, required: false, isNullable: true),
-        new FieldConfigDto(name: 'optional_non_nullable', type: Type::String, required: false, isNullable: false),
+        new FieldConfigDto(name: 'required_nullable', type: TypeEnum::String, required: true, isNullable: true),
+        new FieldConfigDto(name: 'required_non_nullable', type: TypeEnum::String, required: true, isNullable: false),
+        new FieldConfigDto(name: 'optional_nullable', type: TypeEnum::String, required: false, isNullable: true),
+        new FieldConfigDto(name: 'optional_non_nullable', type: TypeEnum::String, required: false, isNullable: false),
     ]);
     
     $validatorService = new DataValidatorService($fieldConfigs);
@@ -511,8 +511,8 @@ it('works with custom validators', function () {
     };
     
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'username', type: Type::String, required: true, validator: $usernameValidator),
-        new FieldConfigDto(name: 'password', type: Type::String, required: true, validator: $passwordValidator),
+        new FieldConfigDto(name: 'username', type: TypeEnum::String, required: true, validator: $usernameValidator),
+        new FieldConfigDto(name: 'password', type: TypeEnum::String, required: true, validator: $passwordValidator),
     ]);
     
     $validatorService = new DataValidatorService($fieldConfigs);
@@ -558,10 +558,10 @@ it('works with custom validators', function () {
 // Test integration with Filtron validation (without filtering operations that depend on ValueExtractor)
 it('integrates validation with Filtron validation operations', function () {
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'id', type: Type::Int, required: true),
-        new FieldConfigDto(name: 'name', type: Type::String, required: true),
-        new FieldConfigDto(name: 'category', type: Type::String, required: true),
-        new FieldConfigDto(name: 'price', type: Type::Float, required: true),
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'category', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'price', type: TypeEnum::Float, required: true),
     ]);
 
     $data = [
@@ -609,11 +609,11 @@ it('integrates validation with Filtron validation operations', function () {
 // Test error reporting and debugging
 it('provides detailed error reporting for debugging', function () {
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'user_id', type: Type::Int, required: true),
-        new FieldConfigDto(name: 'display_name', type: Type::String, required: true),
-        new FieldConfigDto(name: 'email', type: Type::String, required: true),
-        new FieldConfigDto(name: 'age', type: Type::Int, required: false),
-        new FieldConfigDto(name: 'is_active', type: Type::Bool, required: true),
+        new FieldConfigDto(name: 'user_id', type: TypeEnum::Int, required: true),
+        new FieldConfigDto(name: 'display_name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'email', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'age', type: TypeEnum::Int, required: false),
+        new FieldConfigDto(name: 'is_active', type: TypeEnum::Bool, required: true),
     ]);
     
     $validatorService = new DataValidatorService($fieldConfigs);
@@ -654,9 +654,9 @@ it('provides detailed error reporting for debugging', function () {
 // Test edge case: very large dataset validation
 it('handles validation of large datasets efficiently', function () {
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'id', type: Type::Int, required: true),
-        new FieldConfigDto(name: 'name', type: Type::String, required: true),
-        new FieldConfigDto(name: 'value', type: Type::Float, required: false),
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'value', type: TypeEnum::Float, required: false),
     ]);
     
     $validatorService = new DataValidatorService($fieldConfigs);
@@ -698,9 +698,9 @@ it('handles validation of large datasets efficiently', function () {
 // Test removing field configurations from collection
 it('allows removing field configurations from collection', function () {
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'id', type: Type::Int, required: true),
-        new FieldConfigDto(name: 'name', type: Type::String, required: true),
-        new FieldConfigDto(name: 'email', type: Type::String, required: false),
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'email', type: TypeEnum::String, required: false),
     ]);
     
     expect($fieldConfigs->count())->toBe(3);
@@ -727,9 +727,9 @@ it('allows removing field configurations from collection', function () {
 // Test clearing all field configurations
 it('allows clearing all field configurations', function () {
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'field1', type: Type::String, required: true),
-        new FieldConfigDto(name: 'field2', type: Type::Int, required: false),
-        new FieldConfigDto(name: 'field3', type: Type::Bool, required: false),
+        new FieldConfigDto(name: 'field1', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'field2', type: TypeEnum::Int, required: false),
+        new FieldConfigDto(name: 'field3', type: TypeEnum::Bool, required: false),
     ]);
     
     expect($fieldConfigs->count())->toBe(3);
@@ -746,9 +746,9 @@ it('allows clearing all field configurations', function () {
 // Test iterating over field configuration collection
 it('allows iteration over field configuration collection', function () {
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'id', type: Type::Int, required: true),
-        new FieldConfigDto(name: 'name', type: Type::String, required: true),
-        new FieldConfigDto(name: 'active', type: Type::Bool, required: false),
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'active', type: TypeEnum::Bool, required: false),
     ]);
     
     $count = 0;
@@ -807,10 +807,10 @@ it('handles complex validation scenarios with multiple custom validators', funct
     };
     
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'name', type: Type::String, required: true),
-        new FieldConfigDto(name: 'phone', type: Type::String, required: false, validator: $phoneValidator),
-        new FieldConfigDto(name: 'postal_code', type: Type::String, required: false, validator: $postalCodeValidator),
-        new FieldConfigDto(name: 'age', type: Type::Int, required: false, validator: $ageValidator),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'phone', type: TypeEnum::String, required: false, validator: $phoneValidator),
+        new FieldConfigDto(name: 'postal_code', type: TypeEnum::String, required: false, validator: $postalCodeValidator),
+        new FieldConfigDto(name: 'age', type: TypeEnum::Int, required: false, validator: $ageValidator),
     ]);
     
     $validatorService = new DataValidatorService($fieldConfigs);

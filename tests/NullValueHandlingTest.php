@@ -13,37 +13,37 @@ it('returns false for comparison operations with null values (except null checks
     ]);
 
     // Equals with null should return false for non-null values
-    $result = $collection->where('name', Comparison::Equals, 'John')->toArray();
+    $result = $collection->where('name', ComparisonEnum::Equals, 'John')->toArray();
     expect($result)->toHaveCount(1);
     expect($result[0]['id'])->toBe(1);
 
     // Equals with null should return false when comparing with null values in data
-    $result = $collection->where('name', Comparison::Equals, null)->toArray();
+    $result = $collection->where('name', ComparisonEnum::Equals, null)->toArray();
     expect($result)->toHaveCount(0);
 
     // GreaterThan with null should return false
-    $result = $collection->where('age', Comparison::GreaterThan, 20)->toArray();
+    $result = $collection->where('age', ComparisonEnum::GreaterThan, 20)->toArray();
     expect($result)->toHaveCount(2); // Only items with id 1 and 2 (Bob and John) have non-null ages > 20
     expect($result[0]['id'])->toBe(1);
     expect($result[1]['id'])->toBe(2);
 
     // GreaterThan with null field should return false (item with id 3 won't match)
-    $result = $collection->where('age', Comparison::GreaterThan, 20)->toArray();
+    $result = $collection->where('age', ComparisonEnum::GreaterThan, 20)->toArray();
     expect($result)->not->toContain(fn($item) => $item['id'] === 3); // Item with null age
 
     // LesserThan with null should return false
-    $result = $collection->where('age', Comparison::LesserThan, 35)->toArray();
+    $result = $collection->where('age', ComparisonEnum::LesserThan, 35)->toArray();
     expect($result)->toHaveCount(2); // Only items with non-null ages < 35
     expect($result[0]['id'])->toBe(1);
     expect($result[1]['id'])->toBe(2);
 
     // Contains with null should return false
-    $result = $collection->where('name', Comparison::Contains, 'Jo')->toArray();
+    $result = $collection->where('name', ComparisonEnum::Contains, 'Jo')->toArray();
     expect($result)->toHaveCount(1);
     expect($result[0]['id'])->toBe(1);
 
     // Contains with null field should return false
-    $result = $collection->where('name', Comparison::Contains, 'Bob')->toArray();
+    $result = $collection->where('name', ComparisonEnum::Contains, 'Bob')->toArray();
     expect($result)->toHaveCount(1);
     expect($result[0]['id'])->toBe(3);
     expect($result[0]['name'])->toBe('Bob');
@@ -59,7 +59,7 @@ it('returns true for IsNotInt, IsNotFloat, IsNotNumeric operations with null val
     ]);
 
     // Null is not an int
-    $result = $collection->where('value', Comparison::IsNotInt)->toArray();
+    $result = $collection->where('value', ComparisonEnum::IsNotInt)->toArray();
     expect($result)->toHaveCount(3); // Items with id 1 (null), 3 (42.5 float), and 4 (string)
     $ids = array_column($result, 'id');
     expect($ids)->toContain(1); // null
@@ -67,21 +67,21 @@ it('returns true for IsNotInt, IsNotFloat, IsNotNumeric operations with null val
     expect($ids)->toContain(4); // string
 
     // Null is not a float
-    $result = $collection->where('value', Comparison::IsNotFloat)->toArray();
+    $result = $collection->where('value', ComparisonEnum::IsNotFloat)->toArray();
     expect($result)->toHaveCount(2); // Items with id 1 (null) and 4 (string)
     $ids = array_column($result, 'id');
     expect($ids)->toContain(1); // null
     expect($ids)->toContain(4); // string
 
     // Null is not numeric
-    $result = $collection->where('value', Comparison::IsNotNumeric)->toArray();
+    $result = $collection->where('value', ComparisonEnum::IsNotNumeric)->toArray();
     expect($result)->toHaveCount(2); // Items with id 1 (null) and 4 (string)
     $ids = array_column($result, 'id');
     expect($ids)->toContain(1); // null
     expect($ids)->toContain(4); // string
 
     // Only numeric values are NOT not-numeric
-    $result = $collection->where('value', Comparison::IsNumeric)->toArray();
+    $result = $collection->where('value', ComparisonEnum::IsNumeric)->toArray();
     expect($result)->toHaveCount(2); // Items with id 2 (42 int) and 3 (42.5 float)
     $ids = array_column($result, 'id');
     expect($ids)->toContain(2); // 42
@@ -110,12 +110,12 @@ it('returns appropriate results for IsNull and IsNotNull operations with null va
     expect($result[1]['id'])->toBe(3);
 
     // Using the enum directly
-    $result = $collection->where('name', Comparison::IsNull)->toArray();
+    $result = $collection->where('name', ComparisonEnum::IsNull)->toArray();
     expect($result)->toHaveCount(2);
     expect($result[0]['id'])->toBe(2);
     expect($result[1]['id'])->toBe(4);
 
-    $result = $collection->where('name', Comparison::IsNotNull)->toArray();
+    $result = $collection->where('name', ComparisonEnum::IsNotNull)->toArray();
     expect($result)->toHaveCount(2);
     expect($result[0]['id'])->toBe(1);
     expect($result[1]['id'])->toBe(3);
@@ -199,7 +199,7 @@ it('validates fields with null values correctly', function () {
         ['id' => 5, 'value' => 'text'],  // string
     ]);
 
-    $result = $collectionWithTypes->where('value', Comparison::IsInt)->toArray();
+    $result = $collectionWithTypes->where('value', ComparisonEnum::IsInt)->toArray();
     // Only item 1 has an actual int (42), item 2 (42.5) is float, item 3 ('42') is string but may be considered int
     // item 4 (null) is not an int, item 5 ('text') is not an int
     expect($result)->toHaveCount(2); // Items 1 and 3 ('42' string is considered int by filter_var)
@@ -208,7 +208,7 @@ it('validates fields with null values correctly', function () {
     expect($ids)->toContain(3); // '42' string
 
     // Check that null is not considered an int
-    $result = $collectionWithTypes->where('value', Comparison::IsNotInt)->toArray();
+    $result = $collectionWithTypes->where('value', ComparisonEnum::IsNotInt)->toArray();
     // Items that are not ints: 2 (42.5 float), 4 (null), 5 ('text' string)
     // Note: 42.5 might be considered an int by filter_var if it's a whole number
     $ids = array_column($result, 'id');
@@ -281,7 +281,7 @@ it('verifies null handling in various comparison operations', function () {
     ]);
 
     // GreaterThan - null values should not match
-    $result = $collection->where('value', Comparison::GreaterThan, 8)->toArray();
+    $result = $collection->where('value', ComparisonEnum::GreaterThan, 8)->toArray();
     expect($result)->toHaveCount(2); // Items 1 and 3
     $ids = array_column($result, 'id');
     expect($ids)->toContain(1);
@@ -290,7 +290,7 @@ it('verifies null handling in various comparison operations', function () {
     expect($ids)->not->toContain(4);
 
     // LesserThan - null values should not match
-    $result = $collection->where('value', Comparison::LesserThan, 15)->toArray();
+    $result = $collection->where('value', ComparisonEnum::LesserThan, 15)->toArray();
     expect($result)->toHaveCount(2); // Items 1 and 5
     $ids = array_column($result, 'id');
     expect($ids)->toContain(1);

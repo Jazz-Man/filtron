@@ -15,7 +15,7 @@ test( 'test with composer.lock data', function (): void {
     expect( $packageCount )->toBeGreaterThan( 0 );
 
     // Test filtering by package name
-    $scopeExitPackage = $packages->where( 'name', Comparison::Equals, 'phplang/scope-exit' )->first();
+    $scopeExitPackage = $packages->where( 'name', ComparisonEnum::Equals, 'phplang/scope-exit' )->first();
     expect( $scopeExitPackage['version'] )->toBe( '1.0.0' );
 
     // Test filtering by version
@@ -23,7 +23,7 @@ test( 'test with composer.lock data', function (): void {
     expect( count( $v1Packages ) )->toBeGreaterThanOrEqual( 0 );
 
     // Test filtering by source type
-    $gitPackages = $packages->where( 'source.type', Comparison::Equals, 'git' )->toArray();
+    $gitPackages = $packages->where( 'source.type', ComparisonEnum::Equals, 'git' )->toArray();
     expect( count( $gitPackages ) )->toBeGreaterThan( 0 );
 
     // Test filtering by URL contains
@@ -40,14 +40,14 @@ test( 'test composer data with complex filters', function (): void {
 
     // Test OR group for different package types
     $gitOrZipPackages = $packages->orGroup( function ( $group ): void {
-        $group->where( 'source.type', Comparison::Equals, 'git' );
-        $group->where( 'dist.type', Comparison::Equals, 'zip' );
+        $group->where( 'source.type', ComparisonEnum::Equals, 'git' );
+        $group->where( 'dist.type', ComparisonEnum::Equals, 'zip' );
     } )->toArray();
     expect( count( $gitOrZipPackages ) )->toBeGreaterThanOrEqual( 0 );
 
     // Test AND group for package name and version
     $scopeExitV1 = $packages->andGroup( function ( $group ): void {
-        $group->where( 'name', Comparison::Equals, 'phplang/scope-exit' );
+        $group->where( 'name', ComparisonEnum::Equals, 'phplang/scope-exit' );
         $group->whereStartsWith( 'version', '1.0' );
     } )->toArray();
     expect( count( $scopeExitV1 ) )->toBeGreaterThan( 0 );

@@ -25,17 +25,17 @@ it('maintains lazy evaluation when applying field configurations', function () {
     $fieldConfigs = new FieldConfigCollection([
         new FieldConfigDto(
             name: 'id',
-            type: Type::Int,
+            type: TypeEnum::Int,
             required: true
         ),
         new FieldConfigDto(
             name: 'name',
-            type: Type::String,
+            type: TypeEnum::String,
             required: true
         ),
         new FieldConfigDto(
             name: 'status',
-            type: Type::String,
+            type: TypeEnum::String,
             required: true
         ),
     ]);
@@ -43,7 +43,7 @@ it('maintains lazy evaluation when applying field configurations', function () {
     // Create collection but don't iterate yet
     $collection = Filtron::lazy($trackingGenerator)
         ->withFieldConfigs($fieldConfigs)
-        ->where('status', Comparison::Equals, 'active');
+        ->where('status', ComparisonEnum::Equals, 'active');
 
     // At this point, no items should have been processed yet
     expect($callCount)->toBe(0);
@@ -87,18 +87,18 @@ it('maintains lazy evaluation during field validation', function () {
     $fieldConfigs = new FieldConfigCollection([
         new FieldConfigDto(
             name: 'id',
-            type: Type::Int,
+            type: TypeEnum::Int,
             required: true
         ),
         new FieldConfigDto(
             name: 'name',
-            type: Type::String,
+            type: TypeEnum::String,
             required: true,
             validator: $validationCallback
         ),
         new FieldConfigDto(
             name: 'email',
-            type: Type::String,
+            type: TypeEnum::String,
             required: true
         ),
     ]);
@@ -144,22 +144,22 @@ it('preserves lazy evaluation with complex chained operations', function () {
     $fieldConfigs = new FieldConfigCollection([
         new FieldConfigDto(
             name: 'id',
-            type: Type::Int,
+            type: TypeEnum::Int,
             required: true
         ),
         new FieldConfigDto(
             name: 'name',
-            type: Type::String,
+            type: TypeEnum::String,
             required: true
         ),
         new FieldConfigDto(
             name: 'score',
-            type: Type::Int,
+            type: TypeEnum::Int,
             required: false
         ),
         new FieldConfigDto(
             name: 'category',
-            type: Type::String,
+            type: TypeEnum::String,
             required: true
         ),
     ]);
@@ -167,8 +167,8 @@ it('preserves lazy evaluation with complex chained operations', function () {
     // Create complex chained operations
     $collection = Filtron::lazy($trackingGenerator)
         ->withFieldConfigs($fieldConfigs)
-        ->where('score', Comparison::GreaterThan, 50)
-        ->where('category', Comparison::Equals, 'A')
+        ->where('score', ComparisonEnum::GreaterThan, 50)
+        ->where('category', ComparisonEnum::Equals, 'A')
         ->skip(5)
         ->take(3);
 

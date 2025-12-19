@@ -3,7 +3,7 @@
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\Comparison;
-use Filtron\Enums\Type;
+use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
 
 it( description: 'integrates FieldConfigDto lookup in where method with regular fields', closure: function (): void {
@@ -14,14 +14,14 @@ it( description: 'integrates FieldConfigDto lookup in where method with regular 
     ];
 
     $configs = new FieldConfigCollection([
-        new FieldConfigDto( name: 'name', type: Type::String ),
-        new FieldConfigDto( name: 'price', type: Type::Float ),
+        new FieldConfigDto( name: 'name', type: TypeEnum::String ),
+        new FieldConfigDto( name: 'price', type: TypeEnum::Float ),
     ]);
 
     $result = Filtron::make( $data )
         ->withFieldConfigs( $configs )
-        ->where( field: 'name', operator: Comparison::Contains, value: 'Product' )
-        ->where( field: 'price', operator: Comparison::GreaterThan, value: 15.0 )
+        ->where( field: 'name', operator: ComparisonEnum::Contains, value: 'Product' )
+        ->where( field: 'price', operator: ComparisonEnum::GreaterThan, value: 15.0 )
         ->toArray()
     ;
 
@@ -41,13 +41,13 @@ it( description: 'falls back to standard ValueExtractor when no FieldConfigDto e
     ];
 
     $configs = new FieldConfigCollection([
-        new FieldConfigDto( name: 'name', type: Type::String ),
+        new FieldConfigDto( name: 'name', type: TypeEnum::String ),
         // No config for 'id' field
     ]);
 
     $result = Filtron::make( $data )
         ->withFieldConfigs( $configs )
-        ->where( field: 'id', operator: Comparison::Equals, value: 2 ) // Uses standard dot notation
+        ->where( field: 'id', operator: ComparisonEnum::Equals, value: 2 ) // Uses standard dot notation
         ->toArray()
     ;
 
@@ -66,15 +66,15 @@ it( description: 'validates fields according to FieldConfigDto rules', closure: 
     ];
 
     $configs = new FieldConfigCollection([
-        new FieldConfigDto( name: 'id', type: Type::Int ),
-        new FieldConfigDto( name: 'name', type: Type::String ),
-        new FieldConfigDto( name: 'active', type: Type::Bool ),
+        new FieldConfigDto( name: 'id', type: TypeEnum::Int ),
+        new FieldConfigDto( name: 'name', type: TypeEnum::String ),
+        new FieldConfigDto( name: 'active', type: TypeEnum::Bool ),
     ]);
 
     // Test filtering by boolean field
     $result = Filtron::make( $data )
         ->withFieldConfigs( $configs )
-        ->where( field: 'active', operator: Comparison::Equals, value: true )
+        ->where( field: 'active', operator: ComparisonEnum::Equals, value: true )
         ->toArray()
     ;
 
@@ -93,16 +93,16 @@ it( description: 'supports validation and filtering with FieldConfigDto in same 
     ];
 
     $configs = new FieldConfigCollection([
-        new FieldConfigDto( name: 'id', type: Type::Int ),
-        new FieldConfigDto( name: 'name', type: Type::String ),
-        new FieldConfigDto( name: 'price', type: Type::Float ),
+        new FieldConfigDto( name: 'id', type: TypeEnum::Int ),
+        new FieldConfigDto( name: 'name', type: TypeEnum::String ),
+        new FieldConfigDto( name: 'price', type: TypeEnum::Float ),
     ]);
 
     $result = Filtron::make( $data )
         ->withFieldConfigs( $configs )
-        ->where( field: 'name', operator: Comparison::Contains, value: 'Product' )  // Regular field
-        ->where( field: 'id', operator: Comparison::LesserThan, value: 3 )        // No specific config needed
-        ->where( field: 'price', operator: Comparison::LesserThan, value: 15.0 )  // Using typed field - only id=1 matches
+        ->where( field: 'name', operator: ComparisonEnum::Contains, value: 'Product' )  // Regular field
+        ->where( field: 'id', operator: ComparisonEnum::LesserThan, value: 3 )        // No specific config needed
+        ->where( field: 'price', operator: ComparisonEnum::LesserThan, value: 15.0 )  // Using typed field - only id=1 matches
         ->toArray()
     ;
 

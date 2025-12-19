@@ -1,14 +1,14 @@
 <?php
 
 use Filtron\Dto\FieldConfigDto;
-use Filtron\Enums\Type;
+use Filtron\Enums\TypeEnum;
 
 // Test constructor with all possible parameter combinations
 it( 'creates FieldConfig with all parameters', function (): void {
     $validator = static fn ( $value ) => true;
     $config = new FieldConfigDto(
         name: 'test_field',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         isNullable: false,
         validator: $validator
@@ -17,7 +17,7 @@ it( 'creates FieldConfig with all parameters', function (): void {
     expect( $config->name )
         ->toBe( 'test_field' )
         ->and( $config->type )
-        ->toBe( Type::String )
+        ->toBe( TypeEnum::String )
         ->and( $config->required )
         ->toBeTrue()
         ->and( $config->isNullable )
@@ -43,12 +43,12 @@ it( 'creates FieldConfig with minimal parameters', function (): void {
 it( 'creates FieldConfig with some optional parameters', function (): void {
     $config = new FieldConfigDto(
         name: 'partial_field',
-        type: Type::Int,
+        type: TypeEnum::Int,
         required: true
     );
 
     expect( $config->name )->toBe( 'partial_field' )
-        ->and( $config->type )->toBe( Type::Int )
+        ->and( $config->type )->toBe( TypeEnum::Int )
         ->and( $config->required )->toBeTrue()
         ->and( $config->isNullable )->toBeFalse()
         ->and( $config->getValidator() )->toBeNull()
@@ -65,7 +65,7 @@ it( 'validates with no type and no validator', function (): void {
 } );
 
 it( 'validates with correct type', function (): void {
-    $config = new FieldConfigDto( name: 'int_field', type: Type::Int );
+    $config = new FieldConfigDto( name: 'int_field', type: TypeEnum::Int );
 
     $result = $config->validate( 42 );
 
@@ -73,7 +73,7 @@ it( 'validates with correct type', function (): void {
 } );
 
 it( 'fails validation with incorrect type', function (): void {
-    $config = new FieldConfigDto( name: 'int_field', type: Type::Int );
+    $config = new FieldConfigDto( name: 'int_field', type: TypeEnum::Int );
 
     $result = $config->validate( 'not_an_int' );
 
@@ -81,7 +81,7 @@ it( 'fails validation with incorrect type', function (): void {
 } );
 
 it( 'handles null values correctly when not required and not nullable', function (): void {
-    $config = new FieldConfigDto( name: 'optional_field', type: Type::Int, required: false, isNullable: false );
+    $config = new FieldConfigDto( name: 'optional_field', type: TypeEnum::Int, required: false, isNullable: false );
 
     $result = $config->validate( null );
 
@@ -89,7 +89,7 @@ it( 'handles null values correctly when not required and not nullable', function
 } );
 
 it( 'handles null values correctly when not required but nullable', function (): void {
-    $config = new FieldConfigDto( name: 'nullable_field', type: Type::Int, required: false, isNullable: true );
+    $config = new FieldConfigDto( name: 'nullable_field', type: TypeEnum::Int, required: false, isNullable: true );
 
     $result = $config->validate( null );
 
@@ -97,7 +97,7 @@ it( 'handles null values correctly when not required but nullable', function ():
 } );
 
 it( 'handles null values correctly when required but not nullable', function (): void {
-    $config = new FieldConfigDto( name: 'required_field', type: Type::Int, required: true, isNullable: false );
+    $config = new FieldConfigDto( name: 'required_field', type: TypeEnum::Int, required: true, isNullable: false );
 
     $result = $config->validate( null );
 
@@ -105,7 +105,7 @@ it( 'handles null values correctly when required but not nullable', function ():
 } );
 
 it( 'handles null values correctly when required and nullable', function (): void {
-    $config = new FieldConfigDto( name: 'required_nullable_field', type: Type::Int, required: true, isNullable: true );
+    $config = new FieldConfigDto( name: 'required_nullable_field', type: TypeEnum::Int, required: true, isNullable: true );
 
     $result = $config->validate( null );
 
@@ -141,7 +141,7 @@ it( 'uses custom error message from validator', function (): void {
 
 it( 'runs type validation before custom validator', function (): void {
     $validator = static fn ( $value ) => true;
-    $config = new FieldConfigDto( name: 'typed_validated_field', type: Type::Int, validator: $validator );
+    $config = new FieldConfigDto( name: 'typed_validated_field', type: TypeEnum::Int, validator: $validator );
 
     $result = $config->validate( 'not_an_int' );
 
@@ -150,45 +150,45 @@ it( 'runs type validation before custom validator', function (): void {
 
 // Test isValid() method
 it( 'returns true for valid values', function (): void {
-    $config = new FieldConfigDto( name: 'valid_field', type: Type::Int );
+    $config = new FieldConfigDto( name: 'valid_field', type: TypeEnum::Int );
 
     expect( $config->isValid( 42 ) )->toBeTrue();
 } );
 
 it( 'returns false for invalid values', function (): void {
-    $config = new FieldConfigDto( name: 'invalid_field', type: Type::Int );
+    $config = new FieldConfigDto( name: 'invalid_field', type: TypeEnum::Int );
 
     expect( $config->isValid( 'not_an_int' ) )->toBeFalse();
 } );
 
 it( 'returns true for null when nullable', function (): void {
-    $config = new FieldConfigDto( name: 'nullable_field', type: Type::Int, isNullable: true );
+    $config = new FieldConfigDto( name: 'nullable_field', type: TypeEnum::Int, isNullable: true );
 
     expect( $config->isValid( null ) )->toBeTrue();
 } );
 
 it( 'returns false for null when required and not nullable', function (): void {
-    $config = new FieldConfigDto( name: 'required_field', type: Type::Int, required: true, isNullable: false );
+    $config = new FieldConfigDto( name: 'required_field', type: TypeEnum::Int, required: true, isNullable: false );
 
     expect( $config->isValid( null ) )->toBeFalse();
 } );
 
 // Test getErrors() method
 it( 'returns empty array for valid values', function (): void {
-    $config = new FieldConfigDto( name: 'valid_field', type: Type::Int );
+    $config = new FieldConfigDto( name: 'valid_field', type: TypeEnum::Int );
 
     expect( $config->getErrors( 42 ) )->toBe( [] );
 } );
 
 it( 'returns errors for invalid values', function (): void {
-    $config = new FieldConfigDto( name: 'invalid_field', type: Type::Int );
+    $config = new FieldConfigDto( name: 'invalid_field', type: TypeEnum::Int );
 
     expect( $config->getErrors( 'not_an_int' ) )->toBe( ["Field 'invalid_field' must be of type int."] );
 } );
 
 // Test all Type enum cases
 it( 'validates Int type correctly', function (): void {
-    $config = new FieldConfigDto( name: 'int_field', type: Type::Int );
+    $config = new FieldConfigDto( name: 'int_field', type: TypeEnum::Int );
 
     // Valid integers
     expect( $config->isValid( 42 ) )
@@ -214,7 +214,7 @@ it( 'validates Int type correctly', function (): void {
 } );
 
 it( 'validates Float type correctly', function (): void {
-    $config = new FieldConfigDto( name: 'float_field', type: Type::Float );
+    $config = new FieldConfigDto( name: 'float_field', type: TypeEnum::Float );
 
     // Valid floats
     expect( $config->isValid( 3.14 ) )
@@ -238,7 +238,7 @@ it( 'validates Float type correctly', function (): void {
 } );
 
 it( 'validates String type correctly', function (): void {
-    $config = new FieldConfigDto( name: 'string_field', type: Type::String );
+    $config = new FieldConfigDto( name: 'string_field', type: TypeEnum::String );
 
     // Valid strings
     expect( $config->isValid( 'hello' ) )
@@ -276,7 +276,7 @@ it( 'validates String type correctly', function (): void {
 } );
 
 it( 'validates Bool type correctly', function (): void {
-    $config = new FieldConfigDto( name: 'bool_field', type: Type::Bool );
+    $config = new FieldConfigDto( name: 'bool_field', type: TypeEnum::Bool );
 
     // Valid booleans
     expect( $config->isValid( true ) )
@@ -326,7 +326,7 @@ it( 'validates Bool type correctly', function (): void {
 } );
 
 it( 'validates Array type correctly', function (): void {
-    $config = new FieldConfigDto( name: 'array_field', type: Type::Array );
+    $config = new FieldConfigDto( name: 'array_field', type: TypeEnum::Array );
 
     // Valid arrays
     expect( $config->isValid( [1, 2, 3] ) )
@@ -382,7 +382,7 @@ it( 'handles validator returning string error message', function (): void {
 // Edge cases
 it( 'validates correctly when both type and validator are provided', function (): void {
     $validator = static fn ( $value ) => 0 < $value;
-    $config = new FieldConfigDto( name: 'positive_int', type: Type::Int, validator: $validator );
+    $config = new FieldConfigDto( name: 'positive_int', type: TypeEnum::Int, validator: $validator );
 
     // Valid: passes both type and custom validation
     expect( $config->isValid( 5 ) )
@@ -404,7 +404,7 @@ it( 'validates correctly when both type and validator are provided', function ()
 
 it( 'does not run validator when value is null and field is nullable', function (): void {
     $validator = static fn ( $value ) => throw new Exception( 'Validator should not run' );
-    $config = new FieldConfigDto( name: 'nullable_field', type: Type::Int, isNullable: true, validator: $validator );
+    $config = new FieldConfigDto( name: 'nullable_field', type: TypeEnum::Int, isNullable: true, validator: $validator );
 
     expect( $config->isValid( null ) )->toBeTrue();
 } );
@@ -445,18 +445,18 @@ it( 'correctly handles required and nullable combination', function (): void {
 
 it( 'properly handles empty string validation', function (): void {
     // Empty string should be valid for string type
-    $config = new FieldConfigDto( name: 'str_field', type: Type::String );
+    $config = new FieldConfigDto( name: 'str_field', type: TypeEnum::String );
     expect( $config->isValid( '' ) )->toBeTrue();
 
     // Empty string should fail for int type
-    $config = new FieldConfigDto( name: 'int_field', type: Type::Int );
+    $config = new FieldConfigDto( name: 'int_field', type: TypeEnum::Int );
     expect( $config->isValid( '' ) )->toBeFalse();
 } );
 
 it( 'works properly with complex custom validators', function (): void {
     // Validator that checks if value is a positive even number
     $validator = static fn ( $value ) => is_numeric( $value ) && 0 < $value && $value % 2 === 0;
-    $config = new FieldConfigDto( name: 'even_field', type: Type::Int, validator: $validator );
+    $config = new FieldConfigDto( name: 'even_field', type: TypeEnum::Int, validator: $validator );
 
     expect( $config->isValid( 4 ) )
         ->toBeTrue()
@@ -476,13 +476,13 @@ it( 'works properly with complex custom validators', function (): void {
 } );
 
 it( 'maintains immutability of the FieldConfig object', function (): void {
-    $config = new FieldConfigDto( name: 'test_field', type: Type::String );
+    $config = new FieldConfigDto( name: 'test_field', type: TypeEnum::String );
 
     // Properties should remain unchanged after instantiation
     expect( $config->name )
         ->toBe( 'test_field' )
         ->and( $config->type )
-        ->toBe( Type::String )
+        ->toBe( TypeEnum::String )
         ->and( $config->required )
         ->toBeFalse()
         ->and( $config->isNullable )

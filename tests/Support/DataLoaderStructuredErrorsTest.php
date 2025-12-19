@@ -2,7 +2,7 @@
 
 use Filtron\Support\DataLoader;
 use Filtron\Dto\FieldConfigDto;
-use Filtron\Enums\Type;
+use Filtron\Enums\TypeEnum;
 use Filtron\Dto\ValidationResult;
 use Filtron\Dto\ValidationError;
 use Filtron\Dto\ErrorStack;
@@ -13,7 +13,7 @@ test('DataLoader supports structured error handling', function () {
     // Create a field config with validation
     $fieldConfig = new FieldConfigDto(
         name: 'email',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );
@@ -54,7 +54,7 @@ test('DataLoader returns no structured errors for valid data', function () {
     
     $fieldConfig = new FieldConfigDto(
         name: 'email',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );
@@ -83,14 +83,14 @@ test('DataLoader handles multiple validation errors', function () {
     
     $emailConfig = new FieldConfigDto(
         name: 'email',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );
     
     $ageConfig = new FieldConfigDto(
         name: 'age',
-        type: Type::Int,
+        type: TypeEnum::Int,
         validator: fn($value) => $value >= 18 ? true : 'Age must be 18 or older'
     );
     
@@ -117,7 +117,7 @@ test('DataLoader maintains backward compatibility with old error format', functi
     
     $fieldConfig = new FieldConfigDto(
         name: 'email',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );
@@ -144,7 +144,7 @@ test('DataLoader getFirstStructuredError returns first error correctly', functio
     
     $fieldConfig = new FieldConfigDto(
         name: 'email',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );
@@ -173,7 +173,7 @@ test('DataLoader clear method clears structured errors', function () {
     
     $fieldConfig = new FieldConfigDto(
         name: 'email',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );
@@ -202,7 +202,7 @@ test('DataLoader clear method clears structured errors', function () {
 test('FieldConfigDto validateWithResult returns structured result', function () {
     $fieldConfig = new FieldConfigDto(
         name: 'email',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );
@@ -223,7 +223,7 @@ test('FieldConfigDto validateWithResult returns structured result', function () 
 test('FieldConfigDto validateWithResult and validate return consistent errors', function () {
     $fieldConfig = new FieldConfigDto(
         name: 'email',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );

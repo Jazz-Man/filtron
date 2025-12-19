@@ -6,9 +6,9 @@ use Filtron\Enums\Type;
 
 beforeEach(function () {
     // Common setup for all tests
-    $this->fieldConfig1 = new FieldConfigDto('name', Type::String, required: true);
-    $this->fieldConfig2 = new FieldConfigDto('age', Type::Int, required: false);
-    $this->fieldConfig3 = new FieldConfigDto('email', Type::String, required: false, isNullable: true);
+    $this->fieldConfig1 = new FieldConfigDto('name', TypeEnum::String, required: true);
+    $this->fieldConfig2 = new FieldConfigDto('age', TypeEnum::Int, required: false);
+    $this->fieldConfig3 = new FieldConfigDto('email', TypeEnum::String, required: false, isNullable: true);
 });
 
 // 1. Constructor with optional initial field configs
@@ -47,7 +47,7 @@ it('adds a FieldConfig to the collection', function () {
 
 it('replaces FieldConfig with same name when added again', function () {
     $collection = new FieldConfigCollection();
-    $newFieldConfig = new FieldConfigDto('name', Type::Int); // Different type
+    $newFieldConfig = new FieldConfigDto('name', TypeEnum::Int); // Different type
     
     $collection->add($this->fieldConfig1);
     $collection->add($newFieldConfig);
@@ -188,8 +188,8 @@ it('iterates through all FieldConfigs correctly', function () {
 // 10. Edge cases
 it('handles adding duplicate names by replacing the previous one', function () {
     $collection = new FieldConfigCollection();
-    $originalConfig = new FieldConfigDto('duplicate', Type::String);
-    $replacementConfig = new FieldConfigDto('duplicate', Type::Int);
+    $originalConfig = new FieldConfigDto('duplicate', TypeEnum::String);
+    $replacementConfig = new FieldConfigDto('duplicate', TypeEnum::Int);
     
     $collection->add($originalConfig);
     $collection->add($replacementConfig);

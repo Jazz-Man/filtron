@@ -4,7 +4,7 @@ declare( strict_types=1 );
 
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
-use Filtron\Enums\Type;
+use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
 use Filtron\Tests\DataProviders\ProvidesTestDataTrait;
 
@@ -21,11 +21,11 @@ test(
         $fieldConfigs = new FieldConfigCollection([
             new FieldConfigDto(
                 name: 'id',
-                type: Type::Int,
+                type: TypeEnum::Int,
             ),
             new FieldConfigDto(
                 name: 'name',
-                type: Type::String,
+                type: TypeEnum::String,
             ),
         ]);
 
@@ -49,11 +49,11 @@ test(
             ->and( $internalFieldConfigs->get('id')->name )
             ->toBe( 'id' )
             ->and( $internalFieldConfigs->get('id')->type )
-            ->toBe( Type::Int )
+            ->toBe( TypeEnum::Int )
             ->and( $internalFieldConfigs->get('name')->name )
             ->toBe( 'name' )
             ->and( $internalFieldConfigs->get('name')->type )
-            ->toBe( Type::String )
+            ->toBe( TypeEnum::String )
         ;
     }
 );
@@ -67,11 +67,11 @@ test( description: 'mapToDynamic works with regular field mapping using FieldCon
     $fieldConfigs = new FieldConfigCollection([
         new FieldConfigDto(
             name: 'id',
-            type: Type::Int,
+            type: TypeEnum::Int,
         ),
         new FieldConfigDto(
             name: 'name',
-            type: Type::String,
+            type: TypeEnum::String,
         ),
     ]);
 
@@ -113,11 +113,11 @@ test( description: 'mapToDynamic works with validation using FieldConfigDto', cl
     $fieldConfigs = new FieldConfigCollection([
         new FieldConfigDto(
             name: 'id',
-            type: Type::Int,
+            type: TypeEnum::Int,
         ),
         new FieldConfigDto(
             name: 'name',
-            type: Type::String,
+            type: TypeEnum::String,
         ),
     ]);
 
@@ -149,12 +149,12 @@ test( description: 'mapToDynamic handles required and nullable fields correctly'
     $fieldConfigs = new FieldConfigCollection([
         new FieldConfigDto(
             name: 'id',
-            type: Type::Int,
+            type: TypeEnum::Int,
             required: true
         ),
         new FieldConfigDto(
             name: 'name',
-            type: Type::String,
+            type: TypeEnum::String,
             required: false, // Not required
             isNullable: true // But can be null
         ),

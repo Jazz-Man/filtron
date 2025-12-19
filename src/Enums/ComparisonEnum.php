@@ -9,7 +9,7 @@ use Filtron\Exceptions\QueryException;
 use Filtron\Support\TypeValidator;
 use JetBrains\PhpStorm\ExpectedValues;
 
-enum Comparison: string {
+enum ComparisonEnum: string {
 
     case Equals = ComparisonConstants::EQUALS;
     case NotEquals = ComparisonConstants::NOT_EQUALS;
