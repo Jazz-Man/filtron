@@ -1,7 +1,7 @@
 <?php
 
 use Filtron\Filtron;
-use Filtron\Enums\Comparison;
+use Filtron\Enums\ComparisonEnum;
 
 it('filters items using whereEquals method', function () {
     $data = [

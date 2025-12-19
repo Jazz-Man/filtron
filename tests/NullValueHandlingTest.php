@@ -1,7 +1,7 @@
 <?php
 
 use Filtron\Filtron;
-use Filtron\Enums\Comparison;
+use Filtron\Enums\ComparisonEnum;
 
 // Test comparison operations with null values
 it('returns false for comparison operations with null values (except null checks)', function () {

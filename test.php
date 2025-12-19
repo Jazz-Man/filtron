@@ -2,7 +2,7 @@
 
 use Filtron\Attributes\MapField;
 use Filtron\Dto\FieldConfigDto;
-use Filtron\Enums\Comparison;
+use Filtron\Enums\ComparisonEnum;
 use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
 

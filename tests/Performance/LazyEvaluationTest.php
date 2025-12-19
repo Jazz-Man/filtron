@@ -1,7 +1,7 @@
 <?php
 
 use Filtron\Enums\Comparison;
-use Filtron\Enums\Type;
+use Filtron\Enums\TypeEnum;
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Filtron;

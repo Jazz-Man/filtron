@@ -7,7 +7,7 @@ require_once __DIR__.'/../vendor/autoload.php';
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\Comparison;
-use Filtron\Enums\Type;
+use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
 use Filtron\Support\DataLoader;
 use Filtron\Support\TypeValidator;
