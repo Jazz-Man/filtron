@@ -21,10 +21,10 @@ class ValueExtractor {
     /**
      * Process multiple items using individual value extraction.
      *
-     * @param array               $items       Array of items to process
-     * @param string              $field       The field name being processed
-     * @param mixed               $default     Default value
-     * @param string              $separator   Path separator
+     * @param array  $items     Array of items to process
+     * @param string $field     The field name being processed
+     * @param mixed  $default   Default value
+     * @param string $separator Path separator
      *
      * @return array Array of processed values
      */
