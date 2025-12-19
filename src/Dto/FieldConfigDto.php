@@ -96,6 +96,7 @@ readonly class FieldConfigDto
      * @param mixed $value The value to validate
      * @return bool Whether the value is valid
      */
+    #[Deprecated('Use validateWithResult()->isValid() for structured validation results')]
     public function isValid(mixed $value): bool
     {
         return empty($this->validate($value));
