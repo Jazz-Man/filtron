@@ -19,7 +19,7 @@ abstract class DeserializerData {
         $value = ValueExtractor::get(
             item: $data,
             path: $fieldConfig->name,
-            fieldConfig: $fieldConfig,
+            default: null
         );
 
         if ( $fieldConfig->required && null === $value ) {
