@@ -552,7 +552,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * @param Closure(FilterGroupBuilder): void $callback
      */
     public function orGroup( Closure $callback ): self {
-        return $this->filterGroup( relation: GroupRelation::OR, callback: $callback );
+        return $this->filterGroup( relation: GroupRelationEnum::OR, callback: $callback );
     }
 
     /**
@@ -561,7 +561,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * @param Closure(FilterGroupBuilder): void $callback
      */
     public function xorGroup( Closure $callback ): self {
-        return $this->filterGroup( relation: GroupRelation::XOR, callback: $callback );
+        return $this->filterGroup( relation: GroupRelationEnum::XOR, callback: $callback );
     }
 
     /**
@@ -570,7 +570,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * @param Closure(FilterGroupBuilder): void $callback
      */
     public function andGroup( Closure $callback ): self {
-        return $this->filterGroup( relation: GroupRelation::AND, callback: $callback );
+        return $this->filterGroup( relation: GroupRelationEnum::AND, callback: $callback );
     }
 
     /**

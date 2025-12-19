@@ -17,12 +17,12 @@ use stdClass;
  * $config = [
  *     'id' => new FieldConfigDto(
  *         name: 'id',
- *         type: Type::Int,
+ *         type: TypeEnum::Int,
  *         required: true,
  *     ),
  *     'name' => new FieldConfigDto(
  *         name: 'name',
- *         type: Type::String,
+ *         type: TypeEnum::String,
  *     ),
  * ];
  *

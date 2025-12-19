@@ -39,40 +39,40 @@ $externalDataSources = [
 $fieldConfigs = new FieldConfigCollection( [
     new FieldConfigDto(
         name: 'id',
-        type: Type::Int,
+        type: TypeEnum::Int,
         required: true,
         validator: static fn ( $value ) => TypeValidator::isInt( $value ) && 0 < $value ? true : 'ID must be a positive integer'
     ),
     new FieldConfigDto(
         name: 'name',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: static fn ( $value ) => TypeValidator::isString( $value ) && ! empty( trim( $value ) ) && strlen( $value ) <= 100
             ? true : 'Name must be a string, cannot be empty, and must not exceed 100 characters'
     ),
     new FieldConfigDto(
         name: 'email',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: static fn ( $value ) => TypeValidator::isEmail( $value ) ? true : 'Must be a valid email address'
     ),
     new FieldConfigDto(
         name: 'age',
-        type: Type::Int,
+        type: TypeEnum::Int,
         required: true,
         validator: static fn ( $value ) => TypeValidator::isInt( $value ) && 0 <= $value && 150 >= $value
             ? true : 'Age must be a non-negative integer between 0 and 150'
     ),
     new FieldConfigDto(
         name: 'status',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: static fn ( $value ) => in_array( $value, ['active', 'inactive', 'pending', 'suspended'], true )
             ? true : 'Status must be one of: active, inactive, pending, suspended'
     ),
     new FieldConfigDto(
         name: 'balance',
-        type: Type::Float,
+        type: TypeEnum::Float,
         required: true,
         validator: static fn ( $value ) => TypeValidator::isFloat( $value ) && 0 <= $value
             ? true : 'Balance must be a non-negative float value'
@@ -163,7 +163,7 @@ foreach ( $adultUsers as $user ) {
 $usersWithSpecificDomain = Filtron::make( $validatedData )
     ->withFieldConfigs( $fieldConfigs )
     ->validateOnly()
-    ->where( 'email', Comparison::EndsWith, '@example.com' )
+    ->where( 'email', ComparisonEnum::EndsWith, '@example.com' )
     ->toArray()
 ;
 

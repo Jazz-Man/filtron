@@ -16,7 +16,7 @@ $fieldConfigs = new FieldConfigCollection();
 for ($i = 0; $i < 100; $i++) {
     $fieldConfigs->add(new FieldConfigDto(
         name: "field_$i",
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         isNullable: false
     ));
@@ -59,7 +59,7 @@ echo "Peak memory usage: " . memory_get_peak_usage(true) . " bytes (" . number_f
 $customFieldConfigs = new FieldConfigCollection();
 $customFieldConfigs->add(new FieldConfigDto(
     name: 'email',
-    type: Type::String,
+    type: TypeEnum::String,
     validator: fn($value) => str_contains($value, '@') && str_contains($value, '.'),
     required: true,
     isNullable: false
@@ -82,26 +82,26 @@ echo "Custom validation of 10,000 email records took: {$timeForCustomValidation}
 $mixedFieldConfigs = new FieldConfigCollection();
 $mixedFieldConfigs->add(new FieldConfigDto(
     name: 'id',
-    type: Type::Int,
+    type: TypeEnum::Int,
     required: true,
     isNullable: false
 ));
 $mixedFieldConfigs->add(new FieldConfigDto(
     name: 'name',
-    type: Type::String,
+    type: TypeEnum::String,
     required: true,
     isNullable: false
 ));
 $mixedFieldConfigs->add(new FieldConfigDto(
     name: 'email',
-    type: Type::String,
+    type: TypeEnum::String,
     validator: fn($value) => str_contains($value, '@') && str_contains($value, '.'),
     required: false,
     isNullable: true
 ));
 $mixedFieldConfigs->add(new FieldConfigDto(
     name: 'age',
-    type: Type::Int,
+    type: TypeEnum::Int,
     required: false,
     isNullable: true
 ));

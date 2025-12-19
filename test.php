@@ -3,7 +3,7 @@
 use Filtron\Attributes\MapField;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\Comparison;
-use Filtron\Enums\Type;
+use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
 
 require_once __DIR__.'/vendor/autoload.php';
@@ -31,26 +31,26 @@ try {
     $arrayConfig = [
         'productId' => new FieldConfigDto(
             name: 'productId',
-            type: Type::Int,
+            type: TypeEnum::Int,
             required: true
         ),
         'productName' => new FieldConfigDto(
             name: 'productName',
-            type: Type::String,
+            type: TypeEnum::String,
             required: true
         ),
         'productPrice' => new FieldConfigDto(
             name: 'productPrice',
-            type: Type::Float,
+            type: TypeEnum::Float,
             required: true
         ),
     ];
 
     // Create FieldConfigCollection with all required field configurations
     $fieldConfigs = new \Filtron\Collections\FieldConfigCollection([
-        new FieldConfigDto(name: 'id', type: Type::Int, required: true),
-        new FieldConfigDto(name: 'name', type: Type::String, required: true),
-        new FieldConfigDto(name: 'price', type: Type::Float, required: true)
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'price', type: TypeEnum::Float, required: true)
     ]);
 
     $result = Filtron::make( $data )

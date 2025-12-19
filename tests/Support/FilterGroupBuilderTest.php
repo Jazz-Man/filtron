@@ -526,7 +526,7 @@ test( description: 'Complex operations with multiple groups and new methods', cl
 
     $result2 = $collection->andGroup( callback: function ( $group ): void {
         $group->whereLesserThan( 'age', 20 );
-        $group->where( 'active', Comparison::Equals, true );
+        $group->where( 'active', ComparisonEnum::Equals, true );
     } )
         ->toArray()
     ;
@@ -714,9 +714,9 @@ test( description: 'FilterGroupBuilder methods work with direct where() calls', 
 
     // Test using direct where() calls with Comparison enum
     $result = $collection->andGroup( callback: function ( $group ): void {
-        $group->where( 'age', Comparison::GreaterThan, 20 );
-        $group->where( 'active', Comparison::Equals, true );
-        $group->where( 'score', Comparison::GreaterThanOrEqual, 85 );
+        $group->where( 'age', ComparisonEnum::GreaterThan, 20 );
+        $group->where( 'active', ComparisonEnum::Equals, true );
+        $group->where( 'score', ComparisonEnum::GreaterThanOrEqual, 85 );
     } )
         ->toArray()
     ;
@@ -741,7 +741,7 @@ test( description: 'FilterGroupBuilder methods matches, getRelation, getFilters,
         expect( value: $group )
             ->toBeInstanceOf( class: FilterGroupBuilder::class )
             ->and( value: $group->getRelation() )
-            ->toBe( expected: GroupRelation::AND )
+            ->toBe( expected: GroupRelationEnum::AND )
             ->and( value: $group->isEmpty() )
             ->toBeTrue()
             ->and( value: $group->getFilters() )
@@ -751,7 +751,7 @@ test( description: 'FilterGroupBuilder methods matches, getRelation, getFilters,
         ;
 
         // Add a filter
-        $group->where( 'age', Comparison::GreaterThan, 20 );
+        $group->where( 'age', ComparisonEnum::GreaterThan, 20 );
 
         expect( value: $group->isEmpty() )
             ->toBeFalse()
@@ -769,11 +769,11 @@ test( description: 'FilterGroupBuilder methods matches, getRelation, getFilters,
 
     // Test with OR group
     $collection->orGroup( callback: function ( $group ): void {
-        expect( value: $group->getRelation() )->toBe( expected: GroupRelation::OR );
+        expect( value: $group->getRelation() )->toBe( expected: GroupRelationEnum::OR );
     } );
 
     // Test with XOR group
     $collection->xorGroup( callback: function ( $group ): void {
-        expect( value: $group->getRelation() )->toBe( expected: GroupRelation::XOR );
+        expect( value: $group->getRelation() )->toBe( expected: GroupRelationEnum::XOR );
     } );
 } );

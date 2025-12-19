@@ -62,9 +62,9 @@ final class FilterGroupBuilder implements WhereInterface {
         }
 
         return match ( $this->relation ) {
-            GroupRelation::OR => \in_array( needle: true, haystack: $results, strict: true ), // At least one true
-            GroupRelation::XOR => \count( array_filter( $results ) ) === 1, // Exactly one true
-            GroupRelation::AND => ! \in_array( needle: false, haystack: $results, strict: true ), // All true
+            GroupRelationEnum::OR => \in_array( needle: true, haystack: $results, strict: true ), // At least one true
+            GroupRelationEnum::XOR => \count( array_filter( $results ) ) === 1, // Exactly one true
+            GroupRelationEnum::AND => ! \in_array( needle: false, haystack: $results, strict: true ), // All true
         };
     }
 

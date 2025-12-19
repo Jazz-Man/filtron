@@ -108,7 +108,7 @@ final class JsonDeserializer {
             $type = $property->getType();
 
             if ( $type instanceof ReflectionNamedType ) {
-                $scalarType = Type::tryFromName( $type->getName() );
+                $scalarType = TypeEnum::tryFromName( $type->getName() );
 
                 if ( null !== $scalarType && ! $scalarType->validate( $value ) ) {
                     // Type validation failed - use default if available, otherwise throw exception
@@ -141,7 +141,7 @@ final class JsonDeserializer {
             return $value;
         }
 
-        $scalarType = Type::tryFromName( $type->getName() );
+        $scalarType = TypeEnum::tryFromName( $type->getName() );
 
         return $scalarType?->cast( $value ) ?? $value;
     }

@@ -56,7 +56,7 @@ it('returns empty result when no items match whereEquals', function () {
     expect($result)->toBeEmpty();
 });
 
-it('behaves the same as direct where with Comparison::Equals', function () {
+it('behaves the same as direct where with ComparisonEnum::Equals', function () {
     $data = [
         ['name' => 'John', 'age' => 30],
         ['name' => 'Jane', 'age' => 25],
@@ -67,7 +67,7 @@ it('behaves the same as direct where with Comparison::Equals', function () {
     $collection2 = Filtron::make($data);
     
     $result1 = $collection1->whereEquals('age', 30)->toArray();
-    $result2 = $collection2->where('age', Comparison::Equals, 30)->toArray();
+    $result2 = $collection2->where('age', ComparisonEnum::Equals, 30)->toArray();
 
     expect($result1)->toEqual($result2)
         ->toHaveCount(2);

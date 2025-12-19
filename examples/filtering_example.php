@@ -24,13 +24,13 @@ $users = [
 $fieldConfigs = new FieldConfigCollection( [
     new FieldConfigDto(
         name: 'id',
-        type: Type::Int,
+        type: TypeEnum::Int,
         required: true,
         validator: static fn ( $value ) => TypeValidator::isInt( $value ) ? true : 'ID must be an integer'
     ),
     new FieldConfigDto(
         name: 'username',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: static function ( $value ) {
             if ( ! TypeValidator::isString( $value ) ) {
@@ -58,20 +58,20 @@ $fieldConfigs = new FieldConfigCollection( [
     ),
     new FieldConfigDto(
         name: 'email',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: static fn ( $value ) => TypeValidator::isEmail( $value ) ? true : 'Must be a valid email address'
     ),
     new FieldConfigDto(
         name: 'age',
-        type: Type::Int,
+        type: TypeEnum::Int,
         required: false,
         isNullable: true,
         validator: static fn ( $value ) => null === $value || ( TypeValidator::isInt( $value ) && 13 <= $value && 120 >= $value ) ? true : 'Age must be an integer between 13 and 120'
     ),
     new FieldConfigDto(
         name: 'status',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: static function ( $value ) {
             if ( ! TypeValidator::isString( $value ) ) {
@@ -83,7 +83,7 @@ $fieldConfigs = new FieldConfigCollection( [
     ),
     new FieldConfigDto(
         name: 'score',
-        type: Type::Int,
+        type: TypeEnum::Int,
         required: true,
         validator: static fn ( $value ) => TypeValidator::isInt( $value ) && 0 <= $value && 100 >= $value ? true : 'Score must be an integer between 0 and 100'
     ),

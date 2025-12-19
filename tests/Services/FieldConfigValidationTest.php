@@ -8,8 +8,8 @@ use Filtron\Services\DataValidatorService;
 // Test the DataValidatorService's ability to work with FieldConfigCollection
 it('validates items using DataValidatorService', function () {
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'name', type: Type::String, required: true),
-        new FieldConfigDto(name: 'age', type: Type::Int, required: false),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'age', type: TypeEnum::Int, required: false),
     ]);
 
     $validatorService = new DataValidatorService($fieldConfigs);
@@ -29,8 +29,8 @@ it('validates items using DataValidatorService', function () {
 // Test validateOnly functionality using DataValidatorService
 it('validates items and returns only valid ones', function () {
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'name', type: Type::String, required: true),
-        new FieldConfigDto(name: 'age', type: Type::Int, required: false),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'age', type: TypeEnum::Int, required: false),
     ]);
 
     $data = [
@@ -57,8 +57,8 @@ it('validates items and returns only valid ones', function () {
 // Test validateInvalid functionality using DataValidatorService
 it('validates items and returns only invalid ones', function () {
     $fieldConfigs = new FieldConfigCollection([
-        new FieldConfigDto(name: 'name', type: Type::String, required: true),
-        new FieldConfigDto(name: 'age', type: Type::Int, required: false),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'age', type: TypeEnum::Int, required: false),
     ]);
 
     $data = [
@@ -91,7 +91,7 @@ it('validates items and returns only invalid ones', function () {
 it('validates individual fields correctly', function () {
     $fieldConfig = new FieldConfigDto(
         name: 'age',
-        type: Type::Int,
+        type: TypeEnum::Int,
         required: true
     );
 
@@ -124,7 +124,7 @@ it('supports custom validation functions', function () {
 
     $fieldConfig = new FieldConfigDto(
         name: 'email',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: $emailValidator
     );
@@ -146,7 +146,7 @@ it('supports custom validation functions', function () {
 it('handles nullable fields correctly', function () {
     $fieldConfig = new FieldConfigDto(
         name: 'optional_field',
-        type: Type::String,
+        type: TypeEnum::String,
         required: false,
         isNullable: true
     );
@@ -167,7 +167,7 @@ it('handles nullable fields correctly', function () {
 it('handles required but nullable fields', function () {
     $fieldConfig = new FieldConfigDto(
         name: 'nullable_required_field',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         isNullable: true
     );
@@ -188,7 +188,7 @@ it('handles required but nullable fields', function () {
 it('rejects null values for required and non-nullable fields', function () {
     $fieldConfig = new FieldConfigDto(
         name: 'required_non_nullable_field',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         isNullable: false
     );

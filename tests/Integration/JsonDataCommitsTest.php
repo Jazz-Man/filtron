@@ -16,7 +16,7 @@ test( 'test with commits data', function (): void {
     expect( $commitCount )->toBeGreaterThan( 0 );
 
     // Test filtering by author name
-    $commitsByRobert = $commitsCollection->where( 'commit.author.name', Comparison::Equals, 'Robert Butti' )->toArray();
+    $commitsByRobert = $commitsCollection->where( 'commit.author.name', ComparisonEnum::Equals, 'Robert Butti' )->toArray();
     expect( count( $commitsByRobert ) )->toBeGreaterThan( 0 );
 
     // Test filtering by email
@@ -41,14 +41,14 @@ test( 'test commits data with complex filters', function (): void {
 
     // Test OR group for different authors
     $commitsByMultipleAuthors = $commitsCollection->orGroup( function ( $group ): void {
-        $group->where( 'commit.author.name', Comparison::Equals, 'Robert Butti' );
+        $group->where( 'commit.author.name', ComparisonEnum::Equals, 'Robert Butti' );
         $group->whereContains( 'commit.author.name', 'Andrea' ); // If there are other authors
     } )->toArray();
     expect( count( $commitsByMultipleAuthors ) )->toBeGreaterThanOrEqual( 0 );
 
     // Test AND group for author and date
     $commitsByRobertIn2024 = $commitsCollection->andGroup( function ( $group ): void {
-        $group->where( 'commit.author.name', Comparison::Equals, 'Robert Butti' );
+        $group->where( 'commit.author.name', ComparisonEnum::Equals, 'Robert Butti' );
         $group->whereStartsWith( 'commit.author.date', '2024' );
     } )->toArray();
     expect( count( $commitsByRobertIn2024 ) )->toBeGreaterThanOrEqual( 0 );
@@ -78,6 +78,6 @@ test( 'test commits data combining multiple JSON files', function (): void {
     expect( count( $filteredByDate ) )->toBeGreaterThanOrEqual( 0 );
 
     // Test filtering by author across all files
-    $commitsByAuthor = $commitsCollection->where( 'commit.author.name', Comparison::Equals, 'Robert Butti' )->toArray();
+    $commitsByAuthor = $commitsCollection->where( 'commit.author.name', ComparisonEnum::Equals, 'Robert Butti' )->toArray();
     expect( count( $commitsByAuthor ) )->toBeGreaterThanOrEqual( 0 );
 } );

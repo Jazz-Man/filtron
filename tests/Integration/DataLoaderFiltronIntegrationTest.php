@@ -3,17 +3,17 @@
 use Filtron\Filtron;
 use Filtron\Support\DataLoader;
 use Filtron\Dto\FieldConfigDto;
-use Filtron\Enums\Type;
+use Filtron\Enums\TypeEnum;
 
 test('DataLoader to Filtron integration works correctly', function () {
     $loader = new DataLoader();
 
     // Define field configurations for validation
-    $idConfig = new FieldConfigDto(name: 'id', type: Type::Int, required: true);
-    $nameConfig = new FieldConfigDto(name: 'name', type: Type::String, required: true);
+    $idConfig = new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true);
+    $nameConfig = new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true);
     $emailConfig = new FieldConfigDto(
         name: 'email', 
-        type: Type::String, 
+        type: TypeEnum::String, 
         required: true,
         validator: fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );
@@ -57,7 +57,7 @@ test('DataLoader to Filtron integration works correctly', function () {
     
     // Test filtering on the validated data
     $result = $collection
-        ->where('name', \Filtron\Enums\Comparison::Contains, 'John')
+        ->where('name', \Filtron\Enums\ComparisonEnum::Contains, 'John')
         ->toArray();
         
     expect($result)->toHaveCount(1);
@@ -76,7 +76,7 @@ test('DataLoader maintains data format compatibility with Filtron', function () 
     $loader = new DataLoader();
 
     // Define a configuration
-    $config = new FieldConfigDto(name: 'value', type: Type::Int, required: true);
+    $config = new FieldConfigDto(name: 'value', type: TypeEnum::Int, required: true);
 
     // Add the configuration
     $loader->addField($config, fn($obj) => $obj['value'] ?? null);
@@ -104,7 +104,7 @@ test('DataLoader maintains data format compatibility with Filtron', function () 
     
     // Verify it can be processed with Filtron
     $collection = Filtron::make($processedData);
-    $result = $collection->where('value', \Filtron\Enums\Comparison::GreaterThan, 15)->toArray();
+    $result = $collection->where('value', \Filtron\Enums\ComparisonEnum::GreaterThan, 15)->toArray();
     
     expect($result)->toHaveCount(2);
     expect($result[0]['value'])->toBeGreaterThan(15);
@@ -116,7 +116,7 @@ test('DataLoader validation prevents invalid data from reaching Filtron', functi
     // Define strict configuration
     $config = new FieldConfigDto(
         name: 'score',
-        type: Type::Int,
+        type: TypeEnum::Int,
         required: true,
         validator: fn($value) => $value >= 0 && $value <= 100 ? true : 'Score must be between 0 and 100'
     );
@@ -149,7 +149,7 @@ test('DataLoader validation prevents invalid data from reaching Filtron', functi
     
     // Test that processed data works with Filtron filtering
     $collection = Filtron::make($processedData);
-    $highScores = $collection->where('score', \Filtron\Enums\Comparison::GreaterThan, 90)->toArray();
+    $highScores = $collection->where('score', \Filtron\Enums\ComparisonEnum::GreaterThan, 90)->toArray();
     
     expect($highScores)->toHaveCount(1);
     expect($highScores[0]['score'])->toEqual(92);
@@ -159,16 +159,16 @@ test('DataLoader structured errors provide detailed information for debugging', 
     $loader = new DataLoader();
 
     // Define configurations with different validation rules
-    $idConfig = new FieldConfigDto(name: 'id', type: Type::Int, required: true);
+    $idConfig = new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true);
     $nameConfig = new FieldConfigDto(
         name: 'name',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: fn($value) => strlen($value) >= 2 ? true : 'Name must be at least 2 characters'
     );
     $emailConfig = new FieldConfigDto(
         name: 'email',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );

@@ -24,19 +24,19 @@ $data = [
 $fieldConfigs = new FieldConfigCollection( [
     new FieldConfigDto(
         name: 'name',
-        type: Type::String,
+        type: TypeEnum::String,
         required: true,
         validator: static fn ( $value ) => TypeValidator::isString( $value ) && ! empty( trim( $value ) ) ? true : 'Name must be a string and cannot be empty'
     ),
     new FieldConfigDto(
         name: 'price',
-        type: Type::Float,
+        type: TypeEnum::Float,
         required: true,
         validator: static fn ( $value ) => TypeValidator::isFloat( $value ) && 0 <= $value ? true : 'Price must be a float and non-negative'
     ),
     new FieldConfigDto(
         name: 'in_stock',
-        type: Type::Bool,
+        type: TypeEnum::Bool,
         required: false,
         isNullable: true
     ),

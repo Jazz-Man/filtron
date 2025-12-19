@@ -14,15 +14,15 @@ test( 'test with posts data', function (): void {
     expect( $postsCollection->count() )->toBe( 30 );
 
     // Test filtering by id
-    $firstPost = $postsCollection->where( 'id', Comparison::Equals, 1 )->first();
+    $firstPost = $postsCollection->where( 'id', ComparisonEnum::Equals, 1 )->first();
     expect( $firstPost['title'] )->toBe( 'His mother had always taught him' );
 
     // Test filtering by likes count
-    $popularPosts = $postsCollection->where( 'reactions.likes', Comparison::GreaterThan, 100 )->toArray();
+    $popularPosts = $postsCollection->where( 'reactions.likes', ComparisonEnum::GreaterThan, 100 )->toArray();
     expect( count( $popularPosts ) )->toBeGreaterThan( 0 );
 
     // Test filtering by views
-    $highViewPosts = $postsCollection->where( 'views', Comparison::GreaterThanOrEqual, 2000 )->toArray();
+    $highViewPosts = $postsCollection->where( 'views', ComparisonEnum::GreaterThanOrEqual, 2000 )->toArray();
     expect( count( $highViewPosts ) )->toBeGreaterThan( 0 );
 
     // Test filtering by tags (array contains)
@@ -42,7 +42,7 @@ test( 'test with posts data', function (): void {
     expect( count( $postsEndingWithPeriod ) )->toBeGreaterThan( 0 );
 
     // Test numeric filters
-    $postsUserId121 = $postsCollection->where( 'userId', Comparison::Equals, 121 )->toArray();
+    $postsUserId121 = $postsCollection->where( 'userId', ComparisonEnum::Equals, 121 )->toArray();
     expect( count( $postsUserId121 ) )->toBeGreaterThan( 0 );
 
     // Test between filter
@@ -55,24 +55,24 @@ test( 'test posts data with complex filters', function (): void {
 
     // Test AND group
     $result = $postsCollection->andGroup( function ( $group ): void {
-        $group->where( 'reactions.likes', Comparison::GreaterThan, 50 );
-        $group->where( 'views', Comparison::GreaterThan, 1000 );
+        $group->where( 'reactions.likes', ComparisonEnum::GreaterThan, 50 );
+        $group->where( 'views', ComparisonEnum::GreaterThan, 1000 );
     } )->toArray();
 
     expect( count( $result ) )->toBeGreaterThanOrEqual( 0 );
 
     // Test OR group
     $result = $postsCollection->orGroup( function ( $group ): void {
-        $group->where( 'reactions.likes', Comparison::GreaterThan, 200 );
-        $group->where( 'views', Comparison::GreaterThan, 3000 );
+        $group->where( 'reactions.likes', ComparisonEnum::GreaterThan, 200 );
+        $group->where( 'views', ComparisonEnum::GreaterThan, 3000 );
     } )->toArray();
 
     expect( count( $result ) )->toBeGreaterThanOrEqual( 0 );
 
     // Test XOR group
     $result = $postsCollection->xorGroup( function ( $group ): void {
-        $group->where( 'reactions.likes', Comparison::GreaterThan, 250 );
-        $group->where( 'reactions.dislikes', Comparison::LesserThan, 10 );
+        $group->where( 'reactions.likes', ComparisonEnum::GreaterThan, 250 );
+        $group->where( 'reactions.dislikes', ComparisonEnum::LesserThan, 10 );
     } )->toArray();
 
     expect( count( $result ) )->toBeGreaterThanOrEqual( 0 );

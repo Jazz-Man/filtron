@@ -1,7 +1,7 @@
 <?php
 
 use Filtron\Dto\FieldConfigDto;
-use Filtron\Enums\Type;
+use Filtron\Enums\TypeEnum;
 use Filtron\Support\ValueExtractor;
 
 it( description: 'uses FieldConfigDto to resolve regular fields with dot notation', closure: function (): void {

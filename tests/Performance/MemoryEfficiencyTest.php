@@ -23,22 +23,22 @@ it('demonstrates memory efficiency with generator-based processing', function ()
     $fieldConfigs = new FieldConfigCollection([
         new FieldConfigDto(
             name: 'id',
-            type: Type::Int,
+            type: TypeEnum::Int,
             required: true
         ),
         new FieldConfigDto(
             name: 'name',
-            type: Type::String,
+            type: TypeEnum::String,
             required: true
         ),
         new FieldConfigDto(
             name: 'email',
-            type: Type::String,
+            type: TypeEnum::String,
             required: false
         ),
         new FieldConfigDto(
             name: 'score',
-            type: Type::Int,
+            type: TypeEnum::Int,
             required: false
         ),
     ]);
@@ -46,7 +46,7 @@ it('demonstrates memory efficiency with generator-based processing', function ()
     // Start with lazy collection
     $collection = Filtron::lazy($largeDatasetGenerator)
         ->withFieldConfigs($fieldConfigs)
-        ->where('score', Comparison::GreaterThan, 75);
+        ->where('score', ComparisonEnum::GreaterThan, 75);
 
     // Get initial memory usage
     $initialMemory = memory_get_usage();
@@ -79,12 +79,12 @@ it('maintains memory efficiency during field validation with generators', functi
     $fieldConfigs = new FieldConfigCollection([
         new FieldConfigDto(
             name: 'id',
-            type: Type::Int,
+            type: TypeEnum::Int,
             required: true
         ),
         new FieldConfigDto(
             name: 'name',
-            type: Type::String,
+            type: TypeEnum::String,
             required: true,
             validator: function ($value) {
                 return strlen(trim($value)) > 0 ? [] : ['Name cannot be empty'];
@@ -92,7 +92,7 @@ it('maintains memory efficiency during field validation with generators', functi
         ),
         new FieldConfigDto(
             name: 'email',
-            type: Type::String,
+            type: TypeEnum::String,
             required: true,
             validator: function ($value) {
                 return filter_var($value, FILTER_VALIDATE_EMAIL) !== false ? [] : ['Invalid email format'];
@@ -100,7 +100,7 @@ it('maintains memory efficiency during field validation with generators', functi
         ),
         new FieldConfigDto(
             name: 'score',
-            type: Type::Int,
+            type: TypeEnum::Int,
             required: false
         ),
     ]);
@@ -148,22 +148,22 @@ it('processes large datasets efficiently with field extraction', function () {
     $fieldConfigs = new FieldConfigCollection([
         new FieldConfigDto(
             name: 'id',
-            type: Type::Int,
+            type: TypeEnum::Int,
             required: true
         ),
         new FieldConfigDto(
             name: 'user.profile.name',
-            type: Type::String,
+            type: TypeEnum::String,
             required: true
         ),
         new FieldConfigDto(
             name: 'user.profile.settings.theme',
-            type: Type::String,
+            type: TypeEnum::String,
             required: true
         ),
         new FieldConfigDto(
             name: 'user.profile.settings.notifications',
-            type: Type::Bool,
+            type: TypeEnum::Bool,
             required: false
         ),
     ]);
@@ -171,7 +171,7 @@ it('processes large datasets efficiently with field extraction', function () {
     // Start with lazy collection
     $collection = Filtron::lazy($largeDatasetGenerator)
         ->withFieldConfigs($fieldConfigs)
-        ->where('user.profile.settings.theme', Comparison::Equals, 'dark');
+        ->where('user.profile.settings.theme', ComparisonEnum::Equals, 'dark');
 
     // Get initial memory usage
     $initialMemory = memory_get_usage();
