@@ -26,22 +26,22 @@ class ValueExtractor {
             return self::getByPath( item: $item, path: $path, default: $default, separator: $separator );
         }
 
-        // For FieldConfigDto, we only do basic value extraction since it doesn't have loaders
+        // For FieldConfigDto, we do basic value extraction as it doesn't support external loaders
         return self::getByPath( item: $item, path: $path, default: $default, separator: $separator );
 
     }
 
     /**
-     * Process multiple items with potential batch loading for external fields.
-     *
-     * @param array            $items       Array of items to process
-     * @param string           $field       The field name being processed
-     * @param FieldConfigDto|null $fieldConfig Field configuration
-     * @param mixed            $default     Default value
-     * @param string           $separator   Path separator
-     *
-     * @return array Array of processed values
-     */
+ * Process multiple items using individual value extraction.
+ *
+ * @param array            $items       Array of items to process
+ * @param string           $field       The field name being processed
+ * @param FieldConfigDto|null $fieldConfig Field configuration
+ * @param mixed            $default     Default value
+ * @param string           $separator   Path separator
+ *
+ * @return array Array of processed values
+ */
     public static function getBatch(
         array $items,
         string $field,
@@ -50,7 +50,6 @@ class ValueExtractor {
         string $separator = '.'
     ): array {
         // Process each item individually with regular dot notation
-        // (Batch loading functionality was removed as FieldConfigDto doesn't support external loaders)
         return array_map( callback: static fn ( $item ) => self::get(
             item: $item,
             path: $field,
