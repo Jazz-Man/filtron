@@ -7,7 +7,7 @@ namespace Filtron\Support;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Dto\ValidationResult;
 use Filtron\Dto\ValidationError;
-use Filtron\Dto\ErrorStack;
+use Filtron\Collections\ErrorStack;
 use JetBrains\PhpStorm\Deprecated;
 
 class DataLoader {
@@ -15,10 +15,10 @@ class DataLoader {
     private array $fieldConfigs = [];
     private array $data = [];
     private array $errors = []; // Maintains backward compatibility
-    private \Filtron\Dto\ErrorStack $errorStack; // New structured error handling
+    private \Filtron\Collections\ErrorStack $errorStack; // New structured error handling
 
     public function __construct() {
-        $this->errorStack = new \Filtron\Dto\ErrorStack();
+        $this->errorStack = new \Filtron\Collections\ErrorStack();
     }
 
     /**
