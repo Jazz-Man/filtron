@@ -5,12 +5,21 @@ declare( strict_types=1 );
 namespace Filtron\Support;
 
 use Filtron\Dto\FieldConfigDto;
+use Filtron\Dto\ValidationResult;
+use Filtron\Dto\ValidationError;
+use Filtron\Dto\ErrorStack;
+use JetBrains\PhpStorm\Deprecated;
 
 class DataLoader {
 
     private array $fieldConfigs = [];
     private array $data = [];
-    private array $errors = [];
+    private array $errors = []; // Maintains backward compatibility
+    private ErrorStack $errorStack; // New structured error handling
+
+    public function __construct() {
+        $this->errorStack = new ErrorStack();
+    }
 
     /**
      * Add a field configuration with a callable to extract/transform the field value.
@@ -50,17 +59,21 @@ class DataLoader {
             $value = $callable( $object, $fieldConfig );
 
             // Validate the value using the field config's validation
-            $fieldErrors = $fieldConfig->validate( $value );
+            $validationResult = $fieldConfig->validateWithResult( $value );
 
-            if ( ! empty( $fieldErrors ) ) {
-                $objectErrors[$fieldConfig->name] = $fieldErrors;
+            if ( ! $validationResult->isValid() ) {
+                $objectErrors[$fieldConfig->name] = $validationResult->getErrors();
             } else {
                 $result[$fieldConfig->name] = $value;
             }
         }
 
         if ( ! empty( $objectErrors ) ) {
-            // Store errors for this data item
+            // Store errors for this data item using the new structured approach
+            $validationError = new ValidationError( $object, $objectErrors );
+            $this->errorStack->addError( $validationError );
+
+            // Also maintain backward compatibility by storing in the old array
             $this->errors[] = $objectErrors;
         } else {
             // Add the processed data item to our collection
@@ -81,6 +94,15 @@ class DataLoader {
     }
 
     /**
+     * Validates all data using the new structured approach.
+     *
+     * @return bool True if all data items are valid, false otherwise
+     */
+    public function validateStructured(): bool {
+        return ! $this->errorStack->hasErrors();
+    }
+
+    /**
      * Get the processed and validated data.
      *
      * @return array The processed data ready for use with Filtron
@@ -94,8 +116,27 @@ class DataLoader {
      *
      * @return array List of validation errors
      */
+    #[Deprecated('Use getStructuredErrors() method which provides structured validation errors instead')]
     public function getErrors(): array {
         return $this->errors;
+    }
+
+    /**
+     * Get structured validation errors.
+     *
+     * @return ValidationError[] Array of ValidationError objects
+     */
+    public function getStructuredErrors(): array {
+        return $this->errorStack->getErrors();
+    }
+
+    /**
+     * Get all error messages from all validation errors as a flat array.
+     *
+     * @return array<string> Array of error messages
+     */
+    public function getAllErrorMessages(): array {
+        return $this->errorStack->getAllErrorMessages();
     }
 
     /**
@@ -103,8 +144,18 @@ class DataLoader {
      *
      * @return mixed The first error or null if no errors
      */
+    #[Deprecated('Use getFirstStructuredError() method which provides structured validation error instead')]
     public function getFirstError(): mixed {
         return $this->errors[0] ?? null;
+    }
+
+    /**
+     * Get the first structured validation error if any exist.
+     *
+     * @return ValidationError|null The first ValidationError or null if no errors
+     */
+    public function getFirstStructuredError(): ?ValidationError {
+        return $this->errorStack->getFirstError();
     }
 
     /**
@@ -115,6 +166,7 @@ class DataLoader {
     public function clear(): self {
         $this->data = [];
         $this->errors = [];
+        $this->errorStack->clear();
 
         return $this;
     }
