@@ -4,10 +4,9 @@ declare( strict_types=1 );
 
 namespace Filtron\Support;
 
-use Filtron\Dto\FieldConfigDto;
-use Filtron\Dto\ValidationResult;
-use Filtron\Dto\ValidationError;
 use Filtron\Collections\ErrorStack;
+use Filtron\Dto\FieldConfigDto;
+use Filtron\Dto\ValidationError;
 use JetBrains\PhpStorm\Deprecated;
 
 class DataLoader {
@@ -15,10 +14,10 @@ class DataLoader {
     private array $fieldConfigs = [];
     private array $data = [];
     private array $errors = []; // Maintains backward compatibility
-    private \Filtron\Collections\ErrorStack $errorStack; // New structured error handling
+    private ErrorStack $errorStack; // New structured error handling
 
     public function __construct() {
-        $this->errorStack = new \Filtron\Collections\ErrorStack();
+        $this->errorStack = new ErrorStack();
     }
 
     /**
@@ -70,7 +69,7 @@ class DataLoader {
 
         if ( ! empty( $objectErrors ) ) {
             // Store errors for this data item using the new structured approach
-            $validationError = new \Filtron\Dto\ValidationError( $object, $objectErrors );
+            $validationError = new ValidationError( $object, $objectErrors );
             $this->errorStack->addError( $validationError );
 
             // Also maintain backward compatibility by storing in the old array
@@ -116,7 +115,7 @@ class DataLoader {
      *
      * @return array List of validation errors
      */
-    #[Deprecated('Use getStructuredErrors() method which provides structured validation errors instead')]
+    #[Deprecated( 'Use getStructuredErrors() method which provides structured validation errors instead' )]
     public function getErrors(): array {
         return $this->errors;
     }
@@ -124,7 +123,7 @@ class DataLoader {
     /**
      * Get structured validation errors.
      *
-     * @return \Filtron\Dto\ValidationError[] Array of ValidationError objects
+     * @return ValidationError[] Array of ValidationError objects
      */
     public function getStructuredErrors(): array {
         return $this->errorStack->getErrors();
@@ -144,7 +143,7 @@ class DataLoader {
      *
      * @return mixed The first error or null if no errors
      */
-    #[Deprecated('Use getFirstStructuredError() method which provides structured validation error instead')]
+    #[Deprecated( 'Use getFirstStructuredError() method which provides structured validation error instead' )]
     public function getFirstError(): mixed {
         return $this->errors[0] ?? null;
     }
@@ -152,9 +151,9 @@ class DataLoader {
     /**
      * Get the first structured validation error if any exist.
      *
-     * @return \Filtron\Dto\ValidationError|null The first ValidationError or null if no errors
+     * @return ValidationError|null The first ValidationError or null if no errors
      */
-    public function getFirstStructuredError(): ?\Filtron\Dto\ValidationError {
+    public function getFirstStructuredError(): ?ValidationError {
         return $this->errorStack->getFirstError();
     }
 

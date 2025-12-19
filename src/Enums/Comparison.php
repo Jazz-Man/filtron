@@ -104,16 +104,16 @@ enum Comparison: string {
         $this->accept( $reference );
 
         // Handle null values for non-null-check operations - null values never match except for explicit null checks
-        if (null === $subject && !in_array($this, [self::IsNull, self::IsNotNull, self::IsInt, self::IsFloat, self::IsNumeric, self::IsNotInt, self::IsNotFloat, self::IsNotNumeric])) {
+        if ( null === $subject && ! \in_array( $this, [self::IsNull, self::IsNotNull, self::IsInt, self::IsFloat, self::IsNumeric, self::IsNotInt, self::IsNotFloat, self::IsNotNumeric], true ) ) {
             return false;
         }
 
         // For type checking operations, null is not any type
-        if (null === $subject && in_array($this, [self::IsInt, self::IsFloat, self::IsNumeric])) {
+        if ( null === $subject && \in_array( $this, [self::IsInt, self::IsFloat, self::IsNumeric], true ) ) {
             return false; // null is not any type
         }
 
-        if (null === $subject && in_array($this, [self::IsNotInt, self::IsNotFloat, self::IsNotNumeric])) {
+        if ( null === $subject && \in_array( $this, [self::IsNotInt, self::IsNotFloat, self::IsNotNumeric], true ) ) {
             return true; // null is not any of these types
         }
 

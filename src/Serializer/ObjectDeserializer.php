@@ -36,7 +36,7 @@ final class ObjectDeserializer extends DeserializerData {
     /**
          * Deserialize array data to stdClass using programmatic configuration.
          *
-         * @param array<string, mixed>       $data         Source data
+         * @param array<string, mixed>          $data         Source data
          * @param array<string, FieldConfigDto> $fieldConfigs Field configuration map
          *
          * @throws DeserializationException
@@ -53,7 +53,7 @@ final class ObjectDeserializer extends DeserializerData {
                 $object->{$fieldConfig->name} = $value;
             } catch ( DeserializationException $e ) {
                 // Handle based on field configuration requirements
-                if ($fieldConfig->required && ! $fieldConfig->isNullable) {
+                if ( $fieldConfig->required && ! $fieldConfig->isNullable ) {
                     throw $e;
                 }
 

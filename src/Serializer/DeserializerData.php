@@ -7,13 +7,14 @@ use Filtron\Exceptions\DeserializationException;
 use Filtron\Support\ValueExtractor;
 
 abstract class DeserializerData {
+
     /**
-     * Extract and validate value from data array.
-     *
-     * @param FieldConfigDto $fieldConfig Field configuration
-     *
-     * @throws DeserializationException
-     */
+         * Extract and validate value from data array.
+         *
+         * @param FieldConfigDto $fieldConfig Field configuration
+         *
+         * @throws DeserializationException
+         */
     protected static function extractValue( array $data, FieldConfigDto $fieldConfig ): mixed {
         $value = ValueExtractor::get(
             item: $data,
@@ -32,5 +33,4 @@ abstract class DeserializerData {
 
         return $value;
     }
-
 }

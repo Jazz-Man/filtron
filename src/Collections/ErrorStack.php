@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+declare( strict_types=1 );
 
 namespace Filtron\Collections;
 
@@ -9,21 +9,21 @@ use Filtron\Dto\ValidationError;
 /**
  * Manages a collection of ValidationError objects for centralized validation error management.
  */
-class ErrorStack
-{
+class ErrorStack {
+
     /**
-     * @var ValidationError[]
-     */
+         * @var ValidationError[]
+         */
     private array $errors = [];
 
     /**
      * Add a ValidationError to the stack.
      *
      * @param ValidationError $error The validation error to add
+     *
      * @return self For method chaining
      */
-    public function addError(ValidationError $error): self
-    {
+    public function addError( ValidationError $error ): self {
         $this->errors[] = $error;
 
         return $this;
@@ -33,12 +33,12 @@ class ErrorStack
      * Add multiple ValidationError objects to the stack.
      *
      * @param ValidationError[] $errors Array of validation errors to add
+     *
      * @return self For method chaining
      */
-    public function addErrors(array $errors): self
-    {
-        foreach ($errors as $error) {
-            if ($error instanceof ValidationError) {
+    public function addErrors( array $errors ): self {
+        foreach ( $errors as $error ) {
+            if ( $error instanceof ValidationError ) {
                 $this->errors[] = $error;
             }
         }
@@ -51,8 +51,7 @@ class ErrorStack
      *
      * @return ValidationError[]
      */
-    public function getErrors(): array
-    {
+    public function getErrors(): array {
         return $this->errors;
     }
 
@@ -61,12 +60,13 @@ class ErrorStack
      *
      * @return array<string> Array of error messages
      */
-    public function getAllErrorMessages(): array
-    {
+    public function getAllErrorMessages(): array {
         $messages = [];
-        foreach ($this->errors as $error) {
-            $messages = array_merge($messages, $error->getErrorMessages());
+
+        foreach ( $this->errors as $error ) {
+            $messages = array_merge( $messages, $error->getErrorMessages() );
         }
+
         return $messages;
     }
 
@@ -75,9 +75,8 @@ class ErrorStack
      *
      * @return bool Whether the stack is empty
      */
-    public function isEmpty(): bool
-    {
-        return empty($this->errors);
+    public function isEmpty(): bool {
+        return empty( $this->errors );
     }
 
     /**
@@ -85,9 +84,8 @@ class ErrorStack
      *
      * @return bool Whether the stack has errors
      */
-    public function hasErrors(): bool
-    {
-        return !$this->isEmpty();
+    public function hasErrors(): bool {
+        return ! $this->isEmpty();
     }
 
     /**
@@ -95,9 +93,8 @@ class ErrorStack
      *
      * @return int The number of errors
      */
-    public function count(): int
-    {
-        return count($this->errors);
+    public function count(): int {
+        return \count( $this->errors );
     }
 
     /**
@@ -105,8 +102,7 @@ class ErrorStack
      *
      * @return ValidationError|null The first error or null if no errors
      */
-    public function getFirstError(): ?ValidationError
-    {
+    public function getFirstError(): ?ValidationError {
         return $this->errors[0] ?? null;
     }
 
@@ -115,8 +111,7 @@ class ErrorStack
      *
      * @return self For method chaining
      */
-    public function clear(): self
-    {
+    public function clear(): self {
         $this->errors = [];
 
         return $this;
