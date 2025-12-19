@@ -4,8 +4,6 @@ declare( strict_types=1 );
 
 namespace Filtron\Support;
 
-use Filtron\Dto\FieldConfigDto;
-
 /**
  * Extract values from arrays and objects using dot notation.
  */
@@ -15,17 +13,9 @@ class ValueExtractor {
         mixed $item,
         string $path,
         mixed $default = null,
-        string $separator = '.',
-        ?FieldConfigDto $fieldConfig = null
+        string $separator = '.'
     ): mixed {
-        // If no FieldConfigDto provided, use existing dot notation behavior (backward compatibility)
-        if ( null === $fieldConfig ) {
-            return self::getByPath( item: $item, path: $path, default: $default, separator: $separator );
-        }
-
-        // For FieldConfigDto, we do basic value extraction as it doesn't support external loaders
         return self::getByPath( item: $item, path: $path, default: $default, separator: $separator );
-
     }
 
     /**
@@ -33,7 +23,6 @@ class ValueExtractor {
      *
      * @param array               $items       Array of items to process
      * @param string              $field       The field name being processed
-     * @param FieldConfigDto|null $fieldConfig Field configuration
      * @param mixed               $default     Default value
      * @param string              $separator   Path separator
      *
@@ -42,7 +31,6 @@ class ValueExtractor {
     public static function getBatch(
         array $items,
         string $field,
-        ?FieldConfigDto $fieldConfig = null,
         mixed $default = null,
         string $separator = '.'
     ): array {
@@ -51,8 +39,7 @@ class ValueExtractor {
             item: $item,
             path: $field,
             default: $default,
-            separator: $separator,
-            fieldConfig: $fieldConfig
+            separator: $separator
         ), array: $items );
     }
 
