@@ -15,10 +15,10 @@ class DataLoader {
     private array $fieldConfigs = [];
     private array $data = [];
     private array $errors = []; // Maintains backward compatibility
-    private ErrorStack $errorStack; // New structured error handling
+    private \Filtron\Dto\ErrorStack $errorStack; // New structured error handling
 
     public function __construct() {
-        $this->errorStack = new ErrorStack();
+        $this->errorStack = new \Filtron\Dto\ErrorStack();
     }
 
     /**
@@ -70,7 +70,7 @@ class DataLoader {
 
         if ( ! empty( $objectErrors ) ) {
             // Store errors for this data item using the new structured approach
-            $validationError = new ValidationError( $object, $objectErrors );
+            $validationError = new \Filtron\Dto\ValidationError( $object, $objectErrors );
             $this->errorStack->addError( $validationError );
 
             // Also maintain backward compatibility by storing in the old array
@@ -124,7 +124,7 @@ class DataLoader {
     /**
      * Get structured validation errors.
      *
-     * @return ValidationError[] Array of ValidationError objects
+     * @return \Filtron\Dto\ValidationError[] Array of ValidationError objects
      */
     public function getStructuredErrors(): array {
         return $this->errorStack->getErrors();
@@ -152,9 +152,9 @@ class DataLoader {
     /**
      * Get the first structured validation error if any exist.
      *
-     * @return ValidationError|null The first ValidationError or null if no errors
+     * @return \Filtron\Dto\ValidationError|null The first ValidationError or null if no errors
      */
-    public function getFirstStructuredError(): ?ValidationError {
+    public function getFirstStructuredError(): ?\Filtron\Dto\ValidationError {
         return $this->errorStack->getFirstError();
     }
 
