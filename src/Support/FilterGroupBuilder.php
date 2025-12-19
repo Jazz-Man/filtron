@@ -6,8 +6,8 @@ namespace Filtron\Support;
 
 use Filtron\Constants\WhereInterface;
 use Filtron\Dto\GroupFilterDto;
-use Filtron\Enums\Comparison;
-use Filtron\Enums\GroupRelation;
+use Filtron\Enums\ComparisonEnum;
+use Filtron\Enums\GroupRelationEnum;
 use Filtron\Traits\WhereTrait;
 
 /**
@@ -24,13 +24,13 @@ final class FilterGroupBuilder implements WhereInterface {
     private array $filters = [];
 
     public function __construct(
-        private readonly GroupRelation $relation
+        private readonly GroupRelationEnum $relation
     ) {}
 
     /**
      * Add a filter to this group.
      */
-    public function where( string $field, Comparison $operator, mixed $value = null ): self {
+    public function where( string $field, ComparisonEnum $operator, mixed $value = null ): self {
 
         // Store filter
         $this->filters[] = new GroupFilterDto( field: $field, comparison: $operator, values: $value );

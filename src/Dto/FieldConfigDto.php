@@ -14,7 +14,7 @@ readonly class FieldConfigDto {
          */
     public function __construct(
         public string $name,
-        public ?Type $type = null,
+        public ?TypeEnum $type = null,
         public bool $required = false,
         public bool $isNullable = false,
         private mixed $validator = null,

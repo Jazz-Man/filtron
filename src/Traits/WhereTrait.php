@@ -2,7 +2,7 @@
 
 namespace Filtron\Traits;
 
-use Filtron\Enums\Comparison;
+use Filtron\Enums\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
 
 trait WhereTrait {
