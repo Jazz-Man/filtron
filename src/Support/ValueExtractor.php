@@ -19,7 +19,7 @@ class ValueExtractor {
         string $path,
         mixed $default = null,
         string $separator = '.',
-        FieldConfigDto|null $fieldConfig = null
+        ?FieldConfigDto $fieldConfig = null
     ): mixed {
         // If no FieldConfigDto provided, use existing dot notation behavior (backward compatibility)
         if ( null === $fieldConfig ) {
@@ -32,20 +32,20 @@ class ValueExtractor {
     }
 
     /**
- * Process multiple items using individual value extraction.
- *
- * @param array            $items       Array of items to process
- * @param string           $field       The field name being processed
- * @param FieldConfigDto|null $fieldConfig Field configuration
- * @param mixed            $default     Default value
- * @param string           $separator   Path separator
- *
- * @return array Array of processed values
- */
+     * Process multiple items using individual value extraction.
+     *
+     * @param array               $items       Array of items to process
+     * @param string              $field       The field name being processed
+     * @param FieldConfigDto|null $fieldConfig Field configuration
+     * @param mixed               $default     Default value
+     * @param string              $separator   Path separator
+     *
+     * @return array Array of processed values
+     */
     public static function getBatch(
         array $items,
         string $field,
-        FieldConfigDto|null $fieldConfig = null,
+        ?FieldConfigDto $fieldConfig = null,
         mixed $default = null,
         string $separator = '.'
     ): array {
@@ -127,7 +127,6 @@ class ValueExtractor {
      * @param string $separator Path separator (default: '.')
      *
      * @return mixed Extracted value or default if not found
-     *
      */
     private static function getByPath( mixed $item, string $path, mixed $default, string $separator = '.' ): mixed {
         if ( empty( $path ) ) {
@@ -159,8 +158,8 @@ class ValueExtractor {
     /**
      * Validate loaded value against specified type.
      *
-     * @param mixed       $value  The value to validate
-     * @param Type        $type   The expected type
+     * @param mixed          $value  The value to validate
+     * @param Type           $type   The expected type
      * @param FieldConfigDto $config The field configuration
      *
      * @return mixed The validated/coerced value
@@ -169,6 +168,7 @@ class ValueExtractor {
      */
     private static function validateType( mixed $value, Type $type, FieldConfigDto $config ): mixed {
         $configName = $config->name;
+
         return match ( $type ) {
             Type::String => \is_string( $value ) ? $value : (string) $value,
             Type::Int => \is_int( $value ) ? $value : (int) $value,
@@ -182,7 +182,7 @@ class ValueExtractor {
     /**
      * Validate boolean value with appropriate coercion.
      *
-     * @param mixed       $value  The value to validate
+     * @param mixed          $value  The value to validate
      * @param FieldConfigDto $config The field configuration
      *
      * @return bool The validated boolean value
@@ -214,6 +214,7 @@ class ValueExtractor {
 
         // For strict boolean validation, throw exception for non-boolean values
         $configName = $config->name;
+
         throw new QueryException( "Value cannot be coerced to boolean for field {$configName}" );
     }
 }

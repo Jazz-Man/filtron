@@ -1,24 +1,25 @@
 <?php
 
-declare(strict_types=1);
+declare( strict_types=1 );
 
 namespace Filtron\Collections;
 
-use Filtron\Dto\FieldConfigDto;
 use ArrayIterator;
 use Countable;
+use Filtron\Dto\FieldConfigDto;
+use InvalidArgumentException;
 use IteratorAggregate;
 
 /**
- * Class FieldConfigCollection
+ * Class FieldConfigCollection.
  *
  * Manages an array of FieldConfigDto objects.
  */
-class FieldConfigCollection implements IteratorAggregate, Countable
-{
+class FieldConfigCollection implements Countable, IteratorAggregate {
+
     /**
-     * @var array<FieldConfigDto> Array of field configurations
-     */
+         * @var array<FieldConfigDto> Array of field configurations
+         */
     private array $fieldConfigs = [];
 
     /**
@@ -26,13 +27,12 @@ class FieldConfigCollection implements IteratorAggregate, Countable
      *
      * @param FieldConfigDto[] $fieldConfigs Initial field configurations
      */
-    public function __construct(array $fieldConfigs = [])
-    {
-        foreach ($fieldConfigs as $fieldConfig) {
-            if (! $fieldConfig instanceof FieldConfigDto) {
-                throw new \InvalidArgumentException('All items must be instances of FieldConfigDto');
+    public function __construct( array $fieldConfigs = [] ) {
+        foreach ( $fieldConfigs as $fieldConfig ) {
+            if ( ! $fieldConfig instanceof FieldConfigDto ) {
+                throw new InvalidArgumentException( 'All items must be instances of FieldConfigDto' );
             }
-            $this->add($fieldConfig);
+            $this->add( $fieldConfig );
         }
     }
 
@@ -43,8 +43,7 @@ class FieldConfigCollection implements IteratorAggregate, Countable
      *
      * @return self Returns this collection for method chaining
      */
-    public function add(FieldConfigDto $fieldConfig): self
-    {
+    public function add( FieldConfigDto $fieldConfig ): self {
         $this->fieldConfigs[$fieldConfig->name] = $fieldConfig;
 
         return $this;
@@ -57,8 +56,7 @@ class FieldConfigCollection implements IteratorAggregate, Countable
      *
      * @return FieldConfigDto|null The field configuration if found, null otherwise
      */
-    public function get(string $name): FieldConfigDto|null
-    {
+    public function get( string $name ): ?FieldConfigDto {
         return $this->fieldConfigs[$name] ?? null;
     }
 
@@ -67,8 +65,7 @@ class FieldConfigCollection implements IteratorAggregate, Countable
      *
      * @return array<FieldConfigDto> Array of field configurations
      */
-    public function all(): array
-    {
+    public function all(): array {
         return $this->fieldConfigs;
     }
 
@@ -76,15 +73,15 @@ class FieldConfigCollection implements IteratorAggregate, Countable
      * Removes a FieldConfigDto by name from the collection.
      *
      * @param string $name The name of the field configuration to remove
+     *
      * @return bool True if the field configuration was removed, false if it didn't exist
      */
-    public function remove(string $name): bool
-    {
-        if (!isset($this->fieldConfigs[$name])) {
+    public function remove( string $name ): bool {
+        if ( ! isset( $this->fieldConfigs[$name] ) ) {
             return false;
         }
 
-        unset($this->fieldConfigs[$name]);
+        unset( $this->fieldConfigs[$name] );
 
         return true;
     }
@@ -93,20 +90,17 @@ class FieldConfigCollection implements IteratorAggregate, Countable
      * Checks if a FieldConfigDto with the given name exists in the collection.
      *
      * @param string $name The name of the field configuration to check for
+     *
      * @return bool True if the field configuration exists, false otherwise
      */
-    public function has(string $name): bool
-    {
-        return isset($this->fieldConfigs[$name]);
+    public function has( string $name ): bool {
+        return isset( $this->fieldConfigs[$name] );
     }
 
     /**
      * Clears all FieldConfigs from the collection.
-     *
-     * @return void
      */
-    public function clear(): void
-    {
+    public function clear(): void {
         $this->fieldConfigs = [];
     }
 
@@ -115,9 +109,8 @@ class FieldConfigCollection implements IteratorAggregate, Countable
      *
      * @return int The number of field configurations
      */
-    public function count(): int
-    {
-        return count($this->fieldConfigs);
+    public function count(): int {
+        return \count( $this->fieldConfigs );
     }
 
     /**
@@ -125,8 +118,7 @@ class FieldConfigCollection implements IteratorAggregate, Countable
      *
      * @return ArrayIterator<int, FieldConfigDto>
      */
-    public function getIterator(): ArrayIterator
-    {
-        return new ArrayIterator($this->fieldConfigs);
+    public function getIterator(): ArrayIterator {
+        return new ArrayIterator( $this->fieldConfigs );
     }
 }

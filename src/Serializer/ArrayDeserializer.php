@@ -33,13 +33,13 @@ use Filtron\Exceptions\DeserializationException;
 final class ArrayDeserializer extends DeserializerData {
 
     /**
-     * Deserialize array data to associative array using programmatic configuration.
-     *
-     * @param array<string, mixed>       $data         Source data
-     * @param array<string, FieldConfigDto> $fieldConfigs Field configuration map
-     *
-     * @throws DeserializationException
-     */
+         * Deserialize array data to associative array using programmatic configuration.
+         *
+         * @param array<string, mixed>          $data         Source data
+         * @param array<string, FieldConfigDto> $fieldConfigs Field configuration map
+         *
+         * @throws DeserializationException
+         */
     public static function deserialize( array $data, array $fieldConfigs ): array {
         $array = [];
 
@@ -52,7 +52,7 @@ final class ArrayDeserializer extends DeserializerData {
                 $array[$fieldConfig->name] = $value;
             } catch ( DeserializationException $e ) {
                 // Handle based on field configuration requirements
-                if ($fieldConfig->required && ! $fieldConfig->isNullable) {
+                if ( $fieldConfig->required && ! $fieldConfig->isNullable ) {
                     throw $e;
                 }
 
