@@ -2,7 +2,7 @@
 
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
-use Filtron\Enums\Type;
+use Filtron\Enums\TypeEnum;
 use Filtron\Services\DataValidatorService;
 
 // Test the DataValidatorService's ability to work with FieldConfigCollection

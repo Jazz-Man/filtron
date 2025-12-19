@@ -2,7 +2,7 @@
 
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
-use Filtron\Enums\Type;
+use Filtron\Enums\TypeEnum;
 
 beforeEach(function () {
     // Common setup for all tests

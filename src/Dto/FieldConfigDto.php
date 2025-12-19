@@ -4,7 +4,7 @@ declare( strict_types=1 );
 
 namespace Filtron\Dto;
 
-use Filtron\Enums\Type;
+use Filtron\Enums\TypeEnum;
 use JetBrains\PhpStorm\Deprecated;
 
 readonly class FieldConfigDto {

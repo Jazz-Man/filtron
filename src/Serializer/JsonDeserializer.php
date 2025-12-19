@@ -5,7 +5,7 @@ declare( strict_types=1 );
 namespace Filtron\Serializer;
 
 use Filtron\Attributes\MapField;
-use Filtron\Enums\Type;
+use Filtron\Enums\TypeEnum;
 use Filtron\Exceptions\DeserializationException;
 use Filtron\Exceptions\InvalidArgument;
 use Filtron\Support\ValueExtractor;
