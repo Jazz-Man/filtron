@@ -68,8 +68,6 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         return new self( $data );
     }
 
-
-
     /**
      * Create Filtron from a generator factory (Closure)
      * This enables rewindable generators.
@@ -285,12 +283,10 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * ->pluck('content.image.filename')
      */
     public function pluck( string $field ): self {
-        return $this->map( callback: function ( $item ) use ( $field ) {
-            return ValueExtractor::get(
-                item: $item,
-                path: $field
-            );
-        } );
+        return $this->map( callback: static fn ( $item ) => ValueExtractor::get(
+            item: $item,
+            path: $field
+        ) );
     }
 
     /**
@@ -362,7 +358,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * Example: ->select('id', 'name', 'content.image.filename')
      */
     public function select( string ...$fields ): self {
-        return $this->map( function ( $item ) use ( $fields ) {
+        return $this->map( static function ( $item ) use ( $fields ) {
             $result = [];
 
             foreach ( $fields as $field ) {
@@ -577,8 +573,6 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         return $this->filterGroup( relation: GroupRelation::AND, callback: $callback );
     }
 
-
-
     /**
      * Create a filter group with specified relation.
      *
@@ -598,7 +592,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         $currentSource = $this->source;
         $newSource = fn () => new CallbackFilterIterator(
             iterator: $this->resolveIterator( $currentSource ),
-            callback: static fn ( $item ) => $builder->matches( item: $item, fieldConfigs: [] )
+            callback: static fn ( $item ) => $builder->matches( item: $item )
         );
 
         return new self(
@@ -644,7 +638,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         foreach ( $filters as $filter ) {
             $filteredIterator = new CallbackFilterIterator(
                 iterator: $filteredIterator,
-                callback: function ( $item ) use ( $filter ) {
+                callback: static function ( $item ) use ( $filter ) {
                     $fieldValue = ValueExtractor::get(
                         item: $item,
                         path: $filter['field']
@@ -668,7 +662,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         $direction = $this->sortConfig->direction;
         $multiplier = SortConfig::SORT_ASC === $direction ? 1 : -1;
 
-        uasort( array: $items, callback: function ( $a, $b ) use ( $field, $multiplier ) {
+        uasort( array: $items, callback: static function ( $a, $b ) use ( $field, $multiplier ) {
             $valueA = ValueExtractor::get(
                 item: $a,
                 path: $field
