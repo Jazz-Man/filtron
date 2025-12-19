@@ -7,7 +7,7 @@ namespace Filtron\Dto;
 /**
  * Represents the result of a validation operation.
  */
-class ValidationResult {
+readonly class ValidationResult {
 
     /**
          * @param bool          $isValid Whether the validation was successful
