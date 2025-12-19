@@ -7,7 +7,7 @@ namespace Filtron\Dto;
 /**
  * Represents a validation error with associated object and field-specific errors.
  */
-class ValidationError {
+readonly class ValidationError {
 
     /**
          * @param mixed                        $originalObject The original object that caused the validation error
@@ -40,15 +40,7 @@ class ValidationError {
      * @return array<string>
      */
     public function getErrorMessages(): array {
-        $messages = [];
-
-        foreach ( $this->fieldErrors as $field => $errors ) {
-            foreach ( $errors as $error ) {
-                $messages[] = $error;
-            }
-        }
-
-        return $messages;
+        return array_merge( ...array_values( $this->fieldErrors ) );
     }
 
     /**
