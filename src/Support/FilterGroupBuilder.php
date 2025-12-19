@@ -5,7 +5,6 @@ declare( strict_types=1 );
 namespace Filtron\Support;
 
 use Filtron\Constants\WhereInterface;
-use Filtron\Dto\FieldConfigDto;
 use Filtron\Dto\GroupFilterDto;
 use Filtron\Enums\Comparison;
 use Filtron\Enums\GroupRelation;
@@ -42,10 +41,9 @@ final class FilterGroupBuilder implements WhereInterface {
     /**
      * Evaluate if an item matches this group's filters.
      *
-     * @param mixed                              $item         The item to evaluate
-     * @param array<string, FieldConfigDto>|null $fieldConfigs Optional field configurations for external data resolution
+     * @param mixed $item The item to evaluate
      */
-    public function matches( mixed $item, ?array $fieldConfigs = null ): bool {
+    public function matches( mixed $item ): bool {
         if ( empty( $this->filters ) ) {
             return true;
         }
@@ -54,9 +52,8 @@ final class FilterGroupBuilder implements WhereInterface {
 
         foreach ( $this->filters as $filter ) {
             // Look up FieldConfig if field configs are available
-            $fieldConfig = $fieldConfigs[$filter->field] ?? null;
 
-            $fieldValue = ValueExtractor::get( item: $item, path: $filter->field, default: null, separator: '.', fieldConfig: $fieldConfig );
+            $fieldValue = ValueExtractor::get( item: $item, path: $filter->field );
 
             $results[] = $filter->comparison->compare(
                 subject: $fieldValue,
