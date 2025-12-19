@@ -4,10 +4,7 @@ declare( strict_types=1 );
 
 namespace Filtron\Support;
 
-use Exception;
 use Filtron\Dto\FieldConfigDto;
-use Filtron\Enums\Type;
-use Filtron\Exceptions\QueryException;
 
 /**
  * Extract values from arrays and objects using dot notation.
@@ -153,68 +150,5 @@ class ValueExtractor {
         }
 
         return $value;
-    }
-
-    /**
-     * Validate loaded value against specified type.
-     *
-     * @param mixed          $value  The value to validate
-     * @param Type           $type   The expected type
-     * @param FieldConfigDto $config The field configuration
-     *
-     * @return mixed The validated/coerced value
-     *
-     * @throws QueryException on type validation failure
-     */
-    private static function validateType( mixed $value, Type $type, FieldConfigDto $config ): mixed {
-        $configName = $config->name;
-
-        return match ( $type ) {
-            Type::String => \is_string( $value ) ? $value : (string) $value,
-            Type::Int => \is_int( $value ) ? $value : (int) $value,
-            Type::Float => (float) $value,
-            Type::Bool => self::validateBoolean( value: $value, config: $config ),
-            Type::Array => \is_array( $value ) ? $value : throw new QueryException( "Value is not an array for field {$configName}" ),
-            default => $value,  // No type specified, accept any
-        };
-    }
-
-    /**
-     * Validate boolean value with appropriate coercion.
-     *
-     * @param mixed          $value  The value to validate
-     * @param FieldConfigDto $config The field configuration
-     *
-     * @return bool The validated boolean value
-     *
-     * @throws QueryException on type validation failure
-     */
-    private static function validateBoolean( mixed $value, FieldConfigDto $config ): bool {
-        if ( \is_bool( $value ) ) {
-            return $value;
-        }
-
-        // Allow for common boolean representations (0 and 1)
-        if ( \in_array( needle: $value, haystack: [0, 1], strict: true ) ) {
-            return (bool) $value;
-        }
-
-        // Allow for string representations of boolean
-        if ( \is_string( $value ) ) {
-            $lowerValue = strtolower( $value );
-
-            if ( \in_array( needle: $lowerValue, haystack: ['true', '1', 'yes', 'on'], strict: true ) ) {
-                return true;
-            }
-
-            if ( \in_array( needle: $lowerValue, haystack: ['false', '0', 'no', 'off'], strict: true ) ) {
-                return false;
-            }
-        }
-
-        // For strict boolean validation, throw exception for non-boolean values
-        $configName = $config->name;
-
-        throw new QueryException( "Value cannot be coerced to boolean for field {$configName}" );
     }
 }
