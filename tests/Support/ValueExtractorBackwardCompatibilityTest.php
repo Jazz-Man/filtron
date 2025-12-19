@@ -1,6 +1,6 @@
 <?php
 
-use Filtron\FieldConfig;
+
 use Filtron\Support\ValueExtractor;
 
 // Test backward compatibility - existing functionality should still work
