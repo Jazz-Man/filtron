@@ -8,7 +8,7 @@ use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
 use Filtron\Support\TypeValidator;
 
-dump("=== FieldConfigDto with Filtering Example ===\n");
+dump( "=== FieldConfigDto with Filtering Example ===\n" );
 
 // Sample user data with various validation criteria
 $users = [
@@ -93,11 +93,11 @@ $collection = Filtron::make( $users )
     ->withFieldConfigs( $fieldConfigs )
 ;
 
-dump('Total users: '.count( $users ));
+dump( 'Total users: '.count( $users ) );
 
 // Validate and filter users
 $validUsers = $collection->validateOnly()->toArray();
-dump('Valid users: '.count( $validUsers ));
+dump( 'Valid users: '.count( $validUsers ) );
 
 // Filter active users with high scores
 $activeHighScorers = $collection
@@ -108,21 +108,21 @@ $activeHighScorers = $collection
     ->toArray()
 ;
 
-dump("\nActive users with scores > 80:");
+dump( "\nActive users with scores > 80:" );
 
 foreach ( $activeHighScorers as $user ) {
-    dump("- {$user['username']} (ID: {$user['id']}, Score: {$user['score']})");
+    dump( "- {$user['username']} (ID: {$user['id']}, Score: {$user['score']})" );
 }
 
 // Show users with validation errors
 $invalidUsers = $collection->validateInvalid()->toArray();
-dump("\nUsers with validation errors: ".count( $invalidUsers ));
+dump( "\nUsers with validation errors: ".count( $invalidUsers ) );
 
 foreach ( $invalidUsers as $user ) {
-    dump("User ID {$user['id']} (Username: {$user['username']}):");
+    dump( "User ID {$user['id']} (Username: {$user['username']}):" );
 
     foreach ( $user['_validation_errors'] as $field => $errors ) {
-        dump("  {$field}: ".implode( ', ', $errors ));
+        dump( "  {$field}: ".implode( ', ', $errors ) );
     }
 }
 
@@ -134,14 +134,14 @@ $filteredData = $collection
     ->toArray()
 ;
 
-dump("\nSelected fields for active users:");
+dump( "\nSelected fields for active users:" );
 
 foreach ( $filteredData as $user ) {
-    dump("- {$user['username']}, {$user['email']}, Score: {$user['score']}");
+    dump( "- {$user['username']}, {$user['email']}, Score: {$user['score']}" );
 }
 
 // Additional examples of trait methods
-dump("\nUsers with scores between 80 and 90:");
+dump( "\nUsers with scores between 80 and 90:" );
 $between80And90 = $collection
     ->validateOnly()
     ->whereBetween( 'score', 80, 90 )
@@ -149,10 +149,10 @@ $between80And90 = $collection
 ;
 
 foreach ( $between80And90 as $user ) {
-    dump("- {$user['username']}, Score: {$user['score']}");
+    dump( "- {$user['username']}, Score: {$user['score']}" );
 }
 
-dump("\nUsers with scores NOT in the 70-80 range:");
+dump( "\nUsers with scores NOT in the 70-80 range:" );
 $notBetween70And80 = $collection
     ->validateOnly()
     ->whereNotBetween( 'score', 70, 80 )
@@ -160,10 +160,10 @@ $notBetween70And80 = $collection
 ;
 
 foreach ( $notBetween70And80 as $user ) {
-    dump("- {$user['username']}, Score: {$user['score']}");
+    dump( "- {$user['username']}, Score: {$user['score']}" );
 }
 
-dump("\nUsers with status NOT equal to 'active':");
+dump( "\nUsers with status NOT equal to 'active':" );
 $notActiveUsers = $collection
     ->validateOnly()
     ->whereNotEquals( 'status', 'active' )
@@ -171,7 +171,7 @@ $notActiveUsers = $collection
 ;
 
 foreach ( $notActiveUsers as $user ) {
-    dump("- {$user['username']}, Status: {$user['status']}");
+    dump( "- {$user['username']}, Status: {$user['status']}" );
 }
 
-dump("\n");
+dump( "\n" );
