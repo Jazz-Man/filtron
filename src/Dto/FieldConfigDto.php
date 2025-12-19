@@ -6,6 +6,7 @@ namespace Filtron\Dto;
 
 use Filtron\Enums\Type;
 use JetBrains\PhpStorm\Deprecated;
+use Filtron\Dto\ValidationResult;
 
 readonly class FieldConfigDto
 {
