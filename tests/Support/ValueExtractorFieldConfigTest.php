@@ -19,31 +19,20 @@ it( description: 'resolves fields via dot notation without FieldConfigDto', clos
     expect( value: $result )->toBe( expected: 'Test Product' );
 } );
 
-it( description: 'applies type when specified in FieldConfigDto', closure: function (): void {
+it( description: 'extracts values with dot notation', closure: function (): void {
     $data = ['product' => ['id' => '456', 'name' => 'Test Product']];
 
-    $config = new FieldConfigDto(
-        name: 'id',
-        type: Type::Int
-    );
-
-    $result = ValueExtractor::get( item: $data, path: 'product.id', fieldConfig: $config );
+    $result = ValueExtractor::get( item: $data, path: 'product.id', default: null );
     // Note: Type conversion happens in deserializer, not in ValueExtractor directly
 
     // For this test just verify we can get the value
     expect( value: $result )->toBe( expected: '456' );
 } );
 
-it( description: 'handles nullable fields correctly', closure: function (): void {
+it( description: 'handles null values correctly', closure: function (): void {
     $data = ['product' => ['id' => null, 'name' => 'Test Product']];
 
-    $config = new FieldConfigDto(
-        name: 'id',
-        type: Type::Int,
-        isNullable: true
-    );
-
-    $result = ValueExtractor::get( item: $data, path: 'product.id', fieldConfig: $config );
+    $result = ValueExtractor::get( item: $data, path: 'product.id', default: null );
     expect( value: $result )->toBeNull();
 } );
 
