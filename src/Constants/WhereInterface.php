@@ -2,7 +2,7 @@
 
 namespace Filtron\Constants;
 
-use Filtron\Enums\Comparison;
+use Filtron\Enums\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
 
 interface WhereInterface {
@@ -15,5 +15,5 @@ interface WhereInterface {
          *
          * @throws QueryException
          */
-    public function where( string $field, Comparison $operator, mixed $value = null ): self;
+    public function where( string $field, ComparisonEnum $operator, mixed $value = null ): self;
 }

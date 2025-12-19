@@ -10,8 +10,8 @@ use Closure;
 use Countable;
 use Exception;
 use Filtron\Constants\WhereInterface;
-use Filtron\Enums\Comparison;
-use Filtron\Enums\GroupRelation;
+use Filtron\Enums\ComparisonEnum;
+use Filtron\Enums\GroupRelationEnum;
 use Filtron\Exceptions\DeserializationException;
 use Filtron\Exceptions\InvalidArgument;
 use Filtron\Exceptions\InvalidJsonException;
@@ -105,7 +105,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @throws QueryException
      */
-    public function where( string $field, Comparison $operator, mixed $value = null ): self {
+    public function where( string $field, ComparisonEnum $operator, mixed $value = null ): self {
         // Queue the filter instead of immediately applying it
         $queuedFilters = $this->queuedFilters;
         $queuedFilters[] = [
@@ -578,7 +578,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @param Closure(FilterGroupBuilder): void $callback
      */
-    private function filterGroup( GroupRelation $relation, Closure $callback ): self {
+    private function filterGroup( GroupRelationEnum $relation, Closure $callback ): self {
         // Build the group
         $builder = new FilterGroupBuilder( $relation );
         $callback( $builder );
@@ -629,7 +629,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     /**
      * Apply queued filters.
      *
-     * @param array<int, array{field: string, operator: Comparison, value: mixed}> $filters
+     * @param array<int, array{field: string, operator: ComparisonEnum, value: mixed}> $filters
      */
     private function applyOptimizedFilters( Iterator $iterator, array $filters ): Iterator {
         // Apply filters
