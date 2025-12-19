@@ -11,7 +11,7 @@ use Filtron\Collections\FieldConfigCollection;
  *
  * Validates data against configured field configurations.
  */
-class DataValidatorService {
+final class DataValidatorService {
 
     /**
          * @param FieldConfigCollection $fieldConfigs The field configurations to validate against
