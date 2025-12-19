@@ -6,7 +6,7 @@ use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\Type;
 use Filtron\Filtron;
-use Filtron\Loadtron;
+use Filtron\Support\DataLoader;
 use Filtron\Support\TypeValidator;
 
 dump( "=== Loadtron Example - Separated Data Loading and Validation ===\n" );
@@ -48,7 +48,7 @@ $fieldConfigs = new FieldConfigCollection( [
 ] );
 
 // Create Loadtron instance
-$loadtron = new Loadtron();
+$loadtron = new DataLoader();
 
 // Add field configurations with callables that extract data from objects
 $loadtron->addField( $fieldConfigs->get( 'id' ), static fn ( $object, $fieldConfig ) => $object['id'] ?? null )

@@ -9,7 +9,7 @@ use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\Comparison;
 use Filtron\Enums\Type;
 use Filtron\Filtron;
-use Filtron\Loadtron;
+use Filtron\Support\DataLoader;
 use Filtron\Support\TypeValidator;
 
 /**
@@ -80,7 +80,7 @@ $fieldConfigs = new FieldConfigCollection( [
 ] );
 
 // Use Loadtron to load and validate the external data
-$loader = new Loadtron();
+$loader = new DataLoader();
 
 // Add field configurations with extraction functions
 $loader->addField( $fieldConfigs->get( 'id' ), static fn ( $object, $fieldConfig ) => $object['id'] ?? null )
