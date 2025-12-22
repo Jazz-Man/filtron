@@ -10,22 +10,22 @@ use InvalidArgumentException;
 readonly class FieldConfigDto {
 
     /**
-         * @param callable(mixed $value): mixed|null                    $validator Custom validation function
-         * @param callable(mixed $value, self $fieldConfig): mixed|null $extract   Custom validation function
+         * @param callable(mixed $value): mixed|null                    $validatorCallback Custom validation function
+         * @param callable(mixed $value, self $fieldConfig): mixed|null $extractCallback   Custom validation function
          */
     public function __construct(
         public string $name,
-        public ?TypeEnum $type = null,
+        public TypeEnum $type = TypeEnum::String,
         public bool $required = false,
         public bool $isNullable = false,
-        private mixed $validator = null,
-        private mixed $extract = null,
+        private mixed $validatorCallback = null,
+        private mixed $extractCallback = null, // extract callback
     ) {
-        if ( null !== $validator && ! \is_callable( $validator ) ) {
+        if ( null !== $validatorCallback && ! \is_callable( $validatorCallback ) ) {
             throw new InvalidArgumentException( 'Validator must be a callable' );
         }
 
-        if ( null !== $extract && ! \is_callable( $extract ) ) {
+        if ( null !== $extractCallback && ! \is_callable( $extractCallback ) ) {
             throw new InvalidArgumentException( 'Extract must be a callable' );
         }
     }
@@ -33,12 +33,12 @@ readonly class FieldConfigDto {
     /**
      * Get the validator callable.
      */
-    public function getValidator(): ?callable {
-        return $this->validator;
+    public function getValidatorCallback(): ?callable {
+        return $this->validatorCallback;
     }
 
-    public function getExtract(): ?callable {
-        return $this->extract;
+    public function getExtractCallback(): ?callable {
+        return $this->extractCallback;
     }
 
     /**
@@ -73,8 +73,8 @@ readonly class FieldConfigDto {
         }
 
         // Run custom validator if provided
-        if ( null !== $this->validator && null !== $value ) {
-            $validatorResult = ( $this->validator )( $value );
+        if ( null !== $this->validatorCallback && null !== $value ) {
+            $validatorResult = ( $this->validatorCallback )( $value );
 
             if ( true !== $validatorResult ) {
                 $error = \is_string(

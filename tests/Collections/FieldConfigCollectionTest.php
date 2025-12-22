@@ -6,9 +6,9 @@ use Filtron\Enums\TypeEnum;
 
 beforeEach( function (): void {
     // Common setup for all tests
-    $this->fieldConfig1 = new FieldConfigDto( 'name', TypeEnum::String, required: true );
-    $this->fieldConfig2 = new FieldConfigDto( 'age', TypeEnum::Int, required: false );
-    $this->fieldConfig3 = new FieldConfigDto( 'email', TypeEnum::String, required: false, isNullable: true );
+    $this->fieldConfig1 = new FieldConfigDto( name: 'name', type: TypeEnum::String, required: true );
+    $this->fieldConfig2 = new FieldConfigDto( name: 'age', type: TypeEnum::Int, required: false );
+    $this->fieldConfig3 = new FieldConfigDto( name: 'email', type: TypeEnum::String, required: false, isNullable: true );
 } );
 
 // 1. Constructor with optional initial field configs
@@ -245,5 +245,6 @@ it( 'maintains integrity after multiple operations', function (): void {
     $collection->clear();
 
     expect( $collection->count() )->toBe( 0 )
-        ->and( $collection->all() )->toBeEmpty();
+        ->and( $collection->all() )->toBeEmpty()
+    ;
 } );

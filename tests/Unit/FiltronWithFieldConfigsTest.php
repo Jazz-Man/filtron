@@ -12,7 +12,7 @@ it( description: 'adds withFieldConfigs method to Filtron', closure: function ()
     ];
 
     $configs = new FieldConfigCollection( [
-        new FieldConfigDto( name: 'name', type: TypeEnum::String ),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String),
     ] );
 
     $result = Filtron::make( $data )->withFieldConfigs( $configs );
@@ -26,7 +26,7 @@ it( description: 'validates all configs are FieldConfigDto instances', closure: 
     ];
 
     $configs = new FieldConfigCollection( [
-        new FieldConfigDto( name: 'name', type: TypeEnum::String ),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String),
     ] );
 
     // Add a regular item without invalid configs since FieldConfigCollection already validates
@@ -42,7 +42,7 @@ it( description: 'returns new Filtron instance with configs', closure: function 
     ];
 
     $configs = new FieldConfigCollection( [
-        new FieldConfigDto( name: 'name', type: TypeEnum::String ),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String),
     ] );
 
     $filtron = Filtron::make( $data );
@@ -60,7 +60,7 @@ it( description: 'stores configs for later use', closure: function (): void {
     ];
 
     $configs = new FieldConfigCollection( [
-        new FieldConfigDto( name: 'name', type: TypeEnum::String ),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String),
     ] );
 
     $result = Filtron::make( $data )->withFieldConfigs( $configs )->toArray();

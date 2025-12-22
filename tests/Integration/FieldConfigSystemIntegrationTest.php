@@ -85,9 +85,9 @@ it( 'creates field configurations with various types and validation rules', func
 
 // Test adding field configurations to a collection
 it( 'adds field configurations to a collection', function (): void {
-    $fieldConfig1 = new FieldConfigDto( name: 'id', type: TypeEnum::Int, required: true );
-    $fieldConfig2 = new FieldConfigDto( name: 'name', type: TypeEnum::String, required: true );
-    $fieldConfig3 = new FieldConfigDto( name: 'email', type: TypeEnum::String, required: false );
+    $fieldConfig1 = new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true);
+    $fieldConfig2 = new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true);
+    $fieldConfig3 = new FieldConfigDto(name: 'email', type: TypeEnum::String, required: false);
 
     $collection = new FieldConfigCollection();
     $collection->add( $fieldConfig1 );
@@ -119,9 +119,9 @@ it( 'adds field configurations to a collection', function (): void {
 // Test creating collection with initial field configs
 it( 'creates collection with initial field configurations', function (): void {
     $fieldConfigs = [
-        new FieldConfigDto( name: 'id', type: TypeEnum::Int, required: true ),
-        new FieldConfigDto( name: 'title', type: TypeEnum::String, required: true ),
-        new FieldConfigDto( name: 'description', type: TypeEnum::String, required: false ),
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true),
+        new FieldConfigDto(name: 'title', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'description', type: TypeEnum::String, required: false),
     ];
 
     $collection = new FieldConfigCollection( $fieldConfigs );
@@ -145,10 +145,10 @@ it( 'creates collection with initial field configurations', function (): void {
 // Test Filtron integration with field configurations
 it( 'integrates field configurations with Filtron filtering system', function (): void {
     $fieldConfigs = new FieldConfigCollection( [
-        new FieldConfigDto( name: 'id', type: TypeEnum::Int, required: true ),
-        new FieldConfigDto( name: 'name', type: TypeEnum::String, required: true ),
-        new FieldConfigDto( name: 'price', type: TypeEnum::Float, required: false ),
-        new FieldConfigDto( name: 'active', type: TypeEnum::Bool, required: false ),
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'price', type: TypeEnum::Float, required: false),
+        new FieldConfigDto(name: 'active', type: TypeEnum::Bool, required: false),
     ] );
 
     $data = [
@@ -198,9 +198,9 @@ it( 'integrates field configurations with Filtron filtering system', function ()
 // Test removing field configurations from collection
 it( 'allows removing field configurations from collection', function (): void {
     $fieldConfigs = new FieldConfigCollection( [
-        new FieldConfigDto( name: 'id', type: TypeEnum::Int, required: true ),
-        new FieldConfigDto( name: 'name', type: TypeEnum::String, required: true ),
-        new FieldConfigDto( name: 'email', type: TypeEnum::String, required: false ),
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'email', type: TypeEnum::String, required: false),
     ] );
 
     expect( $fieldConfigs->count() )
@@ -241,9 +241,9 @@ it( 'allows removing field configurations from collection', function (): void {
 // Test clearing all field configurations
 it( 'allows clearing all field configurations', function (): void {
     $fieldConfigs = new FieldConfigCollection( [
-        new FieldConfigDto( name: 'field1', type: TypeEnum::String, required: true ),
-        new FieldConfigDto( name: 'field2', type: TypeEnum::Int, required: false ),
-        new FieldConfigDto( name: 'field3', type: TypeEnum::Bool, required: false ),
+        new FieldConfigDto(name: 'field1', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'field2', type: TypeEnum::Int, required: false),
+        new FieldConfigDto(name: 'field3', type: TypeEnum::Bool, required: false),
     ] );
 
     expect( $fieldConfigs->count() )->toBe( 3 );
@@ -266,9 +266,9 @@ it( 'allows clearing all field configurations', function (): void {
 // Test iterating over field configuration collection
 it( 'allows iteration over field configuration collection', function (): void {
     $fieldConfigs = new FieldConfigCollection( [
-        new FieldConfigDto( name: 'id', type: TypeEnum::Int, required: true ),
-        new FieldConfigDto( name: 'name', type: TypeEnum::String, required: true ),
-        new FieldConfigDto( name: 'active', type: TypeEnum::Bool, required: false ),
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int, required: true),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(name: 'active', type: TypeEnum::Bool, required: false),
     ] );
 
     $count = 0;
@@ -333,10 +333,25 @@ it( 'handles complex validation scenarios with multiple custom validators', func
     };
 
     $fieldConfigs = new FieldConfigCollection( [
-        new FieldConfigDto( name: 'name', type: TypeEnum::String, required: true ),
-        new FieldConfigDto( name: 'phone', type: TypeEnum::String, required: false, validator: $phoneValidator ),
-        new FieldConfigDto( name: 'postal_code', type: TypeEnum::String, required: false, validator: $postalCodeValidator ),
-        new FieldConfigDto( name: 'age', type: TypeEnum::Int, required: false, validator: $ageValidator ),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String, required: true),
+        new FieldConfigDto(
+            name: 'phone',
+            type: TypeEnum::String,
+            required: false,
+            validatorCallback: $phoneValidator
+        ),
+        new FieldConfigDto(
+            name: 'postal_code',
+            type: TypeEnum::String,
+            required: false,
+            validatorCallback: $postalCodeValidator
+        ),
+        new FieldConfigDto(
+            name: 'age',
+            type: TypeEnum::Int,
+            required: false,
+            validatorCallback: $ageValidator
+        ),
     ] );
 
     // Valid complex data

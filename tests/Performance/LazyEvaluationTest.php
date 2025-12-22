@@ -103,7 +103,7 @@ it( 'maintains lazy evaluation during field validation', function (): void {
             name: 'name',
             type: TypeEnum::String,
             required: true,
-            validator: $validationCallback
+            validatorCallback: $validationCallback
         ),
         new FieldConfigDto(
             name: 'email',
