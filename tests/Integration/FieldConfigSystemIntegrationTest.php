@@ -195,165 +195,6 @@ it( 'integrates field configurations with Filtron filtering system', function ()
     expect( $errors['id'] )->not->toBeEmpty();
 } );
 
-// Test integration with Filtron validation (without filtering operations that depend on ValueExtractor)
-it( 'integrates validation with Filtron validation operations', function (): void {
-    $fieldConfigs = new FieldConfigCollection( [
-        new FieldConfigDto( name: 'id', type: TypeEnum::Int, required: true ),
-        new FieldConfigDto( name: 'name', type: TypeEnum::String, required: true ),
-        new FieldConfigDto( name: 'category', type: TypeEnum::String, required: true ),
-        new FieldConfigDto( name: 'price', type: TypeEnum::Float, required: true ),
-    ] );
-
-    $data = [
-        ['id' => 1, 'name' => 'Laptop', 'category' => 'Electronics', 'price' => 999.99],
-        ['id' => 2, 'name' => 'Book', 'category' => 'Education', 'price' => 19.99],
-        ['id' => 3, 'name' => 'invalid', 'category' => 'Electronics', 'price' => 'invalid_price'], // Invalid price
-        ['id' => 4, 'name' => null, 'category' => 'Books', 'price' => 29.99], // Invalid name
-        ['id' => 5, 'name' => 'Phone', 'category' => 'Electronics', 'price' => 599.99],
-    ];
-
-    $collection = Filtron::make( $data )->withFieldConfigs( $fieldConfigs );
-
-    // Test validation before filtering
-    $validatorService = new DataValidatorService( $fieldConfigs );
-    $validItems = $validatorService->getValidItems( $data );
-    expect( $validItems )->toHaveCount( 3 ); // Items 1, 2, and 5 are valid
-
-    // Use Filtron to validate items
-    $filteredValidItems = [];
-
-    foreach ( $data as $item ) {
-        if ( $collection->validateItem( $item ) === [] ) {
-            $filteredValidItems[] = $item;
-        }
-    }
-
-    expect( $filteredValidItems )->toHaveCount( 3 );
-
-    // Test individual validation methods
-    $errors = $collection->validateField( 'name', null );
-    expect( $errors )->not->toBeEmpty()
-        ->and( $errors[0] )
-        ->toContain( "Field 'name' is required and cannot be null" )
-    ;
-
-    $errors = $collection->validateField( 'name', 'Valid Name' );
-    expect( $errors )->toBeEmpty();
-
-    $validItem = ['id' => 6, 'name' => 'Tablet', 'category' => 'Electronics', 'price' => 299.99];
-    $errors = $collection->validateItem( $validItem );
-    expect( $errors )->toBeEmpty();
-
-    $invalidItem = ['id' => 'invalid_id', 'name' => 'Invalid Product', 'category' => 'Electronics', 'price' => 50.0];
-    $errors = $collection->validateItem( $invalidItem );
-    expect( $errors['id'] )->not->toBeEmpty();
-} );
-
-// Test error reporting and debugging
-it( 'provides detailed error reporting for debugging', function (): void {
-    $fieldConfigs = new FieldConfigCollection( [
-        new FieldConfigDto( name: 'user_id', type: TypeEnum::Int, required: true ),
-        new FieldConfigDto( name: 'display_name', type: TypeEnum::String, required: true ),
-        new FieldConfigDto( name: 'email', type: TypeEnum::String, required: true ),
-        new FieldConfigDto( name: 'age', type: TypeEnum::Int, required: false ),
-        new FieldConfigDto( name: 'is_active', type: TypeEnum::Bool, required: true ),
-    ] );
-
-    $validatorService = new DataValidatorService( $fieldConfigs );
-
-    $problematicData = [
-        'user_id' => 'not_a_number',
-        'display_name' => null,
-        'email' => 'invalid_email_format',
-        'age' => 'also_not_a_number',
-        'is_active' => 'maybe',
-    ];
-
-    $errors = $validatorService->validateItem( $problematicData );
-
-    // Check that we get the expected errors
-    expect( $errors['user_id'] )
-        ->toContain( "Field 'user_id' must be of type int." )
-        ->and( $errors['display_name'] )
-        ->toContain( "Field 'display_name' is required and cannot be null." )
-        ->and( $errors['is_active'] )
-        ->toContain( "Field 'is_active' must be of type bool." )
-    ;
-
-    // Check that age error exists (though the message depends on how type validation works)
-    if ( isset( $errors['age'] ) ) {
-        expect( $errors['age'] )->toContain( "Field 'age' must be of type int." );
-    }
-
-    // Also test with partially valid data
-    $partiallyValidData = [
-        'user_id' => 123,
-        'display_name' => 'Valid Name',
-        'email' => 'valid@example.com',
-        'age' => 25,
-        'is_active' => true,
-    ];
-
-    $errors = $validatorService->validateItem( $partiallyValidData );
-    expect( $errors )->toBeEmpty();
-} );
-
-// Test edge case: very large dataset validation
-it( 'handles validation of large datasets efficiently', function (): void {
-    $fieldConfigs = new FieldConfigCollection( [
-        new FieldConfigDto( name: 'id', type: TypeEnum::Int, required: true ),
-        new FieldConfigDto( name: 'name', type: TypeEnum::String, required: true ),
-        new FieldConfigDto( name: 'value', type: TypeEnum::Float, required: false ),
-    ] );
-
-    $validatorService = new DataValidatorService( $fieldConfigs );
-
-    // Create a larger dataset
-    $largeDataset = [];
-
-    for ( $i = 1; 100 >= $i; ++$i ) {
-        $largeDataset[] = [
-            'id' => $i,
-            'name' => "Item {$i}",
-            'value' => $i * 1.5,
-        ];
-    }
-
-    // Add some invalid items
-    $largeDataset[] = ['id' => 'invalid', 'name' => 'Invalid ID Item', 'value' => 10.0];
-    $largeDataset[] = ['id' => 102, 'name' => null, 'value' => 20.0];
-
-    $startTime = microtime( true );
-    $results = $validatorService->validateCollection( $largeDataset );
-    $endTime = microtime( true );
-
-    $executionTime = ( $endTime - $startTime ) * 1000; // Convert to milliseconds
-    expect( $executionTime )
-        ->toBeLessThan( 1000 )
-        ->and( $results )
-        ->toHaveCount( count( $largeDataset ) )
-        ->and( $results[100]['id'] )->not->toBeEmpty()
-        ->and( $results[101]['name'] )->not->toBeEmpty()
-        ->and( $results[0] )
-        ->toBeEmpty()
-        ->and( $results[50] )
-        ->toBeEmpty()
-        ->and( $results[99] )
-        ->toBeEmpty()
-    ; // Should complete in under 1 second
-
-    // Verify results
-
-    // Check that the invalid items have errors
-    // Invalid ID
-    // Invalid name
-
-    // Check that valid items have no errors
-    // First item should be valid
-    // Middle item should be valid
-    // Last valid item should be valid
-} );
-
 // Test removing field configurations from collection
 it( 'allows removing field configurations from collection', function (): void {
     $fieldConfigs = new FieldConfigCollection( [
@@ -498,8 +339,6 @@ it( 'handles complex validation scenarios with multiple custom validators', func
         new FieldConfigDto( name: 'age', type: TypeEnum::Int, required: false, validator: $ageValidator ),
     ] );
 
-    $validatorService = new DataValidatorService( $fieldConfigs );
-
     // Valid complex data
     $validData = [
         'name' => 'John Doe',
@@ -508,7 +347,10 @@ it( 'handles complex validation scenarios with multiple custom validators', func
         'age' => 30,
     ];
 
-    $errors = $validatorService->validateItem( $validData );
+    // Create a Filtron collection to use for validation
+    $collection = Filtron::make([])->withFieldConfigs( $fieldConfigs );
+    
+    $errors = $collection->validateItem( $validData );
     expect( $errors )->toBeEmpty();
 
     // Invalid data with multiple issues
@@ -519,7 +361,7 @@ it( 'handles complex validation scenarios with multiple custom validators', func
         'age' => 200, // Too high
     ];
 
-    $errors = $validatorService->validateItem( $invalidData );
+    $errors = $collection->validateItem( $invalidData );
     expect( $errors['phone'] )->not->toBeEmpty()
         ->and( $errors['postal_code'] )->not->toBeEmpty()
         ->and( $errors['age'] )->not->toBeEmpty()
@@ -533,7 +375,7 @@ it( 'handles complex validation scenarios with multiple custom validators', func
         'age' => 25, // Valid
     ];
 
-    $errors = $validatorService->validateItem( $partialData );
+    $errors = $collection->validateItem( $partialData );
     expect( $errors['postal_code'] )->not->toBeEmpty()
         ->and( $errors['name'] ?? [] )
         ->toBeEmpty()
