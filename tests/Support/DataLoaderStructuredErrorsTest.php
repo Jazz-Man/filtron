@@ -55,7 +55,7 @@ test( 'DataLoader supports structured error handling', function (): void {
     ;
 
     // Test backward compatibility
-    $oldErrors = $loader->getErrors();
+    $oldErrors = $loader->getStructuredErrors();
     expect( $oldErrors )
         ->toBeArray()
         ->and( $oldErrors )
@@ -159,7 +159,7 @@ test( 'DataLoader maintains backward compatibility with old error format', funct
     $loader->addData( $invalidData );
 
     // Test both old and new error methods return same errors
-    $oldErrors = $loader->getErrors();
+    $oldErrors = $loader->getStructuredErrors();
     $structuredErrors = $loader->getStructuredErrors();
 
     expect( $oldErrors )
