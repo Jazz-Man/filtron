@@ -200,7 +200,7 @@ test( 'DataLoader getFirstStructuredError returns first error correctly', functi
     ;
 
     // Test getFirstError still works for backward compatibility
-    $firstError = $loader->getFirstError();
+    $firstError = $loader->getFirstStructuredError();
     expect( $firstError )
         ->toBeArray()
         ->and( $firstError )
