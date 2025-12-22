@@ -1,26 +1,26 @@
 <?php
 
-use Filtron\Enums\Comparison;
-use Filtron\Enums\TypeEnum;
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
+use Filtron\Enums\ComparisonEnum;
+use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
 
-it('demonstrates memory efficiency with generator-based processing', function () {
+it( 'demonstrates memory efficiency with generator-based processing', function (): void {
     // Create a function that generates a large dataset via generator
     $largeDatasetGenerator = function () {
-        for ($i = 0; $i < 50000; $i++) { // 50k items
+        for ( $i = 0; 50000 > $i; ++$i ) { // 50k items
             yield [
                 'id' => $i,
                 'name' => "User {$i}",
                 'email' => "user{$i}@example.com",
-                'score' => rand(0, 100),
+                'score' => random_int( 0, 100 ),
             ];
         }
     };
 
     // Define field configurations
-    $fieldConfigs = new FieldConfigCollection([
+    $fieldConfigs = new FieldConfigCollection( [
         new FieldConfigDto(
             name: 'id',
             type: TypeEnum::Int,
@@ -41,12 +41,13 @@ it('demonstrates memory efficiency with generator-based processing', function ()
             type: TypeEnum::Int,
             required: false
         ),
-    ]);
+    ] );
 
     // Start with lazy collection
-    $collection = Filtron::lazy($largeDatasetGenerator)
-        ->withFieldConfigs($fieldConfigs)
-        ->where('score', ComparisonEnum::GreaterThan, 75);
+    $collection = Filtron::lazy( $largeDatasetGenerator )
+        ->withFieldConfigs( $fieldConfigs )
+        ->where( 'score', ComparisonEnum::GreaterThan, 75 )
+    ;
 
     // Get initial memory usage
     $initialMemory = memory_get_usage();
@@ -58,25 +59,29 @@ it('demonstrates memory efficiency with generator-based processing', function ()
     $finalMemory = memory_get_usage();
     $memoryIncrease = $finalMemory - $initialMemory;
 
-    expect($count)->toBeGreaterThan(0);
-    expect($memoryIncrease)->toBeLessThan(10 * 1024 * 1024); // Should use less than 10MB additional memory regardless of dataset size
-});
+    expect( $count )
+        ->toBeGreaterThan( 0 )
+        ->and( $memoryIncrease )
+        ->toBeLessThan( 10 * 1024 * 1024 )
+    ;
+    // Should use less than 10MB additional memory regardless of dataset size
+} );
 
-it('maintains memory efficiency during field validation with generators', function () {
+it( 'maintains memory efficiency during field validation with generators', function (): void {
     // Create a function that generates a large dataset via generator
     $largeDatasetGenerator = function () {
-        for ($i = 0; $i < 30000; $i++) {
+        for ( $i = 0; 30000 > $i; ++$i ) {
             yield [
                 'id' => $i,
                 'name' => $i % 5 === 0 ? '' : "ValidName{$i}", // Some invalid names with empty strings
-                'email' => $i % 7 === 0 ? "invalid-email" : "user{$i}@example.com",
-                'score' => rand(0, 100),
+                'email' => $i % 7 === 0 ? 'invalid-email' : "user{$i}@example.com",
+                'score' => random_int( 0, 100 ),
             ];
         }
     };
 
     // Define field configurations with validation
-    $fieldConfigs = new FieldConfigCollection([
+    $fieldConfigs = new FieldConfigCollection( [
         new FieldConfigDto(
             name: 'id',
             type: TypeEnum::Int,
@@ -86,29 +91,26 @@ it('maintains memory efficiency during field validation with generators', functi
             name: 'name',
             type: TypeEnum::String,
             required: true,
-            validator: function ($value) {
-                return strlen(trim($value)) > 0 ? [] : ['Name cannot be empty'];
-            }
+            validator: static fn ( $value ) => strlen( trim( $value ) ) > 0 ? [] : ['Name cannot be empty']
         ),
         new FieldConfigDto(
             name: 'email',
             type: TypeEnum::String,
             required: true,
-            validator: function ($value) {
-                return filter_var($value, FILTER_VALIDATE_EMAIL) !== false ? [] : ['Invalid email format'];
-            }
+            validator: static fn ( $value ) => filter_var( $value, FILTER_VALIDATE_EMAIL ) !== false ? [] : ['Invalid email format']
         ),
         new FieldConfigDto(
             name: 'score',
             type: TypeEnum::Int,
             required: false
         ),
-    ]);
+    ] );
 
     // Start with lazy collection
-    $collection = Filtron::lazy($largeDatasetGenerator)
-        ->withFieldConfigs($fieldConfigs)
-        ->validateOnly(); // Only valid items
+    $collection = Filtron::lazy( $largeDatasetGenerator )
+        ->withFieldConfigs( $fieldConfigs )
+        ->validateOnly() // Only valid items
+    ;
 
     // Get initial memory usage
     $initialMemory = memory_get_usage();
@@ -120,14 +122,18 @@ it('maintains memory efficiency during field validation with generators', functi
     $finalMemory = memory_get_usage();
     $memoryIncrease = $finalMemory - $initialMemory;
 
-    expect($count)->toBeGreaterThanOrEqual(0);
-    expect($memoryIncrease)->toBeLessThan(10 * 1024 * 1024); // Should use less than 10MB additional memory
-});
+    expect( $count )
+        ->toBeGreaterThanOrEqual( 0 )
+        ->and( $memoryIncrease )
+        ->toBeLessThan( 10 * 1024 * 1024 )
+    ;
+    // Should use less than 10MB additional memory
+} );
 
-it('processes large datasets efficiently with field extraction', function () {
+it( 'processes large datasets efficiently with field extraction', function (): void {
     // Create a function that generates a large dataset via generator
     $largeDatasetGenerator = function () {
-        for ($i = 0; $i < 25000; $i++) {
+        for ( $i = 0; 25000 > $i; ++$i ) {
             yield [
                 'id' => $i,
                 'user' => [
@@ -145,7 +151,7 @@ it('processes large datasets efficiently with field extraction', function () {
     };
 
     // Define field configurations for nested fields
-    $fieldConfigs = new FieldConfigCollection([
+    $fieldConfigs = new FieldConfigCollection( [
         new FieldConfigDto(
             name: 'id',
             type: TypeEnum::Int,
@@ -166,12 +172,13 @@ it('processes large datasets efficiently with field extraction', function () {
             type: TypeEnum::Bool,
             required: false
         ),
-    ]);
+    ] );
 
     // Start with lazy collection
-    $collection = Filtron::lazy($largeDatasetGenerator)
-        ->withFieldConfigs($fieldConfigs)
-        ->where('user.profile.settings.theme', ComparisonEnum::Equals, 'dark');
+    $collection = Filtron::lazy( $largeDatasetGenerator )
+        ->withFieldConfigs( $fieldConfigs )
+        ->where( 'user.profile.settings.theme', ComparisonEnum::Equals, 'dark' )
+    ;
 
     // Get initial memory usage
     $initialMemory = memory_get_usage();
@@ -183,6 +190,10 @@ it('processes large datasets efficiently with field extraction', function () {
     $finalMemory = memory_get_usage();
     $memoryIncrease = $finalMemory - $initialMemory;
 
-    expect($count)->toBeGreaterThan(0);
-    expect($memoryIncrease)->toBeLessThan(8 * 1024 * 1024); // Should use less than 8MB additional memory
-});
+    expect( $count )
+        ->toBeGreaterThan( 0 )
+        ->and( $memoryIncrease )
+        ->toBeLessThan( 8 * 1024 * 1024 )
+    ;
+    // Should use less than 8MB additional memory
+} );
