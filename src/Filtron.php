@@ -9,6 +9,7 @@ use CallbackFilterIterator;
 use Closure;
 use Countable;
 use Exception;
+use Filtron\Collections\FieldConfigCollection;
 use Filtron\Constants\WhereInterface;
 use Filtron\Enums\ComparisonEnum;
 use Filtron\Enums\GroupRelationEnum;
@@ -26,6 +27,7 @@ use Generator;
 use Iterator;
 use IteratorAggregate;
 use IteratorIterator;
+use JetBrains\PhpStorm\Deprecated;
 use JetBrains\PhpStorm\ExpectedValues;
 use JsonException;
 use LimitIterator;
@@ -710,5 +712,11 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
                 yield $item;
             }
         }
+    }
+
+    #[Deprecated('This method is no longer needed.')]
+    public function withFieldConfigs( FieldConfigCollection $fieldConfigs ): self {
+
+        return $this;
     }
 }
