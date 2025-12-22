@@ -7,7 +7,6 @@ namespace Filtron\Support;
 use Filtron\Collections\ErrorStack;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Dto\ValidationError;
-use JetBrains\PhpStorm\Deprecated;
 
 /**
  * @TODO
@@ -119,16 +118,6 @@ class DataLoader {
      */
     public function getData(): array {
         return $this->data;
-    }
-
-    /**
-     * Get validation errors.
-     *
-     * @return array List of validation errors
-     */
-    #[Deprecated( 'Use getStructuredErrors() method which provides structured validation errors instead' )]
-    public function getErrors(): array {
-        return $this->errors;
     }
 
     /**

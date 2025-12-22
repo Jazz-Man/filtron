@@ -66,7 +66,7 @@ foreach ( $externalObjects as $obj ) {
 if ( ! $loadtron->validate() ) {
     dump( 'Validation failed. Errors found:' );
 
-    foreach ( $loadtron->getErrors() as $error ) {
+    foreach ( $loadtron->getStructuredErrors() as $error ) {
         dump( $error );
     }
 } else {

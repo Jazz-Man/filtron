@@ -98,10 +98,10 @@ foreach ( $externalDataSources as $data ) {
 
 // Validate the loaded data
 if ( ! $loader->validate() ) {
-    echo 'Validation failed. Found '.count( $loader->getErrors() )." invalid records.\n";
+    echo 'Validation failed. Found '.count( $loader->getStructuredErrors() )." invalid records.\n";
 
     // Output validation errors
-    foreach ( $loader->getErrors() as $index => $error ) {
+    foreach ( $loader->getStructuredErrors() as $index => $error ) {
         echo 'Error in record '.( $index + 1 ).": \n";
 
         foreach ( $error as $field => $messages ) {
@@ -116,7 +116,7 @@ if ( ! $loader->validate() ) {
 echo "\n";
 echo 'Loaded '.count( $externalDataSources )." records from external sources\n";
 echo 'Valid records after validation: '.count( $loader->getData() )."\n";
-echo 'Invalid records: '.count( $loader->getErrors() )."\n";
+echo 'Invalid records: '.count( $loader->getStructuredErrors() )."\n";
 
 // Get the validated data to work with Filtron
 $validatedData = $loader->getData();
