@@ -6,7 +6,6 @@ use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
-use Filtron\Services\DataValidatorService;
 use Filtron\Support\TypeValidator;
 
 dump( "=== FieldConfigDto with Filtering Example ===\n" );
@@ -90,17 +89,25 @@ $fieldConfigs = new FieldConfigCollection( [
     ),
 ] );
 
-// Create DataValidatorService with field configurations
-$validatorService = new DataValidatorService($fieldConfigs);
-
 dump( 'Total users: '.count( $users ) );
 
-// Validate and filter users
-$validUsers = $validatorService->getValidItems($users);
+// Validate and filter users using direct validation
+$validUsers = array_filter( $users, static function ( $user ) use ( $fieldConfigs ) {
+    foreach ( $fieldConfigs as $fieldName => $fieldConfig ) {
+        $value = $user[$fieldName] ?? null;
+        $fieldErrors = $fieldConfig->validate( $value );
+
+        if ( ! empty( $fieldErrors ) ) {
+            return false; // User is invalid if any field has errors
+        }
+    }
+
+    return true; // User is valid if no fields have errors
+} );
 dump( 'Valid users: '.count( $validUsers ) );
 
 // Filter active users with high scores
-$activeHighScorers = Filtron::make($validUsers)
+$activeHighScorers = Filtron::make( $validUsers )
     ->whereEquals( 'status', 'active' )
     ->whereGreaterThan( 'score', 80 )
     ->orderBy( 'score', 'desc' )
@@ -114,12 +121,24 @@ foreach ( $activeHighScorers as $user ) {
 }
 
 // Show users with validation errors
-$invalidUsersWithErrors = $validatorService->getInvalidItemsWithErrors($users);
 $invalidUsers = [];
-foreach ($invalidUsersWithErrors as $index => $errors) {
-    $user = $users[$index];
-    $user['_validation_errors'] = $errors;
-    $invalidUsers[] = $user;
+
+foreach ( $users as $index => $user ) {
+    $allErrors = [];
+
+    foreach ( $fieldConfigs as $fieldName => $fieldConfig ) {
+        $value = $user[$fieldName] ?? null;
+        $fieldErrors = $fieldConfig->validate( $value );
+
+        if ( ! empty( $fieldErrors ) ) {
+            $allErrors[$fieldName] = $fieldErrors;
+        }
+    }
+
+    if ( ! empty( $allErrors ) ) {
+        $user['_validation_errors'] = $allErrors;
+        $invalidUsers[] = $user;
+    }
 }
 dump( "\nUsers with validation errors: ".count( $invalidUsers ) );
 
@@ -132,7 +151,7 @@ foreach ( $invalidUsers as $user ) {
 }
 
 // Example of using select with field configurations
-$filteredData = Filtron::make($validUsers)
+$filteredData = Filtron::make( $validUsers )
     ->whereEquals( 'status', 'active' )
     ->select( 'username', 'email', 'score' )
     ->toArray()
@@ -146,7 +165,7 @@ foreach ( $filteredData as $user ) {
 
 // Additional examples of trait methods
 dump( "\nUsers with scores between 80 and 90:" );
-$between80And90 = Filtron::make($validUsers)
+$between80And90 = Filtron::make( $validUsers )
     ->whereBetween( 'score', 80, 90 )
     ->toArray()
 ;
@@ -156,7 +175,7 @@ foreach ( $between80And90 as $user ) {
 }
 
 dump( "\nUsers with scores NOT in the 70-80 range:" );
-$notBetween70And80 = Filtron::make($validUsers)
+$notBetween70And80 = Filtron::make( $validUsers )
     ->whereNotBetween( 'score', 70, 80 )
     ->toArray()
 ;
@@ -166,7 +185,7 @@ foreach ( $notBetween70And80 as $user ) {
 }
 
 dump( "\nUsers with status NOT equal to 'active':" );
-$notActiveUsers = Filtron::make($validUsers)
+$notActiveUsers = Filtron::make( $validUsers )
     ->whereNotEquals( 'status', 'active' )
     ->toArray()
 ;

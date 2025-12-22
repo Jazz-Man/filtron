@@ -95,4 +95,3 @@ $filtered = Filtron::make( $validatedData )
     ->whereGreaterThan( 'email', 25 )
     ->toArray()
 ;
-

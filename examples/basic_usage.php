@@ -6,7 +6,6 @@ use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
-use Filtron\Services\DataValidatorService;
 use Filtron\Support\TypeValidator;
 
 dump( "=== Basic FieldConfigDto Usage Example ===\n" );
@@ -49,11 +48,18 @@ $fieldConfigs = new FieldConfigCollection( [
     ),
 ] );
 
-// Create DataValidatorService with field configurations
-$validatorService = new DataValidatorService($fieldConfigs);
+// Get items that pass validation using direct validation
+$validItems = array_filter($data, function ($item) use ($fieldConfigs) {
+    foreach ($fieldConfigs as $fieldName => $fieldConfig) {
+        $value = $item[$fieldName] ?? null;
+        $fieldErrors = $fieldConfig->validate($value);
 
-// Get items that pass validation
-$validItems = $validatorService->getValidItems($data);
+        if (!empty($fieldErrors)) {
+            return false; // Item is invalid if any field has errors
+        }
+    }
+    return true; // Item is valid if no fields have errors
+});
 dump( 'Original data count: '.count( $data ) );
 dump( 'Valid items count: '.count( $validItems ) );
 

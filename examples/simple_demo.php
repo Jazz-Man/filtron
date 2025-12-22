@@ -8,7 +8,6 @@ use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
-use Filtron\Services\DataValidatorService;
 use Filtron\Support\TypeValidator;
 
 dump( "=== Simple FieldConfigDto Demo ===\n" );
@@ -43,17 +42,25 @@ $fieldConfigs = new FieldConfigCollection( [
     ),
 ] );
 
-// Create DataValidatorService with field configurations
-$validatorService = new DataValidatorService($fieldConfigs);
-
-// Test validation
-$validItems = $validatorService->getValidItems($data);
-$invalidUsersWithErrors = $validatorService->getInvalidItemsWithErrors($data);
+// Test validation using direct validation
+$validItems = [];
 $invalidItems = [];
-foreach ($invalidUsersWithErrors as $index => $errors) {
-    $item = $data[$index];
-    $item['_validation_errors'] = $errors;
-    $invalidItems[] = $item;
+
+foreach ( $data as $index => $item ) {
+    $itemErrors = [];
+
+    foreach ( $fieldConfigs as $fieldName => $fieldConfig ) {
+        $value = $item[$fieldName] ?? null;
+        $fieldErrors = $fieldConfig->validate( $value );
+
+        if ( ! empty( $fieldErrors ) ) {
+            $item['_validation_errors'][$fieldName] = $fieldErrors;
+            $invalidItems[] = $item;
+
+            continue 2; // Skip to next item if any field has errors
+        }
+    }
+    $validItems[] = $item; // Item is valid if no fields have errors
 }
 
 dump( 'Original items: '.count( $data ) );
@@ -80,7 +87,7 @@ foreach ( $invalidItems as $item ) {
 
 // Example of filtering with trait methods
 dump( "\nProducts with price greater than 15:" );
-$expensiveProducts = Filtron::make($validItems)
+$expensiveProducts = Filtron::make( $validItems )
     ->whereGreaterThan( 'price', 15 )
     ->toArray()
 ;
@@ -91,7 +98,7 @@ foreach ( $expensiveProducts as $item ) {
 
 // Example using whereEquals
 dump( "\nProducts with in_stock equal to true:" );
-$inStockProducts = Filtron::make($validItems)
+$inStockProducts = Filtron::make( $validItems )
     ->whereEquals( 'in_stock', true )
     ->toArray()
 ;
