@@ -2,7 +2,4 @@
 
 namespace Filtron;
 
-class FiltronNewMvp
-{
-    
-}
+class FiltronNewMvp {}
