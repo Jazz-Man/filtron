@@ -9,7 +9,7 @@ use Filtron\Filtron;
 use Filtron\Support\DataLoader;
 use Filtron\Support\TypeValidator;
 
-dump( "=== Loadtron Example - Separated Data Loading and Validation ===\n" );
+dump( "=== DataLoader Example - Separated Data Loading and Validation ===\n" );
 
 // Sample external data sources
 $externalObjects = [
@@ -47,14 +47,14 @@ $fieldConfigs = new FieldConfigCollection( [
     ),
 ] );
 
-// Create Loadtron instance
+// Create DataLoader instance
 $loadtron = new DataLoader();
 
 // Add field configurations with callables that extract data from objects
-$loadtron->addField( $fieldConfigs->get( 'id' ), static fn ( $object, $fieldConfig ) => $object['id'] ?? null )
-    ->addField( $fieldConfigs->get( 'name' ), static fn ( $object, $fieldConfig ) => $object['name'] ?? null )
-    ->addField( $fieldConfigs->get( 'email' ), static fn ( $object, $fieldConfig ) => $object['email'] ?? null )
-    ->addField( $fieldConfigs->get( 'age' ), static fn ( $object, $fieldConfig ) => $object['age'] ?? null )
+$loadtron->addField( $fieldConfigs->get( 'id' ), static fn ( $object, FieldConfigDto $fieldConfig ) => $object['id'] ?? null )
+    ->addField( $fieldConfigs->get( 'name' ), static fn ( $object, FieldConfigDto $fieldConfig ) => $object['name'] ?? null )
+    ->addField( $fieldConfigs->get( 'email' ), static fn ( $object, FieldConfigDto $fieldConfig ) => $object['email'] ?? null )
+    ->addField( $fieldConfigs->get( 'age' ), static fn ( $object, FieldConfigDto $fieldConfig ) => $object['age'] ?? null )
 ;
 
 // Add all data objects to process
@@ -73,33 +73,26 @@ if ( ! $loadtron->validate() ) {
     dump( 'All data is valid!' );
 }
 
-dump( "\nTotal objects processed: ".count( $externalObjects ) );
-dump( 'Valid objects: '.count( $loadtron->getData() ) );
-dump( 'Errors found: '.count( $loadtron->getErrors() ) );
+// dump( "\nTotal objects processed: ".count( $externalObjects ) );
+// dump( 'Valid objects: '.count( $loadtron->getData() ) );
+// dump( 'Errors found: '.count( $loadtron->getErrors() ) );
 
 // Now get the validated data for use with Filtron
 $validatedData = $loadtron->getData();
 
-dump( "\nValid objects after processing:" );
-
-foreach ( $validatedData as $item ) {
-    $entity = $item['__entity']; // original entity is preserved
-    dump( "- ID: {$item['id']}, Name: {$item['name']}, Email: {$item['email']}, Age: {$item['age']}, Original: ".json_encode( $entity ) );
-}
-
-// Now we can use this validated data with Filtron
-dump( "\n=== Using validated data with Filtron ===" );
+// dump( "\nValid objects after processing:" );
+//
+// foreach ( $validatedData as $item ) {
+//    $entity = $item['__entity']; // original entity is preserved
+//    dump( "- ID: {$item['id']}, Name: {$item['name']}, Email: {$item['email']}, Age: {$item['age']}, Original: ".json_encode( $entity ) );
+// }
+//
+// // Now we can use this validated data with Filtron
+// dump( "\n=== Using validated data with Filtron ===" );
 
 // Perform some filtering operations on validated data
 $filtered = Filtron::make( $validatedData )
-    ->whereGreaterThan( 'age', 25 )
+    ->whereGreaterThan( 'email', 25 )
     ->toArray()
 ;
 
-dump( 'Filtered results (age > 25):' );
-
-foreach ( $filtered as $item ) {
-    dump( "- Name: {$item['name']}, Age: {$item['age']}" );
-}
-
-dump( "\nDone!\n" );
