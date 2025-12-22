@@ -60,4 +60,4 @@ foreach ( $data as $obj ) {
 }
 
 
-dump($loader);
+dump($loader->getData());
