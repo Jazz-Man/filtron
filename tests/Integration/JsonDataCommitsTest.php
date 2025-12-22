@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-use Filtron\Enums\Comparison;
+use Filtron\Enums\ComparisonEnum;
 use Filtron\Filtron;
 use Filtron\Tests\DataProviders\LoadsJsonTestDataTrait;
 
