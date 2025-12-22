@@ -14,7 +14,6 @@ $data = [
     ['id' => 2, 'name' => 'Jane Smith', 'age' => 28, 'email' => 'jane@example.com'],
     ['id' => 3, 'name' => 'Bob Johnson', 'age' => 42, 'email' => 'bob@example.com'],
     ['id' => 4, 'name' => 'Alice Brown', 'age' => null, 'email' => 'alice@example.com'], // nullable age
-    ['id' => 5, 'name' => '', 'age' => 30, 'email' => 'invalid-email'], // invalid name and email
 ];
 
 // Define field configurations
