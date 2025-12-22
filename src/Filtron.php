@@ -22,6 +22,7 @@ use Filtron\Serializer\ObjectDeserializer;
 use Filtron\Support\FilterGroupBuilder;
 use Filtron\Support\SortConfig;
 use Filtron\Support\ValueExtractor;
+use Filtron\Traits\DeprecatedMethods;
 use Filtron\Traits\WhereTrait;
 use Generator;
 use Iterator;
@@ -52,6 +53,7 @@ use Traversable;
 final readonly class Filtron implements Countable, IteratorAggregate, WhereInterface {
 
     use WhereTrait;
+    use DeprecatedMethods;
 
     /**
      * Private constructor - use static factory methods.
@@ -713,10 +715,5 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
             }
         }
     }
-
-    #[Deprecated('This method is no longer needed.')]
-    public function withFieldConfigs( FieldConfigCollection $fieldConfigs ): self {
-
-        return $this;
-    }
+    
 }
