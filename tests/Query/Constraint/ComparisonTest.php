@@ -5,10 +5,10 @@ declare( strict_types=1 );
 namespace Filtron\Tests\Query\Constraint;
 
 use Filtron\Constants\ComparisonConstants;
-use Filtron\Enums\Comparison;
+use Filtron\Enums\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
 
-it( description: 'creates comparison from operator', closure: function ( string $operator, Comparison $expected ): void {
+it( description: 'creates comparison from operator', closure: function ( string $operator, ComparisonEnum $expected ): void {
     expect( ComparisonEnum::fromOperator( $operator ) )->toBe( $expected );
 } )->with( [
     [ComparisonConstants::EQUALS, ComparisonEnum::Equals],
@@ -53,7 +53,7 @@ it( description: 'tries to create comparison from operator', closure: function (
 
 it(
     description: 'compares values correctly',
-    closure: function ( Comparison $comparison, mixed $subject, mixed $reference, bool $expected ): void {
+    closure: function ( ComparisonEnum $comparison, mixed $subject, mixed $reference, bool $expected ): void {
         expect( $comparison->compare( subject: $subject, reference: $reference ) )->toBe( $expected );
     }
 )->with( [
@@ -193,7 +193,7 @@ it(
 
 it(
     description: 'validates reference values',
-    closure: function ( Comparison $comparison, mixed $reference, ?string $expectedException = null ): void {
+    closure: function ( ComparisonEnum $comparison, mixed $reference, ?string $expectedException = null ): void {
         if ( $expectedException ) {
             $this->expectException( QueryException::class );
             $this->expectExceptionMessage( $expectedException );
