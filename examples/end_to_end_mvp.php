@@ -41,41 +41,51 @@ $fieldConfigs = new FieldConfigCollection( [
         name: 'id',
         type: TypeEnum::Int,
         required: true,
-        validator: static fn ( $value ) => TypeValidator::isInt( $value ) && 0 < $value ? true : 'ID must be a positive integer'
+        validatorCallback: static fn (
+            $value
+        ) => TypeValidator::isInt( $value ) && 0 < $value ? true : 'ID must be a positive integer'
     ),
     new FieldConfigDto(
         name: 'name',
         type: TypeEnum::String,
         required: true,
-        validator: static fn ( $value ) => TypeValidator::isString( $value ) && ! empty( trim( $value ) ) && strlen( $value ) <= 100
-            ? true : 'Name must be a string, cannot be empty, and must not exceed 100 characters'
+        validatorCallback: static fn ( $value ) => TypeValidator::isString( $value ) && ! empty( trim( $value ) ) && strlen(
+            $value
+        ) <= 100
+        ? true : 'Name must be a string, cannot be empty, and must not exceed 100 characters'
     ),
     new FieldConfigDto(
         name: 'email',
         type: TypeEnum::String,
         required: true,
-        validator: static fn ( $value ) => TypeValidator::isEmail( $value ) ? true : 'Must be a valid email address'
+        validatorCallback: static fn ( $value ) => TypeValidator::isEmail( $value ) ? true : 'Must be a valid email address'
     ),
     new FieldConfigDto(
         name: 'age',
         type: TypeEnum::Int,
         required: true,
-        validator: static fn ( $value ) => TypeValidator::isInt( $value ) && 0 <= $value && 150 >= $value
-            ? true : 'Age must be a non-negative integer between 0 and 150'
+        validatorCallback: static fn (
+            $value
+        ) => TypeValidator::isInt( $value ) && 0 <= $value && 150 >= $value
+        ? true : 'Age must be a non-negative integer between 0 and 150'
     ),
     new FieldConfigDto(
         name: 'status',
         type: TypeEnum::String,
         required: true,
-        validator: static fn ( $value ) => in_array( $value, ['active', 'inactive', 'pending', 'suspended'], true )
-            ? true : 'Status must be one of: active, inactive, pending, suspended'
+        validatorCallback: static fn (
+            $value
+        ) => in_array( $value, ['active', 'inactive', 'pending', 'suspended'], true )
+        ? true : 'Status must be one of: active, inactive, pending, suspended'
     ),
     new FieldConfigDto(
         name: 'balance',
         type: TypeEnum::Float,
         required: true,
-        validator: static fn ( $value ) => TypeValidator::isFloat( $value ) && 0 <= $value
-            ? true : 'Balance must be a non-negative float value'
+        validatorCallback: static fn (
+            $value
+        ) => TypeValidator::isFloat( $value ) && 0 <= $value
+        ? true : 'Balance must be a non-negative float value'
     ),
 ] );
 
