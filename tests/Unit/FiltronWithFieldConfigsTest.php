@@ -3,7 +3,6 @@
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\TypeEnum;
-use Filtron\Exceptions\QueryException;
 use Filtron\Filtron;
 
 it( description: 'adds withFieldConfigs method to Filtron', closure: function (): void {
@@ -12,9 +11,9 @@ it( description: 'adds withFieldConfigs method to Filtron', closure: function ()
         ['id' => 2, 'name' => 'Product B'],
     ];
 
-    $configs = new FieldConfigCollection([
+    $configs = new FieldConfigCollection( [
         new FieldConfigDto( name: 'name', type: TypeEnum::String ),
-    ]);
+    ] );
 
     $result = Filtron::make( $data )->withFieldConfigs( $configs );
 
@@ -26,9 +25,9 @@ it( description: 'validates all configs are FieldConfigDto instances', closure: 
         ['id' => 1, 'name' => 'Product A'],
     ];
 
-    $configs = new FieldConfigCollection([
+    $configs = new FieldConfigCollection( [
         new FieldConfigDto( name: 'name', type: TypeEnum::String ),
-    ]);
+    ] );
 
     // Add a regular item without invalid configs since FieldConfigCollection already validates
     $filtron = Filtron::make( $data );
@@ -42,9 +41,9 @@ it( description: 'returns new Filtron instance with configs', closure: function 
         ['id' => 1, 'name' => 'Product A'],
     ];
 
-    $configs = new FieldConfigCollection([
+    $configs = new FieldConfigCollection( [
         new FieldConfigDto( name: 'name', type: TypeEnum::String ),
-    ]);
+    ] );
 
     $filtron = Filtron::make( $data );
     $result = $filtron->withFieldConfigs( $configs );
@@ -60,9 +59,9 @@ it( description: 'stores configs for later use', closure: function (): void {
         ['id' => 1, 'name' => 'Product A'],
     ];
 
-    $configs = new FieldConfigCollection([
+    $configs = new FieldConfigCollection( [
         new FieldConfigDto( name: 'name', type: TypeEnum::String ),
-    ]);
+    ] );
 
     $result = Filtron::make( $data )->withFieldConfigs( $configs )->toArray();
 
