@@ -6,9 +6,9 @@ use Filtron\Enums\ComparisonEnum;
 use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
 
-it( 'demonstrates memory efficiency with generator-based processing', function (): void {
+it( 'demonstrates memory efficiency with generator-based processing', static function (): void {
     // Create a function that generates a large dataset via generator
-    $largeDatasetGenerator = function () {
+    $largeDatasetGenerator = static function () {
         for ( $i = 0; 50000 > $i; ++$i ) { // 50k items
             yield [
                 'id' => $i,
@@ -67,9 +67,9 @@ it( 'demonstrates memory efficiency with generator-based processing', function (
     // Should use less than 10MB additional memory regardless of dataset size
 } );
 
-it( 'maintains memory efficiency during field validation with generators', function (): void {
+it( 'maintains memory efficiency during field validation with generators', static function (): void {
     // Create a function that generates a large dataset via generator
-    $largeDatasetGenerator = function () {
+    $largeDatasetGenerator = static function () {
         for ( $i = 0; 30000 > $i; ++$i ) {
             yield [
                 'id' => $i,
@@ -91,13 +91,15 @@ it( 'maintains memory efficiency during field validation with generators', funct
             name: 'name',
             type: TypeEnum::String,
             required: true,
-            validator: static fn ( $value ) => strlen( trim( $value ) ) > 0 ? [] : ['Name cannot be empty']
+            validatorCallback: static fn ( $value ) => strlen( trim( $value ) ) > 0 ? [] : ['Name cannot be empty']
         ),
         new FieldConfigDto(
             name: 'email',
             type: TypeEnum::String,
             required: true,
-            validator: static fn ( $value ) => filter_var( $value, FILTER_VALIDATE_EMAIL ) !== false ? [] : ['Invalid email format']
+            validatorCallback: static fn (
+                $value
+            ) => filter_var( $value, FILTER_VALIDATE_EMAIL ) !== false ? [] : ['Invalid email format']
         ),
         new FieldConfigDto(
             name: 'score',
@@ -130,9 +132,9 @@ it( 'maintains memory efficiency during field validation with generators', funct
     // Should use less than 10MB additional memory
 } );
 
-it( 'processes large datasets efficiently with field extraction', function (): void {
+it( 'processes large datasets efficiently with field extraction', static function (): void {
     // Create a function that generates a large dataset via generator
-    $largeDatasetGenerator = function () {
+    $largeDatasetGenerator = static function () {
         for ( $i = 0; 25000 > $i; ++$i ) {
             yield [
                 'id' => $i,

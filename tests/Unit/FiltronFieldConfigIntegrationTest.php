@@ -14,8 +14,8 @@ it( description: 'integrates FieldConfigDto lookup in where method with regular 
     ];
 
     $configs = new FieldConfigCollection([
-        new FieldConfigDto( name: 'name', type: TypeEnum::String ),
-        new FieldConfigDto( name: 'price', type: TypeEnum::Float ),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String),
+        new FieldConfigDto(name: 'price', type: TypeEnum::Float),
     ]);
 
     $result = Filtron::make( $data )
@@ -41,7 +41,7 @@ it( description: 'falls back to standard ValueExtractor when no FieldConfigDto e
     ];
 
     $configs = new FieldConfigCollection([
-        new FieldConfigDto( name: 'name', type: TypeEnum::String ),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String),
         // No config for 'id' field
     ]);
 
@@ -66,9 +66,9 @@ it( description: 'validates fields according to FieldConfigDto rules', closure: 
     ];
 
     $configs = new FieldConfigCollection([
-        new FieldConfigDto( name: 'id', type: TypeEnum::Int ),
-        new FieldConfigDto( name: 'name', type: TypeEnum::String ),
-        new FieldConfigDto( name: 'active', type: TypeEnum::Bool ),
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String),
+        new FieldConfigDto(name: 'active', type: TypeEnum::Bool),
     ]);
 
     // Test filtering by boolean field
@@ -93,9 +93,9 @@ it( description: 'supports validation and filtering with FieldConfigDto in same 
     ];
 
     $configs = new FieldConfigCollection([
-        new FieldConfigDto( name: 'id', type: TypeEnum::Int ),
-        new FieldConfigDto( name: 'name', type: TypeEnum::String ),
-        new FieldConfigDto( name: 'price', type: TypeEnum::Float ),
+        new FieldConfigDto(name: 'id', type: TypeEnum::Int),
+        new FieldConfigDto(name: 'name', type: TypeEnum::String),
+        new FieldConfigDto(name: 'price', type: TypeEnum::Float),
     ]);
 
     $result = Filtron::make( $data )

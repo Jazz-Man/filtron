@@ -16,7 +16,7 @@ test( 'DataLoader to Filtron integration works correctly', function (): void {
         name: 'email',
         type: TypeEnum::String,
         required: true,
-        validator: static fn ( $value ) => str_contains( $value, '@' ) ? true : 'Email must contain @ symbol'
+        validatorCallback: static fn ( $value ) => str_contains( $value, '@' ) ? true : 'Email must contain @ symbol'
     );
 
     // Add field configurations to the loader
@@ -63,22 +63,22 @@ test( 'DataLoader to Filtron integration works correctly', function (): void {
         ->toArray()
     ;
 
-    expect($result)
-        ->toHaveCount(1)
-        ->and($result[0]['name'])
-        ->toEqual('John Doe')
+    expect( $result )
+        ->toHaveCount( 1 )
+        ->and( $result[0]['name'] )
+        ->toEqual( 'John Doe' )
     ;
-    
+
     // Test sorting on the validated data
     $sortedResult = $collection
         ->orderBy( 'id', 'desc' )
         ->toArray()
     ;
 
-    expect($sortedResult[0]['id'])
-        ->toEqual(2)
-        ->and($sortedResult[1]['id'])
-        ->toEqual(1)
+    expect( $sortedResult[0]['id'] )
+        ->toEqual( 2 )
+        ->and( $sortedResult[1]['id'] )
+        ->toEqual( 1 )
     ;
 } );
 
@@ -107,24 +107,24 @@ test( 'DataLoader maintains data format compatibility with Filtron', function ()
     $processedData = $loader->getData();
 
     // Verify that the processed data matches expected format for Filtron
-    expect($processedData)
-        ->toHaveCount(3)
-        ->and($processedData[0])
+    expect( $processedData )
+        ->toHaveCount( 3 )
+        ->and( $processedData[0] )
         ->toBeArray()
-        ->and($processedData[0])
-        ->toHaveKey('value')
-        ->and($processedData[0]['value'])
+        ->and( $processedData[0] )
+        ->toHaveKey( 'value' )
+        ->and( $processedData[0]['value'] )
         ->toBeInt()
     ; // 3 valid items
-    
+
     // Verify it can be processed with Filtron
     $collection = Filtron::make( $processedData );
     $result = $collection->where( 'value', ComparisonEnum::GreaterThan, 15 )->toArray();
 
-    expect($result)
-        ->toHaveCount(2)
-        ->and($result[0]['value'])
-        ->toBeGreaterThan(15)
+    expect( $result )
+        ->toHaveCount( 2 )
+        ->and( $result[0]['value'] )
+        ->toBeGreaterThan( 15 )
     ;
 } );
 
@@ -136,7 +136,8 @@ test( 'DataLoader validation prevents invalid data from reaching Filtron', funct
         name: 'score',
         type: TypeEnum::Int,
         required: true,
-        validator: static fn ( $value ) => 0 <= $value && 100 >= $value ? true : 'Score must be between 0 and 100'
+        isNullable: static fn ( $value ) => 0 <= $value && 100 >= $value ? true : 'Score must be between 0 and 100',
+        validatorCallback: static fn ( $value ) => 0 <= $value && 100 >= $value ? true : 'Score must be between 0 and 100'
     );
 
     $loader->addField( $config, static fn ( $obj ) => $obj['score'] ?? null );
@@ -160,12 +161,12 @@ test( 'DataLoader validation prevents invalid data from reaching Filtron', funct
 
     // All processed items should have valid scores
     foreach ( $processedData as $item ) {
-        expect($item['score'])
+        expect( $item['score'] )
             ->toBeInt()
-            ->and($item['score'])
-            ->toBeGreaterThanOrEqual(0)
-            ->and($item['score'])
-            ->toBeLessThanOrEqual(100)
+            ->and( $item['score'] )
+            ->toBeGreaterThanOrEqual( 0 )
+            ->and( $item['score'] )
+            ->toBeLessThanOrEqual( 100 )
         ;
     }
 
@@ -173,10 +174,10 @@ test( 'DataLoader validation prevents invalid data from reaching Filtron', funct
     $collection = Filtron::make( $processedData );
     $highScores = $collection->where( 'score', ComparisonEnum::GreaterThan, 90 )->toArray();
 
-    expect($highScores)
-        ->toHaveCount(1)
-        ->and($highScores[0]['score'])
-        ->toEqual(92)
+    expect( $highScores )
+        ->toHaveCount( 1 )
+        ->and( $highScores[0]['score'] )
+        ->toEqual( 92 )
     ;
 } );
 
@@ -189,13 +190,15 @@ test( 'DataLoader structured errors provide detailed information for debugging',
         name: 'name',
         type: TypeEnum::String,
         required: true,
-        validator: static fn ( $value ) => strlen( $value ) >= 2 ? true : 'Name must be at least 2 characters'
+        isNullable: static fn ( $value ) => strlen( $value ) >= 2 ? true : 'Name must be at least 2 characters',
+        validatorCallback: static fn ( $value ) => strlen( $value ) >= 2 ? true : 'Name must be at least 2 characters'
     );
     $emailConfig = new FieldConfigDto(
         name: 'email',
         type: TypeEnum::String,
         required: true,
-        validator: static fn ( $value ) => str_contains( $value, '@' ) ? true : 'Email must contain @ symbol'
+        isNullable: static fn ( $value ) => str_contains( $value, '@' ) ? true : 'Email must contain @ symbol',
+        validatorCallback: static fn ( $value ) => str_contains( $value, '@' ) ? true : 'Email must contain @ symbol'
     );
 
     $loader
@@ -233,18 +236,18 @@ test( 'DataLoader structured errors provide detailed information for debugging',
 
     // Check the first error details
     $firstError = $structuredErrors[0];
-    expect($firstError->getOriginalObject())
-        ->toEqual([
-            'id'    => 1,
-            'name'  => 'A',
+    expect( $firstError->getOriginalObject() )
+        ->toEqual( [
+            'id' => 1,
+            'name' => 'A',
             'email' => 'test@example.com',
-        ])
-        ->and($firstError->hasFieldError('name'))
+        ] )
+        ->and( $firstError->hasFieldError( 'name' ) )
         ->toBeTrue()
-        ->and($firstError->getFieldErrorMessages('name'))
-        ->toContain('Name must be at least 2 characters')
+        ->and( $firstError->getFieldErrorMessages( 'name' ) )
+        ->toContain( 'Name must be at least 2 characters' )
     ;
-    
+
     // Should have only 0 valid items (since all had errors)
     $processedData = $loader->getData();
     expect( $processedData )->toHaveCount( 0 );

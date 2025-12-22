@@ -15,7 +15,8 @@ test( 'DataLoader supports structured error handling', function (): void {
         name: 'email',
         type: TypeEnum::String,
         required: true,
-        validator: static fn ( $value ) => str_contains( $value, '@' ) ? true : 'Email must contain @ symbol'
+        isNullable: static fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol',
+        validatorCallback: static fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );
 
     $loader->addField( $fieldConfig, static fn ( $obj ) => $obj['email'] ?? null );
@@ -74,7 +75,8 @@ test( 'DataLoader returns no structured errors for valid data', function (): voi
         name: 'email',
         type: TypeEnum::String,
         required: true,
-        validator: static fn ( $value ) => str_contains( $value, '@' ) ? true : 'Email must contain @ symbol'
+        isNullable: static fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol',
+        validatorCallback: static fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );
 
     $loader->addField( $fieldConfig, static fn ( $obj ) => $obj['email'] ?? null );
@@ -110,13 +112,14 @@ test( 'DataLoader handles multiple validation errors', function (): void {
         name: 'email',
         type: TypeEnum::String,
         required: true,
-        validator: static fn ( $value ) => str_contains( $value, '@' ) ? true : 'Email must contain @ symbol'
+        validatorCallback: static fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );
 
     $ageConfig = new FieldConfigDto(
         name: 'age',
         type: TypeEnum::Int,
-        validator: static fn ( $value ) => 18 <= $value ? true : 'Age must be 18 or older'
+        isNullable: false,
+        validatorCallback: static fn($value) => 18 <= $value ? true : 'Age must be 18 or older'
     );
 
     $loader->addField( $emailConfig, static fn ( $obj ) => $obj['email'] ?? null );
@@ -149,7 +152,7 @@ test( 'DataLoader maintains backward compatibility with old error format', funct
         name: 'email',
         type: TypeEnum::String,
         required: true,
-        validator: static fn ( $value ) => str_contains( $value, '@' ) ? true : 'Email must contain @ symbol'
+        validatorCallback: static fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );
 
     $loader->addField( $fieldConfig, static fn ( $obj ) => $obj['email'] ?? null );
@@ -180,7 +183,7 @@ test( 'DataLoader getFirstStructuredError returns first error correctly', functi
         name: 'email',
         type: TypeEnum::String,
         required: true,
-        validator: static fn ( $value ) => str_contains( $value, '@' ) ? true : 'Email must contain @ symbol'
+        validatorCallback: static fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );
 
     $loader->addField( $fieldConfig, static fn ( $obj ) => $obj['email'] ?? null );
@@ -217,7 +220,7 @@ test( 'DataLoader clear method clears structured errors', function (): void {
         name: 'email',
         type: TypeEnum::String,
         required: true,
-        validator: static fn ( $value ) => str_contains( $value, '@' ) ? true : 'Email must contain @ symbol'
+        validatorCallback: static fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );
 
     $loader->addField( $fieldConfig, static fn ( $obj ) => $obj['email'] ?? null );
@@ -255,7 +258,7 @@ test( 'FieldConfigDto validateWithResult returns structured result', function ()
         name: 'email',
         type: TypeEnum::String,
         required: true,
-        validator: static fn ( $value ) => str_contains( $value, '@' ) ? true : 'Email must contain @ symbol'
+        validatorCallback: static fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );
 
     // Test valid value
@@ -284,7 +287,7 @@ test( 'FieldConfigDto validateWithResult and validate return consistent errors',
         name: 'email',
         type: TypeEnum::String,
         required: true,
-        validator: static fn ( $value ) => str_contains( $value, '@' ) ? true : 'Email must contain @ symbol'
+        validatorCallback: static fn($value) => str_contains($value, '@') ? true : 'Email must contain @ symbol'
     );
 
     $testValue = 'invalid-email';
