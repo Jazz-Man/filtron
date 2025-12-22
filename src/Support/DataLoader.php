@@ -9,8 +9,16 @@ use Filtron\Dto\FieldConfigDto;
 use Filtron\Dto\ValidationError;
 use JetBrains\PhpStorm\Deprecated;
 
+/**
+ * @TODO
+ * - add pagination
+ * - and items count
+ */
 class DataLoader {
 
+    /**
+     * @var FieldConfigDto[]
+     */
     private array $fieldConfigs = [];
     private array $data = [];
     private array $errors = []; // Maintains backward compatibility
@@ -51,7 +59,10 @@ class DataLoader {
         $objectErrors = [];
 
         foreach ( $this->fieldConfigs as $fieldName => $fieldData ) {
+            /** @var FieldConfigDto $fieldConfig */
             $fieldConfig = $fieldData['config'];
+
+            /** @var callable $callable */
             $callable = $fieldData['callable'];
 
             // Call the callable with the object and field config to get the value
