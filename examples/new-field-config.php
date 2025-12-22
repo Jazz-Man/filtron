@@ -22,26 +22,30 @@ $fieldConfigs = new FieldConfigCollection( [
         name: 'id',
         type: TypeEnum::Int,
         required: true,
-        validator: static fn ( $value ) => TypeValidator::isInt( $value ) ? true : 'ID must be an integer'
+        validatorCallback: static fn ( $value ) => TypeValidator::isInt( $value ) ? true : 'ID must be an integer'
     ),
     new FieldConfigDto(
         name: 'name',
         type: TypeEnum::String,
         required: true,
-        validator: static fn ( $value ) => TypeValidator::isString( $value ) && ! empty( trim( $value ) ) ? true : 'Name must be a string and cannot be empty'
+        validatorCallback: static fn (
+            $value
+        ) => TypeValidator::isString( $value ) && ! empty( trim( $value ) ) ? true : 'Name must be a string and cannot be empty'
     ),
     new FieldConfigDto(
         name: 'age',
         type: TypeEnum::Int,
         required: false,
         isNullable: true, // age can be null
-        validator: static fn ( $value ) => null === $value || ( TypeValidator::isInt( $value ) && 0 <= $value ) ? true : 'Age must be an integer and non-negative'
+        validatorCallback: static fn ( $value ) => null === $value || ( TypeValidator::isInt(
+            $value
+        ) && 0 <= $value ) ? true : 'Age must be an integer and non-negative'
     ),
     new FieldConfigDto(
         name: 'email',
         type: TypeEnum::String,
         required: true,
-        validator: static fn ( $value ) => TypeValidator::isEmail( $value ) ? true : 'Must be a valid email address'
+        validatorCallback: static fn ( $value ) => TypeValidator::isEmail( $value ) ? true : 'Must be a valid email address'
     ),
 ] );
 
@@ -59,5 +63,4 @@ foreach ( $data as $obj ) {
     $loader->addData( $obj );
 }
 
-
-dump($loader->getData());
+dump( $loader->getData() );
