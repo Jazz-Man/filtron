@@ -6,6 +6,7 @@ require_once __DIR__.'/../vendor/autoload.php';
 
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
+use Filtron\Enums\ComparisonEnum;
 use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
 use Filtron\Support\DataLoader;
@@ -123,13 +124,10 @@ $validatedData = $loader->getData();
 // Now use Filtron to filter and process the validated data
 echo "\n=== Using Filtron with Validated Data ===\n";
 
-$collection = Filtron::make( $validatedData )
-    ->withFieldConfigs( $fieldConfigs )
-;
+$collection = Filtron::make( $validatedData );
 
 // Example 1: Filter active users with balance > 1000
 $highValueActiveUsers = $collection
-    ->validateOnly() // Ensure data is valid (though already validated by Loadtron)
     ->whereEquals( 'status', 'active' )
     ->whereGreaterThan( 'balance', 1000 )
     ->orderBy( 'balance', 'desc' )
@@ -144,8 +142,6 @@ foreach ( $highValueActiveUsers as $user ) {
 
 // Example 2: Filter adult users (age >= 18) with specific statuses
 $adultUsers = Filtron::make( $validatedData )
-    ->withFieldConfigs( $fieldConfigs )
-    ->validateOnly()
     ->whereGreaterThanOrEqual( 'age', 18 )
     ->whereIn( 'status', ['active', 'pending'] )
     ->select( 'name', 'age', 'status', 'balance' )
@@ -160,8 +156,6 @@ foreach ( $adultUsers as $user ) {
 
 // Example 3: Users with email from a specific domain
 $usersWithSpecificDomain = Filtron::make( $validatedData )
-    ->withFieldConfigs( $fieldConfigs )
-    ->validateOnly()
     ->where( 'email', ComparisonEnum::EndsWith, '@example.com' )
     ->toArray()
 ;
@@ -174,8 +168,6 @@ foreach ( $usersWithSpecificDomain as $user ) {
 
 // Example 4: Using a simple OR group - (active status OR age > 50) AND balance > 500
 $complexFilter = Filtron::make( $validatedData )
-    ->withFieldConfigs( $fieldConfigs )
-    ->validateOnly()
     ->orGroup( static function ( $group ): void {
         $group->whereEquals( 'status', 'active' );
         $group->whereGreaterThan( 'age', 50 );
@@ -191,14 +183,9 @@ foreach ( $complexFilter as $user ) {
 }
 
 // Example 5: Show invalid records for debugging/admin purposes
-$allDataCollection = Filtron::make( $externalDataSources )
-    ->withFieldConfigs( $fieldConfigs )
-;
+$allDataCollection = Filtron::make( $externalDataSources );
 
-$invalidRecords = $allDataCollection
-    ->validateInvalid() // Get items that fail validation
-    ->toArray()
-;
+$invalidRecords = $allDataCollection->toArray();
 
 echo "\nInvalid records with validation errors:\n";
 
