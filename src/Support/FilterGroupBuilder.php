@@ -71,7 +71,7 @@ final class FilterGroupBuilder implements WhereInterface {
     /**
      * Get the relation type.
      */
-    public function getRelation(): GroupRelation {
+    public function getRelation(): GroupRelationEnum {
         return $this->relation;
     }
 
