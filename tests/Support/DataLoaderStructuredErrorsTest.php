@@ -7,7 +7,7 @@ use Filtron\Dto\ValidationResult;
 use Filtron\Enums\TypeEnum;
 use Filtron\Support\DataLoader;
 
-test( 'DataLoader supports structured error handling', static function (): void {
+test( 'DataLoader supports structured error handling', function (): void {
     $loader = new DataLoader();
 
     // Create a field config with validation
@@ -67,7 +67,7 @@ test( 'DataLoader supports structured error handling', static function (): void 
     ;
 } );
 
-test( 'DataLoader returns no structured errors for valid data', static function (): void {
+test( 'DataLoader returns no structured errors for valid data', function (): void {
     $loader = new DataLoader();
 
     $fieldConfig = new FieldConfigDto(
@@ -103,7 +103,7 @@ test( 'DataLoader returns no structured errors for valid data', static function 
     // Test error stack is empty
 } );
 
-test( 'DataLoader handles multiple validation errors', static function (): void {
+test( 'DataLoader handles multiple validation errors', function (): void {
     $loader = new DataLoader();
 
     $emailConfig = new FieldConfigDto(
@@ -142,7 +142,7 @@ test( 'DataLoader handles multiple validation errors', static function (): void 
     ;
 } );
 
-test( 'DataLoader maintains backward compatibility with old error format', static function (): void {
+test( 'DataLoader maintains backward compatibility with old error format', function (): void {
     $loader = new DataLoader();
 
     $fieldConfig = new FieldConfigDto(
@@ -173,7 +173,7 @@ test( 'DataLoader maintains backward compatibility with old error format', stati
     // Check that the structured error can be converted back to the old format
 } );
 
-test( 'DataLoader getFirstStructuredError returns first error correctly', static function (): void {
+test( 'DataLoader getFirstStructuredError returns first error correctly', function (): void {
     $loader = new DataLoader();
 
     $fieldConfig = new FieldConfigDto(
@@ -210,7 +210,7 @@ test( 'DataLoader getFirstStructuredError returns first error correctly', static
     ;
 } );
 
-test( 'DataLoader clear method clears structured errors', static function (): void {
+test( 'DataLoader clear method clears structured errors', function (): void {
     $loader = new DataLoader();
 
     $fieldConfig = new FieldConfigDto(
@@ -250,7 +250,7 @@ test( 'DataLoader clear method clears structured errors', static function (): vo
     ;
 } );
 
-test( 'FieldConfigDto validateWithResult returns structured result', static function (): void {
+test( 'FieldConfigDto validateWithResult returns structured result', function (): void {
     $fieldConfig = new FieldConfigDto(
         name: 'email',
         type: TypeEnum::String,
@@ -279,7 +279,7 @@ test( 'FieldConfigDto validateWithResult returns structured result', static func
     ;
 } );
 
-test( 'FieldConfigDto validateWithResult and validate return consistent errors', static function (): void {
+test( 'FieldConfigDto validateWithResult and validate return consistent errors', function (): void {
     $fieldConfig = new FieldConfigDto(
         name: 'email',
         type: TypeEnum::String,
@@ -295,7 +295,7 @@ test( 'FieldConfigDto validateWithResult and validate return consistent errors',
     expect( $arrayErrors )->toEqual( $structuredErrors->getErrors() );
 } );
 
-test( 'ErrorStack properly manages validation errors', static function (): void {
+test( 'ErrorStack properly manages validation errors', function (): void {
     $errorStack = new ErrorStack();
 
     // Initially empty
@@ -343,7 +343,7 @@ test( 'ErrorStack properly manages validation errors', static function (): void 
     ;
 } );
 
-test( 'ValidationError provides proper access to error details', static function (): void {
+test( 'ValidationError provides proper access to error details', function (): void {
     $originalObject = ['email' => 'invalid', 'age' => 15];
     $fieldErrors = [
         'email' => ['Email must contain @ symbol'],
