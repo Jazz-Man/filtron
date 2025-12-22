@@ -5,12 +5,14 @@ declare( strict_types=1 );
 namespace Filtron\Services;
 
 use Filtron\Collections\FieldConfigCollection;
+use JetBrains\PhpStorm\Deprecated;
 
 /**
  * DataValidatorService.
  *
  * Validates data against configured field configurations.
  */
+#[Deprecated("We don't need it anymore")]
 final class DataValidatorService {
 
     /**
