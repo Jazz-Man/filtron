@@ -90,12 +90,8 @@ foreach ( $validatedData as $item ) {
 // Now we can use this validated data with Filtron
 dump( "\n=== Using validated data with Filtron ===" );
 
-$collection = Filtron::make( $validatedData )
-    ->withFieldConfigs( $fieldConfigs )
-;
-
-// Perform some filtering operations
-$filtered = $collection
+// Perform some filtering operations on validated data
+$filtered = Filtron::make( $validatedData )
     ->whereGreaterThan( 'age', 25 )
     ->toArray()
 ;

@@ -6,6 +6,7 @@ use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
+use Filtron\Services\DataValidatorService;
 use Filtron\Support\TypeValidator;
 
 dump( "=== Basic FieldConfigDto Usage Example ===\n" );
@@ -48,15 +49,12 @@ $fieldConfigs = new FieldConfigCollection( [
     ),
 ] );
 
-// Create Filtron collection with field configurations
-$collection = Filtron::make( $data )
-    ->withFieldConfigs( $fieldConfigs )
-;
-
-dump( 'Original data count: '.count( $data ) );
+// Create DataValidatorService with field configurations
+$validatorService = new DataValidatorService($fieldConfigs);
 
 // Get items that pass validation
-$validItems = $collection->validateOnly()->toArray();
+$validItems = $validatorService->getValidItems($data);
+dump( 'Original data count: '.count( $data ) );
 dump( 'Valid items count: '.count( $validItems ) );
 
 // Display valid items
@@ -66,8 +64,8 @@ foreach ( $validItems as $item ) {
 
 // Additional filtering examples using trait methods
 dump( "\nUsers with age greater than 30:" );
-$olderUsers = $collection
-    ->validateOnly()
+$validItems = $validatorService->getValidItems($data);
+$olderUsers = Filtron::make($validItems)
     ->whereGreaterThan( 'age', 30 )
     ->toArray()
 ;
@@ -77,8 +75,7 @@ foreach ( $olderUsers as $item ) {
 }
 
 dump( "\nUsers with age between 25 and 35:" );
-$ageBetweenUsers = $collection
-    ->validateOnly()
+$ageBetweenUsers = Filtron::make($validItems)
     ->whereBetween( 'age', 25, 35 )
     ->toArray()
 ;
@@ -89,8 +86,7 @@ foreach ( $ageBetweenUsers as $item ) {
 
 // Example with whereEquals
 dump( "\nUsers with specific email (john@example.com):" );
-$johnUser = $collection
-    ->validateOnly()
+$johnUser = Filtron::make($validItems)
     ->whereEquals( 'email', 'john@example.com' )
     ->toArray()
 ;
