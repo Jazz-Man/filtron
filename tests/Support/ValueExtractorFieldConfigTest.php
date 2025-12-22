@@ -1,7 +1,5 @@
 <?php
 
-use Filtron\Dto\FieldConfigDto;
-use Filtron\Enums\TypeEnum;
 use Filtron\Support\ValueExtractor;
 
 it( description: 'uses FieldConfigDto to resolve regular fields with dot notation', closure: function (): void {
@@ -15,7 +13,7 @@ it( description: 'uses FieldConfigDto to resolve regular fields with dot notatio
 it( description: 'resolves fields via dot notation without FieldConfigDto', closure: function (): void {
     $data = ['product' => ['id' => '123', 'name' => 'Test Product']];
 
-    $result = ValueExtractor::get( item: $data, path: 'product.name');
+    $result = ValueExtractor::get( item: $data, path: 'product.name' );
     expect( value: $result )->toBe( expected: 'Test Product' );
 } );
 
@@ -45,7 +43,7 @@ it( description: 'extracts values using dot notation', closure: function (): voi
         ],
     ];
 
-    $result = ValueExtractor::get( item: $data, path: 'user.profile.name');
+    $result = ValueExtractor::get( item: $data, path: 'user.profile.name' );
     expect( value: $result )->toBe( expected: 'John Doe' );
 } );
 
@@ -56,6 +54,6 @@ it( description: 'returns default when path does not exist', closure: function (
         ],
     ];
 
-    $result = ValueExtractor::get( item: $data, path: 'user.email', default: 'no-email@example.com');
+    $result = ValueExtractor::get( item: $data, path: 'user.email', default: 'no-email@example.com' );
     expect( value: $result )->toBe( expected: 'no-email@example.com' );
 } );

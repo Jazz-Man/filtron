@@ -2,8 +2,9 @@
 
 declare( strict_types=1 );
 
-use Filtron\Enums\Comparison;
-use Filtron\Enums\GroupRelation;
+
+use Filtron\Enums\ComparisonEnum;
+use Filtron\Enums\GroupRelationEnum;
 use Filtron\Filtron;
 use Filtron\Support\FilterGroupBuilder;
 use Filtron\Tests\DataProviders\ProvidesTestDataTrait;
