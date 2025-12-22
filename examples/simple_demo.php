@@ -8,6 +8,7 @@ use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
+use Filtron\Services\DataValidatorService;
 use Filtron\Support\TypeValidator;
 
 dump( "=== Simple FieldConfigDto Demo ===\n" );
@@ -42,11 +43,18 @@ $fieldConfigs = new FieldConfigCollection( [
     ),
 ] );
 
-$collection = Filtron::make( $data )->withFieldConfigs( $fieldConfigs );
+// Create DataValidatorService with field configurations
+$validatorService = new DataValidatorService($fieldConfigs);
 
 // Test validation
-$validItems = $collection->validateOnly()->toArray();
-$invalidItems = $collection->validateInvalid()->toArray();
+$validItems = $validatorService->getValidItems($data);
+$invalidUsersWithErrors = $validatorService->getInvalidItemsWithErrors($data);
+$invalidItems = [];
+foreach ($invalidUsersWithErrors as $index => $errors) {
+    $item = $data[$index];
+    $item['_validation_errors'] = $errors;
+    $invalidItems[] = $item;
+}
 
 dump( 'Original items: '.count( $data ) );
 dump( 'Valid items: '.count( $validItems ) );
@@ -72,8 +80,7 @@ foreach ( $invalidItems as $item ) {
 
 // Example of filtering with trait methods
 dump( "\nProducts with price greater than 15:" );
-$expensiveProducts = $collection
-    ->validateOnly()
+$expensiveProducts = Filtron::make($validItems)
     ->whereGreaterThan( 'price', 15 )
     ->toArray()
 ;
@@ -84,8 +91,7 @@ foreach ( $expensiveProducts as $item ) {
 
 // Example using whereEquals
 dump( "\nProducts with in_stock equal to true:" );
-$inStockProducts = $collection
-    ->validateOnly()
+$inStockProducts = Filtron::make($validItems)
     ->whereEquals( 'in_stock', true )
     ->toArray()
 ;

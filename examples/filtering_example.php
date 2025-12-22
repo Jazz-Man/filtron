@@ -6,6 +6,7 @@ use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
+use Filtron\Services\DataValidatorService;
 use Filtron\Support\TypeValidator;
 
 dump( "=== FieldConfigDto with Filtering Example ===\n" );
@@ -89,19 +90,17 @@ $fieldConfigs = new FieldConfigCollection( [
     ),
 ] );
 
-$collection = Filtron::make( $users )
-    ->withFieldConfigs( $fieldConfigs )
-;
+// Create DataValidatorService with field configurations
+$validatorService = new DataValidatorService($fieldConfigs);
 
 dump( 'Total users: '.count( $users ) );
 
 // Validate and filter users
-$validUsers = $collection->validateOnly()->toArray();
+$validUsers = $validatorService->getValidItems($users);
 dump( 'Valid users: '.count( $validUsers ) );
 
 // Filter active users with high scores
-$activeHighScorers = $collection
-    ->validateOnly()
+$activeHighScorers = Filtron::make($validUsers)
     ->whereEquals( 'status', 'active' )
     ->whereGreaterThan( 'score', 80 )
     ->orderBy( 'score', 'desc' )
@@ -115,7 +114,13 @@ foreach ( $activeHighScorers as $user ) {
 }
 
 // Show users with validation errors
-$invalidUsers = $collection->validateInvalid()->toArray();
+$invalidUsersWithErrors = $validatorService->getInvalidItemsWithErrors($users);
+$invalidUsers = [];
+foreach ($invalidUsersWithErrors as $index => $errors) {
+    $user = $users[$index];
+    $user['_validation_errors'] = $errors;
+    $invalidUsers[] = $user;
+}
 dump( "\nUsers with validation errors: ".count( $invalidUsers ) );
 
 foreach ( $invalidUsers as $user ) {
@@ -127,8 +132,7 @@ foreach ( $invalidUsers as $user ) {
 }
 
 // Example of using select with field configurations
-$filteredData = $collection
-    ->validateOnly()
+$filteredData = Filtron::make($validUsers)
     ->whereEquals( 'status', 'active' )
     ->select( 'username', 'email', 'score' )
     ->toArray()
@@ -142,8 +146,7 @@ foreach ( $filteredData as $user ) {
 
 // Additional examples of trait methods
 dump( "\nUsers with scores between 80 and 90:" );
-$between80And90 = $collection
-    ->validateOnly()
+$between80And90 = Filtron::make($validUsers)
     ->whereBetween( 'score', 80, 90 )
     ->toArray()
 ;
@@ -153,8 +156,7 @@ foreach ( $between80And90 as $user ) {
 }
 
 dump( "\nUsers with scores NOT in the 70-80 range:" );
-$notBetween70And80 = $collection
-    ->validateOnly()
+$notBetween70And80 = Filtron::make($validUsers)
     ->whereNotBetween( 'score', 70, 80 )
     ->toArray()
 ;
@@ -164,8 +166,7 @@ foreach ( $notBetween70And80 as $user ) {
 }
 
 dump( "\nUsers with status NOT equal to 'active':" );
-$notActiveUsers = $collection
-    ->validateOnly()
+$notActiveUsers = Filtron::make($validUsers)
     ->whereNotEquals( 'status', 'active' )
     ->toArray()
 ;
