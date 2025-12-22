@@ -141,25 +141,6 @@ class DataLoader {
     }
 
     /**
-     * Get all error messages from all validation errors as a flat array.
-     *
-     * @return array<string> Array of error messages
-     */
-    public function getAllErrorMessages(): array {
-        return $this->errorStack->getAllErrorMessages();
-    }
-
-    /**
-     * Get the first validation error if any exist.
-     *
-     * @return mixed The first error or null if no errors
-     */
-    #[Deprecated( 'Use getFirstStructuredError() method which provides structured validation error instead' )]
-    public function getFirstError(): mixed {
-        return $this->errors[0] ?? null;
-    }
-
-    /**
      * Get the first structured validation error if any exist.
      *
      * @return ValidationError|null The first ValidationError or null if no errors
