@@ -60,9 +60,9 @@ $customFieldConfigs = new FieldConfigCollection();
 $customFieldConfigs->add(new FieldConfigDto(
     name: 'email',
     type: TypeEnum::String,
-    validator: fn($value) => str_contains($value, '@') && str_contains($value, '.'),
     required: true,
-    isNullable: false
+    isNullable: false,
+    validator: fn($value) => str_contains($value, '@') && str_contains($value, '.')
 ));
 $customValidator = new DataValidatorService($customFieldConfigs);
 
@@ -95,9 +95,9 @@ $mixedFieldConfigs->add(new FieldConfigDto(
 $mixedFieldConfigs->add(new FieldConfigDto(
     name: 'email',
     type: TypeEnum::String,
-    validator: fn($value) => str_contains($value, '@') && str_contains($value, '.'),
     required: false,
-    isNullable: true
+    isNullable: true,
+    validator: fn($value) => str_contains($value, '@') && str_contains($value, '.')
 ));
 $mixedFieldConfigs->add(new FieldConfigDto(
     name: 'age',
