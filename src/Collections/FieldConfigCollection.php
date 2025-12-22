@@ -9,17 +9,19 @@ use Countable;
 use Filtron\Dto\FieldConfigDto;
 use InvalidArgumentException;
 use IteratorAggregate;
+use JetBrains\PhpStorm\Deprecated;
 
 /**
  * Class FieldConfigCollection.
  *
  * Manages an array of FieldConfigDto objects.
  */
+#[Deprecated]
 class FieldConfigCollection implements Countable, IteratorAggregate {
 
     /**
-         * @var array<FieldConfigDto> Array of field configurations
-         */
+     * @var array<FieldConfigDto> Array of field configurations
+     */
     private array $fieldConfigs = [];
 
     /**
@@ -28,12 +30,16 @@ class FieldConfigCollection implements Countable, IteratorAggregate {
      * @param FieldConfigDto[] $fieldConfigs Initial field configurations
      */
     public function __construct( array $fieldConfigs = [] ) {
-        foreach ( $fieldConfigs as $fieldConfig ) {
-            if ( ! $fieldConfig instanceof FieldConfigDto ) {
-                throw new InvalidArgumentException( 'All items must be instances of FieldConfigDto' );
+
+        if ( ! empty( $fieldConfigs ) ) {
+            foreach ( $fieldConfigs as $fieldConfig ) {
+                if ( ! $fieldConfig instanceof FieldConfigDto ) {
+                    throw new InvalidArgumentException( 'All items must be instances of FieldConfigDto' );
+                }
+                $this->add( $fieldConfig );
             }
-            $this->add( $fieldConfig );
         }
+
     }
 
     /**
@@ -44,6 +50,9 @@ class FieldConfigCollection implements Countable, IteratorAggregate {
      * @return self Returns this collection for method chaining
      */
     public function add( FieldConfigDto $fieldConfig ): self {
+        if ( \in_array( $fieldConfig->name, $this->fieldConfigs, true ) ) {
+            throw new InvalidArgumentException( 'Field configuration with name "'.$fieldConfig->name.'" already exists' );
+        }
         $this->fieldConfigs[$fieldConfig->name] = $fieldConfig;
 
         return $this;
