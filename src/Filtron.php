@@ -51,7 +51,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * Private constructor - use static factory methods.
      *
      * @param Closure|iterable                                                     $source        Data source - Closure for rewindable generators, or iterable
-     * @param array<int, array{field: string, operator: Comparison, value: mixed}> $queuedFilters
+     * @param array<int, array{field: string, operator: ComparisonEnum, value: mixed}> $queuedFilters
      */
     private function __construct(
         private Closure|iterable $source,
