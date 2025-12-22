@@ -5,11 +5,13 @@ declare( strict_types=1 );
 namespace Filtron\Dto;
 
 use Filtron\Enums\TypeEnum;
+use InvalidArgumentException;
 
 readonly class FieldConfigDto {
 
     /**
-         * @param callable|null $validator Custom validation function
+         * @param callable(mixed $value): mixed|null                    $validator Custom validation function
+         * @param callable(mixed $value, self $fieldConfig): mixed|null $extract   Custom validation function
          */
     public function __construct(
         public string $name,
@@ -17,13 +19,26 @@ readonly class FieldConfigDto {
         public bool $required = false,
         public bool $isNullable = false,
         private mixed $validator = null,
-    ) {}
+        private mixed $extract = null,
+    ) {
+        if ( null !== $validator && ! \is_callable( $validator ) ) {
+            throw new InvalidArgumentException( 'Validator must be a callable' );
+        }
+
+        if ( null !== $extract && ! \is_callable( $extract ) ) {
+            throw new InvalidArgumentException( 'Extract must be a callable' );
+        }
+    }
 
     /**
      * Get the validator callable.
      */
     public function getValidator(): ?callable {
         return $this->validator;
+    }
+
+    public function getExtract(): ?callable {
+        return $this->extract;
     }
 
     /**
@@ -58,11 +73,13 @@ readonly class FieldConfigDto {
         }
 
         // Run custom validator if provided
-        if ( $this->getValidator() !== null && null !== $value ) {
-            $validatorResult = ( $this->getValidator() )( $value );
+        if ( null !== $this->validator && null !== $value ) {
+            $validatorResult = ( $this->validator )( $value );
 
             if ( true !== $validatorResult ) {
-                $error = \is_string( $validatorResult ) ? $validatorResult : "Field '{$this->name}' validation failed.";
+                $error = \is_string(
+                    $validatorResult
+                ) ? $validatorResult : "Field '{$this->name}' validation failed.";
                 $errors[] = $error;
             }
         }
@@ -95,7 +112,9 @@ readonly class FieldConfigDto {
      * @return bool Whether the value is valid
      */
     public function isValidWithResult( mixed $value ): bool {
-        return $this->validateWithResult( $value )->isValid();
+        return $this->validateWithResult( $value )
+            ->isValid()
+        ;
     }
 
     /**
