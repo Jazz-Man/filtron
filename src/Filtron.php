@@ -9,7 +9,6 @@ use CallbackFilterIterator;
 use Closure;
 use Countable;
 use Exception;
-use Filtron\Collections\FieldConfigCollection;
 use Filtron\Constants\WhereInterface;
 use Filtron\Enums\ComparisonEnum;
 use Filtron\Enums\GroupRelationEnum;
@@ -22,13 +21,11 @@ use Filtron\Serializer\ObjectDeserializer;
 use Filtron\Support\FilterGroupBuilder;
 use Filtron\Support\SortConfig;
 use Filtron\Support\ValueExtractor;
-use Filtron\Traits\DeprecatedMethods;
 use Filtron\Traits\WhereTrait;
 use Generator;
 use Iterator;
 use IteratorAggregate;
 use IteratorIterator;
-use JetBrains\PhpStorm\Deprecated;
 use JetBrains\PhpStorm\ExpectedValues;
 use JsonException;
 use LimitIterator;
@@ -53,12 +50,11 @@ use Traversable;
 final readonly class Filtron implements Countable, IteratorAggregate, WhereInterface {
 
     use WhereTrait;
-    use DeprecatedMethods;
 
     /**
      * Private constructor - use static factory methods.
      *
-     * @param Closure|iterable                                                     $source        Data source - Closure for rewindable generators, or iterable
+     * @param Closure|iterable                                                         $source        Data source - Closure for rewindable generators, or iterable
      * @param array<int, array{field: string, operator: ComparisonEnum, value: mixed}> $queuedFilters
      */
     private function __construct(
@@ -715,5 +711,4 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
             }
         }
     }
-    
 }
