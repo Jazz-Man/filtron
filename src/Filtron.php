@@ -42,6 +42,10 @@ use Traversable;
  * - Immutable: each method returns new instance
  * - Lazy: operations execute only during iteration
  * - Composable: SPL iterators chain naturally
+ *
+ * @TODO
+ * - add pagination
+ * - and items count
  */
 final readonly class Filtron implements Countable, IteratorAggregate, WhereInterface {
 
