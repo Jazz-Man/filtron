@@ -15,12 +15,16 @@ use IteratorAggregate;
  *
  * Manages an array of FieldConfigDto objects.
  */
-readonly class FieldConfigCollection implements Countable, IteratorAggregate {
+class FieldConfigCollection implements Countable, IteratorAggregate {
 
     /**
      * @var array<FieldConfigDto> Array of field configurations
      */
     private array $fieldConfigs;
+
+    public function __construct() {
+        $this->fieldConfigs = [];
+    }
 
     /**
      * Adds a FieldConfigDto to the collection.
@@ -37,12 +41,8 @@ readonly class FieldConfigCollection implements Countable, IteratorAggregate {
 
         return $this;
     }
-    
+
     /**
-     * @param string $name
-     *
-     * @return FieldConfigDto
-     *
      * @throws InvalidArgumentException
      */
     public function get( string $name ): FieldConfigDto {
@@ -60,7 +60,16 @@ readonly class FieldConfigCollection implements Countable, IteratorAggregate {
      * @return int The number of field configurations
      */
     public function count(): int {
+
+        if ( empty( $this->fieldConfigs ) ) {
+            return 0;
+        }
+
         return \count( $this->fieldConfigs );
+    }
+
+    public function isEmpty(): bool {
+        return $this->count() === 0;
     }
 
     /**
