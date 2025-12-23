@@ -19,7 +19,10 @@ use JetBrains\PhpStorm\Deprecated;
  * - and items count
  */
 class DataLoader {
-
+    
+    /**
+     * @var DataObject[]
+     */
     private array $data = [];
 
     #[Deprecated( 'Not sure whether to use it' )]
@@ -88,7 +91,7 @@ class DataLoader {
     /**
      * Get the processed and validated data.
      *
-     * @return array The processed data ready for use with Filtron
+     * @return DataObject[] The processed data ready for use with Filtron
      *
      * @throws Exception
      */
