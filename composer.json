@@ -24,6 +24,7 @@
     },
     "require-dev": {
         "ext-xdebug": "*",
+        "fakerphp/faker": "^1.24",
         "jazzman/php-cs-fixer-rules": "^0.3.0",
         "jetbrains/phpstorm-attributes": "^1.2",
         "pestphp/pest": "^4.1",
