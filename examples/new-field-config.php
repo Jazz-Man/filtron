@@ -35,7 +35,7 @@ try {
     $fieldConfigs->add(
         new FieldConfigDto(
             name: 'id',
-            validatorCallback: static fn ( $value ) => TypeValidator::isInt( $value ) ? true : 'ID must be an integer',
+//            validatorCallback: static fn ( $value ) => TypeValidator::isInt( $value ) ? true : 'ID must be an integer',
             type: TypeEnum::Int
         )
     )
@@ -77,12 +77,12 @@ try {
     $loader = new DataLoader( originalData: $data, fieldCollection: $fieldConfigs );
 
     $filtron = new FiltronNewMvp(
-        dataLoader: $loader,
+        originalData: $loader->getIterator(),
         fieldCollection: $fieldConfigs,
-        pageSize: 4
+        pageSize: 5
     );
 
-    $result = $filtron->whereGreaterThan( 'id', 10 )->getPage( 1 );
+    $result = $filtron->getPage( 3 );
 
     dump( $result );
 
