@@ -18,8 +18,7 @@ abstract class DeserializerData {
     protected static function extractValue( array $data, FieldConfigDto $fieldConfig ): mixed {
         $value = ValueExtractor::get(
             item: $data,
-            path: $fieldConfig->name,
-            default: null
+            path: $fieldConfig->name
         );
 
         if ( $fieldConfig->required && null === $value ) {
