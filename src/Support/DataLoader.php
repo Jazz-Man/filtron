@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Filtron\Support;
 
+use Exception;
 use Filtron\Collections\ErrorStack;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Dto\ValidationError;
@@ -19,11 +20,10 @@ class DataLoader {
      * @var FieldConfigDto[]
      */
     private array $fieldConfigs = [];
-    private array $data = [];
     private array $errors = []; // Maintains backward compatibility
     private ErrorStack $errorStack; // New structured error handling
 
-    public function __construct() {
+    public function __construct( private array $data = [] ) {
         $this->errorStack = new ErrorStack();
     }
 
@@ -31,15 +31,18 @@ class DataLoader {
      * Add a field configuration with a callable to extract/transform the field value.
      *
      * @param FieldConfigDto $fieldConfig The field configuration
-     * @param callable       $callable    The callable to extract/transform the field value
      *
      * @return self For method chaining
+     *
+     * @throws Exception
      */
-    public function addField( FieldConfigDto $fieldConfig, callable $callable ): self {
-        $this->fieldConfigs[$fieldConfig->name] = [
-            'config' => $fieldConfig,
-            'callable' => $callable,
-        ];
+    public function addField( FieldConfigDto $fieldConfig ): self {
+
+        if ( isset( $this->fieldConfigs[$fieldConfig->name] ) ) {
+            throw new Exception( \sprintf( 'Field %s already exists.', $fieldConfig->name ) );
+        }
+
+        $this->fieldConfigs[$fieldConfig->name] = $fieldConfig;
 
         return $this;
     }
@@ -57,15 +60,10 @@ class DataLoader {
         $result = [];
         $objectErrors = [];
 
-        foreach ( $this->fieldConfigs as $fieldName => $fieldData ) {
-            /** @var FieldConfigDto $fieldConfig */
-            $fieldConfig = $fieldData['config'];
-
-            /** @var callable $callable */
-            $callable = $fieldData['callable'];
+        foreach ( $this->fieldConfigs as $fieldConfig ) {
 
             // Call the callable with the object and field config to get the value
-            $value = $callable( $object, $fieldConfig );
+            $value = $fieldConfig->extract( $object );
 
             // Validate the value using the field config's validation
             $validationResult = $fieldConfig->validateWithResult( $value );
