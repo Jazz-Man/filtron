@@ -106,12 +106,12 @@ class SimpleFiltron {
         }
 
         return new FilteredResult(
-            $totalPages,
-            $this->pageSize,
-            $page,
-            \count( $this->originalData ),
-            $filteredCount,
-            array_map( static fn ( DataObject $row ) => $row->__entity, \array_slice( $this->filteredData, $offset, $this->pageSize ) )
+            totalPages: $totalPages,
+            pageSize: $this->pageSize,
+            currentPage: $page,
+            totalData: \count( $this->originalData ),
+            filteredData: $filteredCount,
+            data: array_map( static fn ( DataObject $row ) => $row->__entity, \array_slice( $this->filteredData, $offset, $this->pageSize ) )
         );
     }
 
