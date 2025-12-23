@@ -47,7 +47,7 @@ class FieldConfigCollection implements Countable, IteratorAggregate {
      */
     public function get( string $name ): FieldConfigDto {
 
-        if ( isset( $this->fieldConfigs[$name] ) ) {
+        if ( !isset( $this->fieldConfigs[$name] ) ) {
             throw new InvalidArgumentException( \sprintf( 'Field configuration with name "%s" does not exist', $name ) );
         }
 
