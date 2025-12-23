@@ -7,15 +7,10 @@ use Exception;
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\DataObject;
 use Filtron\NewMvp\FilteredResult;
-use Filtron\Support\DataLoader;
+use Filtron\Support\TypeValidator;
 use LimitIterator;
 
 final class FiltronNewMvp {
-
-    /**
-     * @var ArrayIterator<DataObject>
-     */
-    private readonly ArrayIterator $originalData;
 
     /**
      * @var ArrayIterator<DataObject>
@@ -27,9 +22,7 @@ final class FiltronNewMvp {
     /**
      * @throws Exception
      */
-    public function __construct( private readonly DataLoader $dataLoader, private readonly FieldConfigCollection $fieldCollection, private readonly int $pageSize = 10 ) {
-
-        $this->originalData = new ArrayIterator( $dataLoader->getData() );
+    public function __construct( private readonly ArrayIterator $originalData, private readonly FieldConfigCollection $fieldCollection, private readonly int $pageSize = 10 ) {
 
         $this->filteredData = $this->originalData;
 
@@ -102,8 +95,9 @@ final class FiltronNewMvp {
      */
     public function getPage( int $page ): FilteredResult {
 
-        if ( 1 > $page ) {
-            throw new Exception( 'Page must be greater than 0.' );
+        if ( ! TypeValidator::between( $page, 1, $this->totalPages ) ) {
+
+            throw new Exception( \sprintf( 'Page must be between 1 and %d', $this->totalPages ) );
         }
 
         $currentPage = (int) max( 1, min( $page, $this->totalPages ) );
@@ -112,7 +106,11 @@ final class FiltronNewMvp {
 
         $data = new ArrayIterator();
 
-        $limit = new LimitIterator( iterator: $this->filteredData, offset: $offset, limit: $this->pageSize );
+        $limit = new LimitIterator(
+            iterator: $this->filteredData,
+            offset: $offset,
+            limit: $this->pageSize
+        );
 
         foreach ( $limit as $item ) {
             $data->append( $item );
