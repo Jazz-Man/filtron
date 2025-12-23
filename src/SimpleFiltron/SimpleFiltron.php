@@ -17,10 +17,10 @@ class SimpleFiltron {
     private array $filteredData = [];
 
     public function __construct( FiltronConfigData $config, protected ?int $pageSize = 10 ) {
-        foreach ( $config->getFieldConfig() as $fieldConfig ) {
+        foreach ( $config->fieldConfig as $fieldConfig ) {
             $this->fieldConfig[ $fieldConfig->getName() ] = $fieldConfig;
         }
-        $this->originalData = $config->getFieldData();
+        $this->originalData = $config->fieldData;
         $this->filteredData = $this->originalData;
     }
 

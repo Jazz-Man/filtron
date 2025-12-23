@@ -2,25 +2,12 @@
 
 namespace Filtron\SimpleFiltron;
 
-class FiltronConfigData {
+readonly class FiltronConfigData {
 
     /**
-         * @var object[]
-         * @var FieldConfig[]
+         * @param object[]      $fieldData
+         * @param FieldConfig[] $fieldConfig
          */
-    public function __construct( private array $fieldData, private array $fieldConfig ) {}
+    public function __construct( public array $fieldData, public array $fieldConfig ) {}
 
-    /**
-     * @return FieldConfig[]
-     */
-    public function getFieldConfig(): array {
-        return $this->fieldConfig;
-    }
-
-    /**
-     * @return object[]
-     */
-    public function getFieldData(): array {
-        return $this->fieldData;
-    }
 }
