@@ -8,6 +8,7 @@ use Closure;
 use Filtron\Enums\TypeEnum;
 use Filtron\Support\ValueExtractor;
 use InvalidArgumentException;
+use JetBrains\PhpStorm\Deprecated;
 
 final readonly class FieldConfigDto {
 
@@ -27,8 +28,6 @@ final readonly class FieldConfigDto {
         callable|Closure|null $extractCallback = null,
         callable|Closure|null $validatorCallback = null,
         public mixed $defaultValue = null,
-        public bool $required = false,
-        public bool $isNullable = false,
         public TypeEnum $type = TypeEnum::String,
         private string $fieldDataSeparator = '.',
     ) {
@@ -45,7 +44,7 @@ final readonly class FieldConfigDto {
 
     }
 
-    public function extract( mixed $data ) {
+    public function extract( mixed $data ): mixed {
 
         if ( null !== $this->extractCallback && \is_callable( $this->extractCallback ) ) {
             return \call_user_func( $this->extractCallback, $data, $this );
@@ -64,35 +63,14 @@ final readonly class FieldConfigDto {
      *
      * @param mixed $value The value to validate
      *
-     * @return array<string> List of validation errors
+     * @return ValidationResult List of validation errors
      */
-    public function validate( mixed $value ): array {
+    public function validate( mixed $value ): ValidationResult {
         $errors = [];
 
-        // Handle null values first
-        if ( null === $value ) {
-            if ( $this->required && ! $this->isNullable ) {
-                $errors[] = "Field '{$this->name}' is required and cannot be null.";
-            }
+        if ( null !== $this->validatorCallback && \is_callable( $this->validatorCallback ) ) {
 
-            // If nullable, no further validation needed
-            if ( $this->isNullable ) {
-                return $errors;
-            }
-        } else {
-            // If value is not null but has type constraint
-            if ( null !== $this->type ) {
-                $typeCheckResult = $this->validateType( $value );
-
-                if ( true !== $typeCheckResult ) {
-                    $errors[] = $typeCheckResult;
-                }
-            }
-        }
-
-        // Run custom validator if provided
-        if ( null !== $this->validatorCallback && null !== $value ) {
-            $validatorResult = ( $this->validatorCallback )( $value );
+            $validatorResult = \call_user_func( $this->validatorCallback, $value, $this );
 
             if ( true !== $validatorResult ) {
                 $error = \is_string(
@@ -100,9 +78,20 @@ final readonly class FieldConfigDto {
                 ) ? $validatorResult : "Field '{$this->name}' validation failed.";
                 $errors[] = $error;
             }
+
+        } else {
+            $typeCheckResult = $this->validateType( $value );
+
+            if ( true !== $typeCheckResult ) {
+                $errors[] = $typeCheckResult;
+            }
         }
 
-        return $errors;
+        if ( empty( $errors ) ) {
+            return ValidationResult::success();
+        }
+
+        return ValidationResult::failure( $errors );
     }
 
     /**
@@ -112,6 +101,7 @@ final readonly class FieldConfigDto {
      *
      * @return ValidationResult Structured validation result
      */
+    #[Deprecated( 'Use validate method instead' )]
     public function validateWithResult( mixed $value ): ValidationResult {
         $errors = $this->validate( $value );
 
