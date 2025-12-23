@@ -4,41 +4,44 @@ declare( strict_types=1 );
 
 namespace Filtron\Dto;
 
+use Closure;
 use Filtron\Enums\TypeEnum;
-use InvalidArgumentException;
 
-readonly class FieldConfigDto {
+final readonly class FieldConfigDto {
+
+    private ?Closure $extractCallback;
+
+    private ?Closure $validatorCallback;
 
     /**
-         * @param callable(mixed $value): mixed|null                    $validatorCallback Custom validation function
-         * @param callable(mixed $value, self $fieldConfig): mixed|null $extractCallback   Custom validation function
-         */
+     * @param callable|Closure|null $extractCallback   Custom validation function
+     * @param callable|Closure|null $validatorCallback Custom validation function
+     */
     public function __construct(
         public string $name,
-        public TypeEnum $type = TypeEnum::String,
+        callable|Closure|null $extractCallback,
+        callable|Closure|null $validatorCallback = null,
         public bool $required = false,
         public bool $isNullable = false,
-        private mixed $validatorCallback = null,
-        private mixed $extractCallback = null, // extract callback
+        public TypeEnum $type = TypeEnum::String,
     ) {
-        if ( null !== $validatorCallback && ! \is_callable( $validatorCallback ) ) {
-            throw new InvalidArgumentException( 'Validator must be a callable' );
+
+        if ( null !== $validatorCallback ) {
+
+            $this->validatorCallback = $validatorCallback instanceof Closure ? $validatorCallback : $validatorCallback( ... );
+
         }
 
-        if ( null !== $extractCallback && ! \is_callable( $extractCallback ) ) {
-            throw new InvalidArgumentException( 'Extract must be a callable' );
+        if ( null !== $extractCallback ) {
+            $this->extractCallback = $extractCallback instanceof Closure ? $extractCallback : $extractCallback( ... );
+
         }
+
     }
 
-    /**
-     * Get the validator callable.
-     */
-    public function getValidatorCallback(): ?callable {
-        return $this->validatorCallback;
-    }
+    public function extract( mixed $object ) {
 
-    public function getExtractCallback(): ?callable {
-        return $this->extractCallback;
+        return \call_user_func( $this->extractCallback, $object, $this );
     }
 
     /**
@@ -105,19 +108,6 @@ readonly class FieldConfigDto {
     }
 
     /**
-     * Checks if a value is valid according to this field configuration using structured validation result.
-     *
-     * @param mixed $value The value to validate
-     *
-     * @return bool Whether the value is valid
-     */
-    public function isValidWithResult( mixed $value ): bool {
-        return $this->validateWithResult( $value )
-            ->isValid()
-        ;
-    }
-
-    /**
      * Validates the type of a value.
      *
      * @param mixed $value The value to validate
@@ -125,14 +115,11 @@ readonly class FieldConfigDto {
      * @return bool|string True if valid, error message if invalid
      */
     private function validateType( mixed $value ): bool|string {
-        if ( null === $this->type ) {
-            return true;
-        }
 
         if ( $this->type->validate( $value ) ) {
             return true;
         }
 
-        return "Field '{$this->name}' must be of type {$this->type->value}.";
+        return \sprintf( "Field '%s' must be of type %s.", $this->name, $this->type->value );
     }
 }
