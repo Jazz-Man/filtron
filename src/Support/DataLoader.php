@@ -6,8 +6,12 @@ namespace Filtron\Support;
 
 use Exception;
 use Filtron\Collections\ErrorStack;
+use Filtron\Dto\DataObject;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Dto\ValidationError;
+use Filtron\Exceptions\DeserializationException;
+use Filtron\Serializer\ObjectDeserializer;
+use JetBrains\PhpStorm\Deprecated;
 
 /**
  * @TODO
@@ -16,6 +20,8 @@ use Filtron\Dto\ValidationError;
  */
 class DataLoader {
 
+    private array $data = [];
+
     /**
      * @var FieldConfigDto[]
      */
@@ -23,7 +29,7 @@ class DataLoader {
     private array $errors = []; // Maintains backward compatibility
     private ErrorStack $errorStack; // New structured error handling
 
-    public function __construct( private array $data = [] ) {
+    public function __construct( private readonly array $originalData = [] ) {
         $this->errorStack = new ErrorStack();
     }
 
@@ -55,6 +61,7 @@ class DataLoader {
      *
      * @return self For method chaining
      */
+    #[Deprecated( 'Not sure whether to use it' )]
     public function addData( mixed $object, string $entityKey = '__entity' ): self {
         // Process each field configuration for this object
         $result = [];
@@ -92,10 +99,28 @@ class DataLoader {
     }
 
     /**
+     * @return array<DataObject>
+     */
+    public function addTestData(): array {
+        $testResult = [];
+
+        foreach ( $this->originalData as $key => $value ) {
+            if ( ! \is_array( $value ) ) {
+                throw new DeserializationException( \sprintf( 'Cannot deserialize non-array value to stdClass. Got: %s', get_debug_type( $value ) ) );
+            }
+
+            $testResult[$key] = ObjectDeserializer::deserialize( data: $value, fieldConfigs: $this->fieldConfigs );
+        }
+
+        return $testResult;
+    }
+
+    /**
      * Validates all data against the configured field configurations.
      *
      * @return bool True if all data items are valid, false otherwise
      */
+    #[Deprecated( 'Not sure whether to use it' )]
     public function validate(): bool {
         return empty( $this->errors );
     }
@@ -105,6 +130,7 @@ class DataLoader {
      *
      * @return bool True if all data items are valid, false otherwise
      */
+    #[Deprecated( 'Not sure whether to use it' )]
     public function validateStructured(): bool {
         return ! $this->errorStack->hasErrors();
     }
