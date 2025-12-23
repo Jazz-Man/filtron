@@ -65,14 +65,12 @@ try {
 
     $loader = new DataLoader( originalData: $data, fieldCollection: $fieldConfigs );
     
-    $loader->addTestData();
-
     // Add all data objects to process
     //    foreach ( $data as $obj ) {
     //        $loader->addData( $obj );
     //    }
 
-    dump( $loader );
+    dump( $loader->getData() );
 
 } catch ( Exception $e ) {
 

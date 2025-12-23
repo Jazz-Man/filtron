@@ -22,7 +22,9 @@ class DataLoader {
 
     private array $data = [];
 
+    #[Deprecated( 'Not sure whether to use it' )]
     private array $errors = []; // Maintains backward compatibility
+    #[Deprecated( 'Not sure whether to use it' )]
     private ErrorStack $errorStack; // New structured error handling
 
     /**
@@ -83,7 +85,24 @@ class DataLoader {
         return $this;
     }
 
-    public function addTestData(): void {
+    /**
+     * Get the processed and validated data.
+     *
+     * @return array The processed data ready for use with Filtron
+     *
+     * @throws Exception
+     */
+    public function getData(): array {
+        $this->processData();
+
+        if ( empty( $this->data ) ) {
+            throw new Exception( 'No data processed' );
+        }
+
+        return $this->data;
+    }
+
+    private function processData(): void {
 
         foreach ( $this->originalData as $key => $object ) {
             if ( ! \is_array( $object ) ) {
@@ -101,7 +120,6 @@ class DataLoader {
 
                 if ( ! $validationResult->isValid() ) {
 
-
                     continue;
                 }
 
@@ -112,36 +130,5 @@ class DataLoader {
             $this->data[] = $dataObject;
 
         }
-    }
-    
-    /**
-     * Get the processed and validated data.
-     *
-     * @return array The processed data ready for use with Filtron
-     */
-    public function getData(): array {
-        return $this->data;
-    }
-
-    /**
-     * Get structured validation errors.
-     *
-     * @return ValidationError[] Array of ValidationError objects
-     */
-    public function getStructuredErrors(): array {
-        return $this->errorStack->getErrors();
-    }
-    
-    /**
-     * Clear all data and errors.
-     *
-     * @return self For method chaining
-     */
-    public function clear(): self {
-        $this->data = [];
-        $this->errors = [];
-        $this->errorStack->clear();
-
-        return $this;
     }
 }
