@@ -3,6 +3,7 @@
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\TypeEnum;
+use Filtron\FiltronNewMvp;
 use Filtron\Support\DataLoader;
 use Filtron\Support\TypeValidator;
 
@@ -14,6 +15,17 @@ $data = [
     ['id' => 2, 'name' => 'Jane Smith', 'age' => 28, 'email' => 'jane@example.com'],
     ['id' => 3, 'name' => 'Bob Johnson', 'age' => 42, 'email' => 'bob@example.com'],
     ['id' => 4, 'name' => 'Alice Brown', 'age' => null, 'email' => 'alice@example.com'], // nullable age
+    ['id' => 5, 'name' => 'Mike Anderson', 'age' => 33, 'email' => 'mike@example.com'],
+    ['id' => 6, 'name' => 'Sarah Davis', 'age' => 22, 'email' => 'sarah@example.com'],
+    ['id' => 7, 'name' => 'Emma Wilson', 'age' => 55, 'email' => 'emma@example.com'],
+    ['id' => 8, 'name' => 'Oliver Thompson', 'age' => 19, 'email' => 'oliver@example.com'],
+    ['id' => 9, 'name' => 'Isabella Martinez', 'age' => 48, 'email' => 'isabella@example.com'],
+    ['id' => 10, 'name' => 'Liam Clinton', 'age' => 15, 'email' => 'liam@example.com'],
+    ['id' => 11, 'name' => 'Olivia Taylor', 'age' => 38, 'email' => 'olivia@example.com'],
+    ['id' => 12, 'name' => 'Noah Thompson', 'age' => 25, 'email' => 'noah@example.com'],
+    ['id' => 13, 'name' => 'Mia Patel', 'age' => 12, 'email' => 'mia@example.com'],
+    ['id' => 14, 'name' => 'Ethan Lee', 'age' => 66, 'email' => 'ethan@example.com'],
+    ['id' => 15, 'name' => 'Sophia Sanchez', 'age' => 21, 'email' => 'sophia@example.com'],
 ];
 
 try {
@@ -57,21 +69,25 @@ try {
                 validatorCallback: static fn ( $value ) => null === $value || ( TypeValidator::isInt(
                     $value
                 ) && 0 <= $value ) ? true : 'Age must be an integer and non-negative',
-               
                 type: TypeEnum::Int
             ),
         )
     ;
 
     $loader = new DataLoader( originalData: $data, fieldCollection: $fieldConfigs );
-    
-    // Add all data objects to process
-    //    foreach ( $data as $obj ) {
-    //        $loader->addData( $obj );
-    //    }
 
-    dump( $loader->getData() );
+    $filtron = new FiltronNewMvp(
+        dataLoader: $loader,
+        fieldCollection: $fieldConfigs,
+        pageSize: 4
+    );
+
+    $result = $filtron->whereGreaterThan( 'id', 10 )->getPage( 1 );
+
+    dump( $result );
 
 } catch ( Exception $e ) {
+
+    dump( $e->getMessage() );
 
 }
