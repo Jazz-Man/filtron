@@ -9,38 +9,18 @@ use Countable;
 use Filtron\Dto\FieldConfigDto;
 use InvalidArgumentException;
 use IteratorAggregate;
-use JetBrains\PhpStorm\Deprecated;
 
 /**
  * Class FieldConfigCollection.
  *
  * Manages an array of FieldConfigDto objects.
  */
-#[Deprecated]
-class FieldConfigCollection implements Countable, IteratorAggregate {
+readonly class FieldConfigCollection implements Countable, IteratorAggregate {
 
     /**
      * @var array<FieldConfigDto> Array of field configurations
      */
-    private array $fieldConfigs = [];
-
-    /**
-     * Creates a new FieldConfigCollection with optional initial field configs.
-     *
-     * @param FieldConfigDto[] $fieldConfigs Initial field configurations
-     */
-    public function __construct( array $fieldConfigs = [] ) {
-
-        if ( ! empty( $fieldConfigs ) ) {
-            foreach ( $fieldConfigs as $fieldConfig ) {
-                if ( ! $fieldConfig instanceof FieldConfigDto ) {
-                    throw new InvalidArgumentException( 'All items must be instances of FieldConfigDto' );
-                }
-                $this->add( $fieldConfig );
-            }
-        }
-
-    }
+    private array $fieldConfigs;
 
     /**
      * Adds a FieldConfigDto to the collection.
@@ -57,60 +37,21 @@ class FieldConfigCollection implements Countable, IteratorAggregate {
 
         return $this;
     }
-
+    
     /**
-     * Gets a FieldConfigDto by name.
+     * @param string $name
      *
-     * @param string $name The name of the field configuration to retrieve
+     * @return FieldConfigDto
      *
-     * @return FieldConfigDto|null The field configuration if found, null otherwise
+     * @throws InvalidArgumentException
      */
-    public function get( string $name ): ?FieldConfigDto {
-        return $this->fieldConfigs[$name] ?? null;
-    }
+    public function get( string $name ): FieldConfigDto {
 
-    /**
-     * Gets all FieldConfigs in the collection.
-     *
-     * @return array<FieldConfigDto> Array of field configurations
-     */
-    public function all(): array {
-        return $this->fieldConfigs;
-    }
-
-    /**
-     * Removes a FieldConfigDto by name from the collection.
-     *
-     * @param string $name The name of the field configuration to remove
-     *
-     * @return bool True if the field configuration was removed, false if it didn't exist
-     */
-    public function remove( string $name ): bool {
-        if ( ! isset( $this->fieldConfigs[$name] ) ) {
-            return false;
+        if ( isset( $this->fieldConfigs[$name] ) ) {
+            throw new InvalidArgumentException( \sprintf( 'Field configuration with name "%s" does not exist', $name ) );
         }
 
-        unset( $this->fieldConfigs[$name] );
-
-        return true;
-    }
-
-    /**
-     * Checks if a FieldConfigDto with the given name exists in the collection.
-     *
-     * @param string $name The name of the field configuration to check for
-     *
-     * @return bool True if the field configuration exists, false otherwise
-     */
-    public function has( string $name ): bool {
-        return isset( $this->fieldConfigs[$name] );
-    }
-
-    /**
-     * Clears all FieldConfigs from the collection.
-     */
-    public function clear(): void {
-        $this->fieldConfigs = [];
+        return $this->fieldConfigs[$name];
     }
 
     /**
