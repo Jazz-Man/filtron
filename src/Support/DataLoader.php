@@ -6,11 +6,11 @@ namespace Filtron\Support;
 
 use Exception;
 use Filtron\Collections\ErrorStack;
+use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\DataObject;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Dto\ValidationError;
 use Filtron\Exceptions\DeserializationException;
-use Filtron\Serializer\ObjectDeserializer;
 use JetBrains\PhpStorm\Deprecated;
 
 /**
@@ -22,35 +22,19 @@ class DataLoader {
 
     private array $data = [];
 
-    /**
-     * @var FieldConfigDto[]
-     */
-    private array $fieldConfigs = [];
     private array $errors = []; // Maintains backward compatibility
     private ErrorStack $errorStack; // New structured error handling
 
-    public function __construct( private readonly array $originalData = [] ) {
-        $this->errorStack = new ErrorStack();
-    }
-
     /**
-     * Add a field configuration with a callable to extract/transform the field value.
-     *
-     * @param FieldConfigDto $fieldConfig The field configuration
-     *
-     * @return self For method chaining
-     *
      * @throws Exception
      */
-    public function addField( FieldConfigDto $fieldConfig ): self {
+    public function __construct( private readonly array $originalData, private readonly FieldConfigCollection $fieldCollection ) {
 
-        if ( isset( $this->fieldConfigs[$fieldConfig->name] ) ) {
-            throw new Exception( \sprintf( 'Field %s already exists.', $fieldConfig->name ) );
+        $this->errorStack = new ErrorStack();
+
+        if ( $fieldCollection->isEmpty() ) {
+            throw new Exception( 'Field collection is empty.' );
         }
-
-        $this->fieldConfigs[$fieldConfig->name] = $fieldConfig;
-
-        return $this;
     }
 
     /**
@@ -67,7 +51,8 @@ class DataLoader {
         $result = [];
         $objectErrors = [];
 
-        foreach ( $this->fieldConfigs as $fieldConfig ) {
+        /** @var FieldConfigDto $fieldConfig */
+        foreach ( $this->fieldCollection as $fieldConfig ) {
 
             // Call the callable with the object and field config to get the value
             $value = $fieldConfig->extract( $object );
@@ -98,43 +83,37 @@ class DataLoader {
         return $this;
     }
 
-    /**
-     * @return array<DataObject>
-     */
-    public function addTestData(): array {
-        $testResult = [];
+    public function addTestData(): void {
 
-        foreach ( $this->originalData as $key => $value ) {
-            if ( ! \is_array( $value ) ) {
-                throw new DeserializationException( \sprintf( 'Cannot deserialize non-array value to stdClass. Got: %s', get_debug_type( $value ) ) );
+        foreach ( $this->originalData as $key => $object ) {
+            if ( ! \is_array( $object ) ) {
+                throw new DeserializationException( \sprintf( 'Cannot deserialize non-array value to stdClass. Got: %s', get_debug_type( $object ) ) );
             }
 
-            $testResult[$key] = ObjectDeserializer::deserialize( data: $value, fieldConfigs: $this->fieldConfigs );
+            $dataObject = new DataObject( $object );
+
+            /** @var FieldConfigDto $fieldConfig */
+            foreach ( $this->fieldCollection as $fieldConfig ) {
+
+                $value = $fieldConfig->extract( $object );
+
+                $validationResult = $fieldConfig->validate( $value );
+
+                if ( ! $validationResult->isValid() ) {
+
+
+                    continue;
+                }
+
+                $dataObject->{$fieldConfig->name} = $value;
+
+            }
+
+            $this->data[] = $dataObject;
+
         }
-
-        return $testResult;
     }
-
-    /**
-     * Validates all data against the configured field configurations.
-     *
-     * @return bool True if all data items are valid, false otherwise
-     */
-    #[Deprecated( 'Not sure whether to use it' )]
-    public function validate(): bool {
-        return empty( $this->errors );
-    }
-
-    /**
-     * Validates all data using the new structured approach.
-     *
-     * @return bool True if all data items are valid, false otherwise
-     */
-    #[Deprecated( 'Not sure whether to use it' )]
-    public function validateStructured(): bool {
-        return ! $this->errorStack->hasErrors();
-    }
-
+    
     /**
      * Get the processed and validated data.
      *
@@ -152,16 +131,7 @@ class DataLoader {
     public function getStructuredErrors(): array {
         return $this->errorStack->getErrors();
     }
-
-    /**
-     * Get the first structured validation error if any exist.
-     *
-     * @return ValidationError|null The first ValidationError or null if no errors
-     */
-    public function getFirstStructuredError(): ?ValidationError {
-        return $this->errorStack->getFirstError();
-    }
-
+    
     /**
      * Clear all data and errors.
      *

@@ -1,5 +1,6 @@
 <?php
 
+use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\TypeEnum;
 use Filtron\Support\DataLoader;
@@ -15,59 +16,63 @@ $data = [
     ['id' => 4, 'name' => 'Alice Brown', 'age' => null, 'email' => 'alice@example.com'], // nullable age
 ];
 
-$loader = new DataLoader( $data );
-
-// Add field configurations with callables that extract data from objects
 try {
-    $loader->addField(
+
+    $fieldConfigs = new FieldConfigCollection();
+
+    $fieldConfigs->add(
         new FieldConfigDto(
             name: 'id',
             validatorCallback: static fn ( $value ) => TypeValidator::isInt( $value ) ? true : 'ID must be an integer',
-            required: true,
             type: TypeEnum::Int
-        ),
+        )
     )
-        ->addField(
+        ->add(
             new FieldConfigDto(
                 name: 'name',
                 validatorCallback: static fn (
                     $value
-                ) => TypeValidator::isString( $value ) && ! empty( trim( $value ) ) ? true : 'Name must be a string and cannot be empty',
-                required: true,
+                ) => TypeValidator::isString( $value ) && ! empty(
+                    trim(
+                        $value
+                    )
+                ) ? true : 'Name must be a string and cannot be empty',
                 type: TypeEnum::String
-            ),
+            )
         )
-        ->addField(
+        ->add(
             new FieldConfigDto(
                 name: 'email',
                 extractCallback: static fn ( $object ) => $object['email'] ?? null,
                 validatorCallback: static fn ( $value ) => TypeValidator::isEmail(
                     $value
                 ) ? true : 'Must be a valid email address',
-                required: true,
                 type: TypeEnum::String
             ),
         )
-        ->addField(
+        ->add(
             new FieldConfigDto(
                 name: 'age',
                 extractCallback: static fn ( $object ) => $object['age'] ?? null,
                 validatorCallback: static fn ( $value ) => null === $value || ( TypeValidator::isInt(
                     $value
                 ) && 0 <= $value ) ? true : 'Age must be an integer and non-negative',
-                required: false, // age can be null
-                isNullable: true,
+               
                 type: TypeEnum::Int
             ),
         )
     ;
 
-    // Add all data objects to process
-//    foreach ( $data as $obj ) {
-//        $loader->addData( $obj );
-//    }
+    $loader = new DataLoader( originalData: $data, fieldCollection: $fieldConfigs );
+    
+    $loader->addTestData();
 
-    dump( $loader->addTestData() );
+    // Add all data objects to process
+    //    foreach ( $data as $obj ) {
+    //        $loader->addData( $obj );
+    //    }
+
+    dump( $loader );
 
 } catch ( Exception $e ) {
 
