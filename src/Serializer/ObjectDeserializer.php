@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Filtron\Serializer;
 
+use Filtron\Dto\DataObject;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Exceptions\DeserializationException;
 use stdClass;
@@ -41,8 +42,8 @@ final class ObjectDeserializer extends DeserializerData {
          *
          * @throws DeserializationException
          */
-    public static function deserialize( array $data, array $fieldConfigs ): stdClass {
-        $object = new stdClass();
+    public static function deserialize( array $data, array $fieldConfigs ): DataObject {
+        $object = new DataObject( $data );
 
         foreach ( $fieldConfigs as $propertyName => $fieldConfig ) {
 
