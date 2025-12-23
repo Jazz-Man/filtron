@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Filtron\Support;
 
+use ArrayIterator;
 use Exception;
 use Filtron\Collections\ErrorStack;
 use Filtron\Collections\FieldConfigCollection;
@@ -19,7 +20,7 @@ use JetBrains\PhpStorm\Deprecated;
  * - and items count
  */
 class DataLoader {
-    
+
     /**
      * @var DataObject[]
      */
@@ -103,6 +104,13 @@ class DataLoader {
         }
 
         return $this->data;
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function getIterator(): ArrayIterator {
+        return new ArrayIterator( $this->getData() );
     }
 
     private function processData(): void {
