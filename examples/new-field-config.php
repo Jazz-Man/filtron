@@ -15,14 +15,13 @@ $data = [
     ['id' => 4, 'name' => 'Alice Brown', 'age' => null, 'email' => 'alice@example.com'], // nullable age
 ];
 
-$loader = new DataLoader();
+$loader = new DataLoader( $data );
 
 // Add field configurations with callables that extract data from objects
 try {
     $loader->addField(
         new FieldConfigDto(
             name: 'id',
-            extractCallback: static fn ( $object ) => $object['id'] ?? null,
             validatorCallback: static fn ( $value ) => TypeValidator::isInt( $value ) ? true : 'ID must be an integer',
             required: true,
             type: TypeEnum::Int
@@ -31,7 +30,6 @@ try {
         ->addField(
             new FieldConfigDto(
                 name: 'name',
-                extractCallback: static fn ( $object ) => $object['name'] ?? null,
                 validatorCallback: static fn (
                     $value
                 ) => TypeValidator::isString( $value ) && ! empty( trim( $value ) ) ? true : 'Name must be a string and cannot be empty',
@@ -54,7 +52,7 @@ try {
             new FieldConfigDto(
                 name: 'age',
                 extractCallback: static fn ( $object ) => $object['age'] ?? null,
-                validatorCallback: static fn ( $value ) => null === $value || (TypeValidator::isInt(
+                validatorCallback: static fn ( $value ) => null === $value || ( TypeValidator::isInt(
                     $value
                 ) && 0 <= $value ) ? true : 'Age must be an integer and non-negative',
                 required: false, // age can be null
@@ -65,11 +63,11 @@ try {
     ;
 
     // Add all data objects to process
-    foreach ( $data as $obj ) {
-        $loader->addData( $obj );
-    }
+//    foreach ( $data as $obj ) {
+//        $loader->addData( $obj );
+//    }
 
-    dump( $loader->getData() );
+    dump( $loader->addTestData() );
 
 } catch ( Exception $e ) {
 
