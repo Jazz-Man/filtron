@@ -6,8 +6,12 @@ namespace Filtron\Dto;
 
 use Closure;
 use Filtron\Enums\TypeEnum;
+use Filtron\Support\ValueExtractor;
+use InvalidArgumentException;
 
 final readonly class FieldConfigDto {
+
+    public string $field;
 
     private ?Closure $extractCallback;
 
@@ -19,29 +23,40 @@ final readonly class FieldConfigDto {
      */
     public function __construct(
         public string $name,
-        callable|Closure|null $extractCallback,
+        ?string $field = null,
+        callable|Closure|null $extractCallback = null,
         callable|Closure|null $validatorCallback = null,
+        public mixed $defaultValue = null,
         public bool $required = false,
         public bool $isNullable = false,
         public TypeEnum $type = TypeEnum::String,
+        private string $fieldDataSeparator = '.',
     ) {
 
-        if ( null !== $validatorCallback ) {
-
-            $this->validatorCallback = $validatorCallback instanceof Closure ? $validatorCallback : $validatorCallback( ... );
-
+        if ( '' === $this->name ) {
+            throw new InvalidArgumentException( 'Field name cannot be empty.' );
         }
 
-        if ( null !== $extractCallback ) {
-            $this->extractCallback = $extractCallback instanceof Closure ? $extractCallback : $extractCallback( ... );
+        $this->field = null !== $field ? $field : $this->name;
 
-        }
+        $this->validatorCallback = self::prepareClosure( $validatorCallback );
+
+        $this->extractCallback = self::prepareClosure( $extractCallback );
 
     }
 
-    public function extract( mixed $object ) {
+    public function extract( mixed $data ) {
 
-        return \call_user_func( $this->extractCallback, $object, $this );
+        if ( null !== $this->extractCallback && \is_callable( $this->extractCallback ) ) {
+            return \call_user_func( $this->extractCallback, $data, $this );
+        }
+
+        return ValueExtractor::get(
+            item: $data,
+            path: $this->field,
+            default: $this->defaultValue,
+            separator: $this->fieldDataSeparator,
+        );
     }
 
     /**
@@ -105,6 +120,14 @@ final readonly class FieldConfigDto {
         }
 
         return ValidationResult::failure( $errors );
+    }
+
+    private static function prepareClosure( callable|Closure|null $closure ): ?Closure {
+        if ( null === $closure ) {
+            return null;
+        }
+
+        return $closure instanceof Closure ? $closure : Closure::fromCallable( $closure );
     }
 
     /**
