@@ -290,19 +290,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
             queuedFilters: $this->queuedFilters
         );
     }
-
-    /**
-     * Get all items as array (materializes the iterator chain).
-     *
-     * @return array<int, mixed>
-     *
-     * @throws Exception
-     */
-    #[Deprecated( 'Not sure whether to use it' )]
-    public function toArray(): array {
-        return iterator_to_array( iterator: $this->getIterator(), preserve_keys: false );
-    }
-
+    
     /**
      * Execute callback for each item (side effects).
      *
