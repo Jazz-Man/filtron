@@ -66,7 +66,6 @@ trait WhereGroupTrait {
             dataLoader: $this->dataLoader,
             fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
-            queuedFilters: $this->queuedFilters,
         );
     }
 }
