@@ -9,6 +9,7 @@ use CallbackFilterIterator;
 use Exception;
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Constants\WhereInterface;
+use Filtron\Dto\QueuedFilterDto;
 use Filtron\Enums\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
 use Filtron\Support\DataLoader;
@@ -48,7 +49,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     /**
      * Private constructor - use static factory methods.
      *
-     * @param array<int, array{field: string, operator: ComparisonEnum, value: mixed}> $queuedFilters
+     * @param array<int, QueuedFilterDto> $queuedFilters
      */
     private function __construct(
         private ArrayIterator $originalData,
@@ -70,9 +71,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     public static function make(
         DataLoader $dataLoader,
         FieldConfigCollection $fieldCollection,
-        ?SortConfig $sortConfig = null,
         int $pageSize = 10,
-        array $queuedFilters = []
     ): self {
 
         $originalData = $dataLoader->getIterator();
@@ -82,9 +81,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
             filteredData: $originalData,
             dataLoader: $dataLoader,
             fieldCollection: $fieldCollection,
-            sortConfig: $sortConfig,
             pageSize: $pageSize,
-            queuedFilters: $queuedFilters
         );
     }
 
@@ -99,11 +96,12 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     public function where( string $field, ComparisonEnum $operator, mixed $value = null ): self {
         // Queue the filter instead of immediately applying it
         $queuedFilters = $this->queuedFilters;
-        $queuedFilters[] = [
-            'field' => $field,
-            'operator' => $operator,
-            'value' => $value,
-        ];
+
+        $queuedFilters[] = new QueuedFilterDto(
+            field: $field,
+            operator: $operator,
+            value: $value,
+        );
 
         return new self(
             originalData: $this->originalData,
@@ -190,22 +188,28 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     /**
      * Apply queued filters.
      *
-     * @param array<int, array{field: string, operator: ComparisonEnum, value: mixed}> $filters
+     * @param array<int, QueuedFilterDto> $filters
+     *
+     * @throws Exception
      */
     private function applyOptimizedFilters( Iterator $iterator, array $filters ): Iterator {
         // Apply filters
         $filteredIterator = $iterator;
 
         foreach ( $filters as $filter ) {
+            if ( ! $filter instanceof QueuedFilterDto ) {
+
+                throw new Exception( 'QueuedFilterDto is not supported' );
+            }
             $filteredIterator = new CallbackFilterIterator(
                 iterator: $filteredIterator,
                 callback: static function ( $item ) use ( $filter ) {
                     $fieldValue = ValueExtractor::get(
                         item: $item,
-                        path: $filter['field']
+                        path: $filter->field
                     );
 
-                    return $filter['operator']->compare( $fieldValue, $filter['value'] );
+                    return $filter->operator->compare( $fieldValue, $filter->value );
                 }
             );
         }
