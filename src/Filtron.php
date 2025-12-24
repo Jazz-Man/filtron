@@ -4,12 +4,15 @@ declare( strict_types=1 );
 
 namespace Filtron;
 
+use ArrayIterator;
 use CallbackFilterIterator;
 use Closure;
 use Exception;
+use Filtron\Collections\FieldConfigCollection;
 use Filtron\Constants\WhereInterface;
 use Filtron\Enums\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
+use Filtron\Support\DataLoader;
 use Filtron\Support\ResolveIterator;
 use Filtron\Support\SortConfig;
 use Filtron\Support\ValueExtractor;
@@ -18,6 +21,7 @@ use Filtron\Traits\WhereTrait;
 use Generator;
 use Iterator;
 use IteratorAggregate;
+use JetBrains\PhpStorm\Deprecated;
 use JetBrains\PhpStorm\ExpectedValues;
 use LimitIterator;
 use Traversable;
@@ -42,6 +46,9 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     use WhereGroupTrait;
     use WhereTrait;
 
+    #[Deprecated]
+    private Closure|iterable $source;
+
     /**
      * Private constructor - use static factory methods.
      *
@@ -49,28 +56,43 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
      * @param array<int, array{field: string, operator: ComparisonEnum, value: mixed}> $queuedFilters
      */
     private function __construct(
-        private Closure|iterable $source,
+        Closure|iterable $source,
+        private ArrayIterator $originalData,
+        private ArrayIterator $filteredData,
+        private DataLoader $dataLoader,
+        private FieldConfigCollection $fieldCollection,
         private ?SortConfig $sortConfig = null,
+        private int $pageSize = 10,
         private array $queuedFilters = []
-    ) {}
+    ) {
+        $this->source = $source;
+    }
 
     /**
      * Create Filtron from array or iterable.
      *
-     * @param iterable<mixed> $data
+     * @throws Exception
      */
-    public static function make( iterable $data ): self {
-        return new self( $data );
-    }
+    public static function make(
+        DataLoader $dataLoader,
+        FieldConfigCollection $fieldCollection,
+        ?SortConfig $sortConfig = null,
+        int $pageSize = 10,
+        array $queuedFilters = []
+    ): self {
 
-    /**
-     * Create Filtron from a generator factory (Closure)
-     * This enables rewindable generators.
-     *
-     * @param Closure $factory Closure that returns Generator|iterable
-     */
-    public static function lazy( Closure $factory ): self {
-        return new self( $factory );
+        $originalData = $dataLoader->getIterator();
+
+        return new self(
+            source: [],
+            originalData: $originalData,
+            filteredData: $originalData,
+            dataLoader: $dataLoader,
+            fieldCollection: $fieldCollection,
+            sortConfig: $sortConfig,
+            pageSize: $pageSize,
+            queuedFilters: $queuedFilters
+        );
     }
 
     /**
@@ -91,7 +113,11 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
         ];
 
         return new self(
-            source: $this->source,
+            source: [],
+            originalData: $this->originalData,
+            filteredData: $this->filteredData,
+            dataLoader: $this->dataLoader,
+            fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
             queuedFilters: $queuedFilters
         );
@@ -109,6 +135,10 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
 
         return new self(
             source: $newSource,
+            originalData: $this->originalData,
+            filteredData: $this->filteredData,
+            dataLoader: $this->dataLoader,
+            fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
             queuedFilters: $this->queuedFilters
         );
@@ -121,10 +151,15 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
      *
      * @throws Exception
      */
+    #[Deprecated]
     public function map( callable $callback ): self {
 
         return new self(
             source: ResolveIterator::mapIterator( $callback, $this->source ),
+            originalData: $this->originalData,
+            filteredData: $this->filteredData,
+            dataLoader: $this->dataLoader,
+            fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
             queuedFilters: $this->queuedFilters
         );
@@ -154,6 +189,10 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
 
         return new self(
             source: $newSource,
+            originalData: $this->originalData,
+            filteredData: $this->filteredData,
+            dataLoader: $this->dataLoader,
+            fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
             queuedFilters: $this->queuedFilters
         );
@@ -192,6 +231,10 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
 
         return new self(
             source: $newSource,
+            originalData: $this->originalData,
+            filteredData: $this->filteredData,
+            dataLoader: $this->dataLoader,
+            fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
             queuedFilters: $this->queuedFilters
         );
@@ -204,6 +247,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
      *
      * @throws Exception
      */
+    #[Deprecated]
     public function select( string ...$fields ): self {
         return $this->map( static function ( $item ) use ( $fields ) {
             $result = [];
@@ -232,6 +276,10 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
 
         return new self(
             source: $newSource,
+            originalData: $this->originalData,
+            filteredData: $this->filteredData,
+            dataLoader: $this->dataLoader,
+            fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
             queuedFilters: $this->queuedFilters
         );
@@ -251,6 +299,10 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
 
         return new self(
             source: $newSource,
+            originalData: $this->originalData,
+            filteredData: $this->filteredData,
+            dataLoader: $this->dataLoader,
+            fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
             queuedFilters: $this->queuedFilters
         );
@@ -282,6 +334,10 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
 
         return new self(
             source: $this->source,
+            originalData: $this->originalData,
+            filteredData: $this->filteredData,
+            dataLoader: $this->dataLoader,
+            fieldCollection: $this->fieldCollection,
             sortConfig: new SortConfig(
                 field: $field,
                 direction: $direction
