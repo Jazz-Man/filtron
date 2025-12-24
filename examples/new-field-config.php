@@ -86,7 +86,7 @@ try {
     );
     
 
-    dump( $filtron );
+    dump( iterator_to_array($filtron->getIterator()) );
 
     //    $filtron = new FiltronNewMvp(
     //        originalData: $loader->getIterator(),
