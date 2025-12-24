@@ -10,7 +10,6 @@ use Exception;
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Constants\WhereInterface;
 use Filtron\Dto\DataObject;
-use Filtron\Dto\QueuedFilterDto;
 use Filtron\Enums\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
 use Filtron\NewMvp\FilteredResult;
@@ -49,13 +48,6 @@ final class Filtron implements WhereInterface {
     use WhereTrait;
 
     private int $totalPages;
-
-    /**
-     * @var QueuedFilterDto[]
-     *
-     * @deprecated
-     */
-    private array $queuedFilters;
 
     /**
      * Private constructor - use static factory methods.
