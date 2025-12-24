@@ -7,16 +7,21 @@ namespace Filtron\Support;
 use ArrayIterator;
 use Exception;
 use Filtron\Collections\FieldConfigCollection;
+use Filtron\Constants\ResolveIteratorInterface;
 use Filtron\Dto\DataObject;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Exceptions\DeserializationException;
+use Filtron\Traits\ResolveIteratorTrait;
+use Generator;
 
 /**
  * @TODO
  * - add pagination
  * - and items count
  */
-final class DataLoader {
+final class DataLoader implements ResolveIteratorInterface {
+
+    use ResolveIteratorTrait;
 
     /**
      * @var DataObject[]
@@ -58,6 +63,34 @@ final class DataLoader {
      */
     public function getIterator(): ArrayIterator {
         return new ArrayIterator( $this->getData() );
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function processDataNewIterator(): Generator {
+
+        yield from $this->mapIterator( function ( mixed $object ) {
+            $dataObject = new DataObject( $object );
+
+            /** @var FieldConfigDto $fieldConfig */
+            foreach ( $this->fieldCollection as $fieldConfig ) {
+
+                $value = $fieldConfig->extract( $object );
+
+                $validationResult = $fieldConfig->validate( $value );
+
+                if ( ! $validationResult->isValid() ) {
+
+                    continue;
+                }
+
+                $dataObject->{$fieldConfig->name} = $value;
+
+            }
+
+            return $dataObject;
+        }, $this->originalData );
     }
 
     private function processData(): void {
