@@ -54,10 +54,10 @@ final class Filtron implements WhereInterface {
      */
     private function __construct(
         private readonly ArrayIterator $originalData,
-        private ArrayIterator $filteredData,
+        private readonly ArrayIterator $filteredData,
         private readonly DataLoader $dataLoader,
         private readonly FieldConfigCollection $fieldCollection,
-        private ?SortConfig $sortConfig = null,
+        private readonly ?SortConfig $sortConfig = null,
         private readonly int $pageSize = 10,
     ) {
         $this->updateTotalPages();
