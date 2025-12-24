@@ -4,6 +4,7 @@ use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\DataObject;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\TypeEnum;
+use Filtron\Filtron;
 use Filtron\FiltronNewMvp;
 use Filtron\Support\DataLoader;
 use Filtron\Support\TypeValidator;
@@ -77,11 +78,15 @@ try {
 
     $loader = new DataLoader( source: $data, fieldCollection: $fieldConfigs );
 
-//    $loader->processDataNewIterator();
-    
+
+    $filtron = Filtron::make(
+        dataLoader: $loader,
+        fieldCollection: $fieldConfigs,
+        pageSize: 5
+    );
     
 
-    dump( $loader->getIterator() );
+    dump( $filtron );
 
     //    $filtron = new FiltronNewMvp(
     //        originalData: $loader->getIterator(),
