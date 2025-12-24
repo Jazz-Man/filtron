@@ -357,18 +357,5 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
 
         yield from $items;
     }
-
-    /**
-     * Recursive flatten helper.
-     */
-    #[Deprecated]
-    private function flattenGenerator( iterable $items, int $depth ): Generator {
-        foreach ( $items as $item ) {
-            if ( is_iterable( $item ) && 0 < $depth ) {
-                yield from $this->flattenGenerator( items: $item, depth: $depth - 1 );
-            } else {
-                yield $item;
-            }
-        }
-    }
+    
 }
