@@ -125,6 +125,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     /**
      * Filter using custom callback.
      */
+    #[Deprecated]
     public function whereCallback( callable $callback ): self {
         $newSource = static fn () => new CallbackFilterIterator(
             iterator: ResolveIterator::resolveIterator( source: $this->filteredData ),
