@@ -439,16 +439,6 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     }
 
     /**
-     * Get results as JSON string.
-     *
-     * @throws Exception
-     */
-    #[Deprecated( 'This is no longer necessary.' )]
-    public function toJson( int $flags = 0 ): string {
-        return json_encode( value: $this->toArray(), flags: $flags );
-    }
-
-    /**
      * Count filtered results.
      *
      * @throws Exception
