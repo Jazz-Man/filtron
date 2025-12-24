@@ -186,14 +186,6 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
             queuedFilters: $this->queuedFilters
         );
     }
-
-    /**
-     * Alias for skip() - Laravel-like.
-     */
-    #[Deprecated]
-    public function offset( int $count ): self {
-        return $this->skip( $count );
-    }
     
     /**
      * Sort results by field
