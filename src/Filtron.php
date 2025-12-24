@@ -59,8 +59,6 @@ final class Filtron implements WhereInterface {
 
     /**
      * Private constructor - use static factory methods.
-     *
-     * @param array<int, QueuedFilterDto> $queuedFilters
      */
     private function __construct(
         private readonly ArrayIterator $originalData,
@@ -69,9 +67,7 @@ final class Filtron implements WhereInterface {
         private readonly FieldConfigCollection $fieldCollection,
         private ?SortConfig $sortConfig = null,
         private readonly int $pageSize = 10,
-        array $queuedFilters = [],
     ) {
-        $this->queuedFilters = $queuedFilters;
         $this->updateTotalPages();
     }
 
@@ -151,39 +147,6 @@ final class Filtron implements WhereInterface {
             ),
         );
     }
-    
-    /**
-     * Get iterator for foreach support
-     * This is where the magic happens - SPL chain + generators execute here.
-     * Applies queued filters to the data.
-     *
-     * @return Traversable<int, mixed>
-     *
-     * @throws Exception
-     */
-    #[Deprecated]
-    private function getIterator(): Traversable {
-
-        $iterator = ResolveIterator::resolveIterator( $this->filteredData );
-
-        // Apply queued filters in optimized order (regular before external)
-        if ( ! empty( $this->queuedFilters ) ) {
-            $iterator = $this->applyOptimizedFilters(
-                iterator: $iterator,
-                filters: $this->queuedFilters
-            );
-        }
-
-        // If sorting required, must materialize
-        if ( null !== $this->sortConfig ) {
-            yield from $this->applySorting( $iterator );
-
-            return;
-        }
-
-        // Otherwise, lazy evaluation through SPL chain
-        yield from $iterator;
-    }
 
     /**
      * @throws Exception
@@ -227,42 +190,34 @@ final class Filtron implements WhereInterface {
         );
     }
 
-    private function updateTotalPages(): void {
-        $this->totalPages = (int) max( 1, ceil( $this->filteredData->count() / $this->pageSize ) );
-
-    }
-
     /**
-     * Apply queued filters.
+     * Get iterator for foreach support
+     * This is where the magic happens - SPL chain + generators execute here.
+     * Applies queued filters to the data.
      *
-     * @param array<int, QueuedFilterDto> $filters
+     * @return Traversable<int, mixed>
      *
      * @throws Exception
      */
     #[Deprecated]
-    private function applyOptimizedFilters( Iterator $iterator, array $filters ): Iterator {
-        // Apply filters
-        $filteredIterator = $iterator;
+    public function getIterator(): Traversable {
 
-        foreach ( $filters as $filter ) {
-            if ( ! $filter instanceof QueuedFilterDto ) {
+        $iterator = ResolveIterator::resolveIterator( $this->filteredData );
 
-                throw new Exception( 'QueuedFilterDto is not supported' );
-            }
-            $filteredIterator = new CallbackFilterIterator(
-                iterator: $filteredIterator,
-                callback: static function ( $item ) use ( $filter ) {
-                    $fieldValue = ValueExtractor::get(
-                        item: $item,
-                        path: $filter->field
-                    );
+        // If sorting required, must materialize
+        if ( null !== $this->sortConfig ) {
+            yield from $this->applySorting( $iterator );
 
-                    return $filter->operator->compare( $fieldValue, $filter->value );
-                }
-            );
+            return;
         }
 
-        return $filteredIterator;
+        // Otherwise, lazy evaluation through SPL chain
+        yield from $iterator;
+    }
+
+    private function updateTotalPages(): void {
+        $this->totalPages = (int) max( 1, ceil( $this->filteredData->count() / $this->pageSize ) );
+
     }
 
     /**
