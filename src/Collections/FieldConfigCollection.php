@@ -6,10 +6,10 @@ namespace Filtron\Collections;
 
 use Countable;
 use Exception;
-use Filtron\Constants\ResolveIteratorInterface;
 use Filtron\Dto\FieldConfigDto;
-use Filtron\Traits\ResolveIteratorTrait;
+use Filtron\Support\ResolveIterator;
 use InvalidArgumentException;
+use IteratorAggregate;
 use Traversable;
 
 /**
@@ -17,9 +17,7 @@ use Traversable;
  *
  * Manages an array of FieldConfigDto objects.
  */
-final class FieldConfigCollection implements Countable, ResolveIteratorInterface {
-
-    use ResolveIteratorTrait;
+final class FieldConfigCollection implements Countable, IteratorAggregate {
 
     /**
      * @var array<FieldConfigDto> Array of field configurations
@@ -85,6 +83,6 @@ final class FieldConfigCollection implements Countable, ResolveIteratorInterface
      */
     public function getIterator(): Traversable {
 
-        yield from $this->resolveIterator( $this->fieldConfigs );
+        yield from ResolveIterator::resolveIterator( $this->fieldConfigs );
     }
 }

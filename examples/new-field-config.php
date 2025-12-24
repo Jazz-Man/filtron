@@ -1,6 +1,7 @@
 <?php
 
 use Filtron\Collections\FieldConfigCollection;
+use Filtron\Dto\DataObject;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\TypeEnum;
 use Filtron\FiltronNewMvp;
@@ -74,11 +75,13 @@ try {
         )
     ;
 
-    $loader = new DataLoader( originalData: $data, fieldCollection: $fieldConfigs );
+    $loader = new DataLoader( source: $data, fieldCollection: $fieldConfigs );
 
-    $res = $loader->processDataNewIterator();
+//    $loader->processDataNewIterator();
+    
+    
 
-    dump( iterator_to_array( $res ) );
+    dump( $loader->getIterator() );
 
     //    $filtron = new FiltronNewMvp(
     //        originalData: $loader->getIterator(),

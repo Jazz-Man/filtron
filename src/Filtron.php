@@ -7,17 +7,17 @@ namespace Filtron;
 use CallbackFilterIterator;
 use Closure;
 use Exception;
-use Filtron\Constants\ResolveIteratorInterface;
 use Filtron\Constants\WhereInterface;
 use Filtron\Enums\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
+use Filtron\Support\ResolveIterator;
 use Filtron\Support\SortConfig;
 use Filtron\Support\ValueExtractor;
-use Filtron\Traits\ResolveIteratorTrait;
 use Filtron\Traits\WhereGroupTrait;
 use Filtron\Traits\WhereTrait;
 use Generator;
 use Iterator;
+use IteratorAggregate;
 use JetBrains\PhpStorm\ExpectedValues;
 use LimitIterator;
 use Traversable;
@@ -37,9 +37,8 @@ use Traversable;
  * - add pagination
  * - and items count
  */
-final readonly class Filtron implements ResolveIteratorInterface, WhereInterface {
+final readonly class Filtron implements IteratorAggregate, WhereInterface {
 
-    use ResolveIteratorTrait;
     use WhereGroupTrait;
     use WhereTrait;
 
@@ -103,8 +102,8 @@ final readonly class Filtron implements ResolveIteratorInterface, WhereInterface
      */
     public function whereCallback( callable $callback ): self {
         $currentSource = $this->source;
-        $newSource = fn () => new CallbackFilterIterator(
-            iterator: $this->resolveIterator( source: $currentSource ),
+        $newSource = static fn () => new CallbackFilterIterator(
+            iterator: ResolveIterator::resolveIterator( source: $currentSource ),
             callback: $callback
         );
 
@@ -125,7 +124,7 @@ final readonly class Filtron implements ResolveIteratorInterface, WhereInterface
     public function map( callable $callback ): self {
 
         return new self(
-            source: $this->mapIterator( $callback, $this->source ),
+            source: ResolveIterator::mapIterator( $callback, $this->source ),
             sortConfig: $this->sortConfig,
             queuedFilters: $this->queuedFilters
         );
@@ -141,8 +140,8 @@ final readonly class Filtron implements ResolveIteratorInterface, WhereInterface
      */
     public function flatMap( callable $callback ): self {
         $currentSource = $this->source;
-        $newSource = function () use ( $currentSource, $callback ): Generator {
-            foreach ( $this->resolveIterator( source: $currentSource ) as $key => $value ) {
+        $newSource = static function () use ( $currentSource, $callback ): Generator {
+            foreach ( ResolveIterator::resolveIterator( source: $currentSource ) as $key => $value ) {
                 $result = $callback( $value, $key );
 
                 if ( is_iterable( $result ) ) {
@@ -165,6 +164,8 @@ final readonly class Filtron implements ResolveIteratorInterface, WhereInterface
      *
      * Example: Extract all image URLs
      * ->pluck('content.image.filename')
+     *
+     * @throws Exception
      */
     public function pluck( string $field ): self {
         return $this->map( callback: static fn ( $item ) => ValueExtractor::get(
@@ -184,7 +185,7 @@ final readonly class Filtron implements ResolveIteratorInterface, WhereInterface
         $currentSource = $this->source;
         $newSource = function () use ( $currentSource, $depth ): Generator {
             yield from $this->flattenGenerator(
-                items: $this->resolveIterator( source: $currentSource ),
+                items: ResolveIterator::resolveIterator( source: $currentSource ),
                 depth: $depth
             );
         };
@@ -200,6 +201,8 @@ final readonly class Filtron implements ResolveIteratorInterface, WhereInterface
      * Select specific fields from each item (like SQL SELECT).
      *
      * Example: ->select('id', 'name', 'content.image.filename')
+     *
+     * @throws Exception
      */
     public function select( string ...$fields ): self {
         return $this->map( static function ( $item ) use ( $fields ) {
@@ -222,8 +225,8 @@ final readonly class Filtron implements ResolveIteratorInterface, WhereInterface
      */
     public function skip( int $count ): self {
         $currentSource = $this->source;
-        $newSource = fn () => new LimitIterator(
-            iterator: $this->resolveIterator( source: $currentSource ),
+        $newSource = static fn () => new LimitIterator(
+            iterator: ResolveIterator::resolveIterator( source: $currentSource ),
             offset: max( 0, $count )
         );
 
@@ -240,8 +243,8 @@ final readonly class Filtron implements ResolveIteratorInterface, WhereInterface
      */
     public function take( int $count ): self {
         $currentSource = $this->source;
-        $newSource = fn () => new LimitIterator(
-            iterator: $this->resolveIterator( $currentSource ),
+        $newSource = static fn () => new LimitIterator(
+            iterator: ResolveIterator::resolveIterator( $currentSource ),
             offset: 0,
             limit: max( 0, $count )
         );
@@ -310,7 +313,7 @@ final readonly class Filtron implements ResolveIteratorInterface, WhereInterface
      * @throws Exception
      */
     public function getIterator(): Traversable {
-        $iterator = $this->resolveIterator( $this->source );
+        $iterator = ResolveIterator::resolveIterator( $this->source );
 
         // Apply queued filters in optimized order (regular before external)
         if ( ! empty( $this->queuedFilters ) ) {
