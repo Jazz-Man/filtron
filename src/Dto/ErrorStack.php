@@ -4,9 +4,12 @@ declare( strict_types=1 );
 
 namespace Filtron\Dto;
 
+use JetBrains\PhpStorm\Deprecated;
+
 /**
  * A collection for managing validation errors.
  */
+#[Deprecated( 'Not sure whether to use it' )]
 class ErrorStack {
 
     /**
