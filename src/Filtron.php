@@ -119,16 +119,13 @@ final readonly class Filtron implements ResolveIteratorInterface, WhereInterface
      * Transform each item using callback.
      *
      * Example: ->map(fn($item) => ['id' => $item['id'], 'name' => $item['name']])
+     *
+     * @throws Exception
      */
     public function map( callable $callback ): self {
-        $newSource = function () use ( $callback ): Generator {
-            foreach ( $this->resolveIterator( source: $this->source ) as $key => $value ) {
-                yield $key => $callback( $value, $key );
-            }
-        };
 
         return new self(
-            source: $newSource,
+            source: $this->mapIterator( $callback, $this->source ),
             sortConfig: $this->sortConfig,
             queuedFilters: $this->queuedFilters
         );
