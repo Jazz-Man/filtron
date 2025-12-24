@@ -6,7 +6,6 @@ namespace Filtron;
 
 use ArrayIterator;
 use CallbackFilterIterator;
-use Closure;
 use Exception;
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Constants\WhereInterface;
@@ -21,9 +20,7 @@ use Filtron\Traits\WhereTrait;
 use Generator;
 use Iterator;
 use IteratorAggregate;
-use JetBrains\PhpStorm\Deprecated;
 use JetBrains\PhpStorm\ExpectedValues;
-use LimitIterator;
 use Traversable;
 
 /**
@@ -47,18 +44,11 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     use WhereTrait;
 
     private int $totalPages;
-    
+
     /**
      * Private constructor - use static factory methods.
      *
-     * @param ArrayIterator $originalData
-     * @param ArrayIterator $filteredData
-     * @param DataLoader $dataLoader
-     * @param FieldConfigCollection $fieldCollection
-     * @param SortConfig|null $sortConfig
-     * @param int $pageSize
      * @param array<int, array{field: string, operator: ComparisonEnum, value: mixed}> $queuedFilters
-     * @param Closure|iterable|null $source Data source - Closure for rewindable generators, or iterable
      */
     private function __construct(
         private ArrayIterator $originalData,
@@ -68,7 +58,6 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
         private ?SortConfig $sortConfig = null,
         private int $pageSize = 10,
         private array $queuedFilters = [],
-        private Closure|iterable|null $source = null,
     ) {
         $this->updateTotalPages();
     }
@@ -95,8 +84,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
             fieldCollection: $fieldCollection,
             sortConfig: $sortConfig,
             pageSize: $pageSize,
-            queuedFilters: $queuedFilters,
-            source: []
+            queuedFilters: $queuedFilters
         );
     }
 
@@ -124,10 +112,9 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
             fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
             queuedFilters: $queuedFilters,
-            source: []
         );
     }
-    
+
     /**
      * Sort results by field
      * NOTE: Sorting requires materialization.
@@ -148,7 +135,6 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
                 direction: $direction
             ),
             queuedFilters: $this->queuedFilters,
-            source: []
         );
     }
 
