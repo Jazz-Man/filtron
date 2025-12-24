@@ -48,7 +48,9 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
 
     #[Deprecated]
     private Closure|iterable $source;
-
+    private int $totalPages;
+    
+    
     /**
      * Private constructor - use static factory methods.
      *
@@ -66,6 +68,12 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
         private array $queuedFilters = []
     ) {
         $this->source = $source;
+        $this->updateTotalPages();
+    }
+    
+    private function updateTotalPages(): void {
+        $this->totalPages = (int) max( 1, ceil( $this->filteredData->count() / $this->pageSize ) );
+        
     }
 
     /**
