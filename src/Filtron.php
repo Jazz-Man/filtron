@@ -12,9 +12,11 @@ use Filtron\Constants\WhereInterface;
 use Filtron\Dto\QueuedFilterDto;
 use Filtron\Enums\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
+use Filtron\NewMvp\FilteredResult;
 use Filtron\Support\DataLoader;
 use Filtron\Support\ResolveIterator;
 use Filtron\Support\SortConfig;
+use Filtron\Support\TypeValidator;
 use Filtron\Support\ValueExtractor;
 use Filtron\Traits\WhereGroupTrait;
 use Filtron\Traits\WhereTrait;
@@ -22,6 +24,7 @@ use Generator;
 use Iterator;
 use IteratorAggregate;
 use JetBrains\PhpStorm\ExpectedValues;
+use LimitIterator;
 use Traversable;
 
 /**
@@ -39,7 +42,7 @@ use Traversable;
  * - add pagination
  * - and items count
  */
-final readonly class Filtron implements IteratorAggregate, WhereInterface {
+final class Filtron implements IteratorAggregate, WhereInterface {
 
     use WhereGroupTrait;
     use WhereTrait;
@@ -52,12 +55,12 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
      * @param array<int, QueuedFilterDto> $queuedFilters
      */
     private function __construct(
-        private ArrayIterator $originalData,
+        private readonly ArrayIterator $originalData,
         private ArrayIterator $filteredData,
-        private DataLoader $dataLoader,
-        private FieldConfigCollection $fieldCollection,
+        private readonly DataLoader $dataLoader,
+        private readonly FieldConfigCollection $fieldCollection,
         private ?SortConfig $sortConfig = null,
-        private int $pageSize = 10,
+        private readonly int $pageSize = 10,
         private array $queuedFilters = [],
     ) {
         $this->updateTotalPages();
@@ -94,11 +97,13 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
      * @throws QueryException
      */
     public function where( string $field, ComparisonEnum $operator, mixed $value = null ): self {
+
         // Queue the filter instead of immediately applying it
         $queuedFilters = $this->queuedFilters;
 
         $queuedFilters[] = new QueuedFilterDto(
             field: $field,
+            fieldConfig: $this->fieldCollection->get( $field ),
             operator: $operator,
             value: $value,
         );
@@ -159,6 +164,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
      * @throws Exception
      */
     public function getIterator(): Traversable {
+
         $iterator = ResolveIterator::resolveIterator( $this->filteredData );
 
         // Apply queued filters in optimized order (regular before external)
@@ -178,6 +184,48 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
 
         // Otherwise, lazy evaluation through SPL chain
         yield from $iterator;
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function getPage( int $page ): FilteredResult {
+        if ( ! TypeValidator::between( $page, 1, $this->totalPages ) ) {
+
+            throw new Exception( \sprintf( 'Page must be between 1 and %d', $this->totalPages ) );
+        }
+
+        $currentPage = (int) max( 1, min( $page, $this->totalPages ) );
+
+        $offset = ( $currentPage - 1 ) * $this->pageSize;
+
+        $data = new ArrayIterator();
+
+        $limit = new LimitIterator(
+            iterator: $this->filteredData,
+            offset: $offset,
+            limit: $this->pageSize
+        );
+
+        foreach ( $limit as $item ) {
+            $data->append( $item );
+        }
+
+        return new FilteredResult(
+            currentPage: $currentPage,
+            totalPages: $this->totalPages,
+            totalItems: $this->filteredData->count(),
+            pageSize: $this->pageSize,
+            offset: $offset,
+            hasPrevious: 1 < $currentPage,
+            hasNext: $currentPage < $this->totalPages,
+            previousPage: 1 < $currentPage ? $currentPage - 1 : null,
+            nextPage: $currentPage < $this->totalPages ? $currentPage + 1 : null,
+            itemsOnPage: $data->count(),
+            fromItem: $offset + 1,
+            toItem: min( $offset + $this->pageSize, $this->filteredData->count() ),
+            data: (array) $data
+        );
     }
 
     private function updateTotalPages(): void {
