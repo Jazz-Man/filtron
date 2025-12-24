@@ -151,21 +151,7 @@ final class Filtron implements WhereInterface {
             ),
         );
     }
-
-    /**
-     * Execute callback for each item (side effects).
-     *
-     * @throws Exception
-     */
-    #[Deprecated]
-    public function each( callable $callback ): self {
-        foreach ( $this->getIterator() as $key => $value ) {
-            $callback( $value, $key );
-        }
-
-        return $this;
-    }
-
+    
     /**
      * Get iterator for foreach support
      * This is where the magic happens - SPL chain + generators execute here.
