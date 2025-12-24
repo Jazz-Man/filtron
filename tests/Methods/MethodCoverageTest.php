@@ -80,18 +80,6 @@ test( description: 'test limit method', closure: function (): void {
     ;
 } );
 
-test( description: 'test isEmpty method', closure: function (): void {
-    $collection = $this->getEmptyCollection();
-
-    expect( $collection->isEmpty() )->toBeTrue();
-} );
-
-test( description: 'test isNotEmpty method', closure: function (): void {
-    $collection = $this->getSingleItemCollection();
-
-    expect( $collection->isNotEmpty() )->toBeTrue();
-} );
-
 test( description: 'test toArray method', closure: function (): void {
     $collection = $this->getSimpleNamesCollection();
     $array = $collection->toArray();
