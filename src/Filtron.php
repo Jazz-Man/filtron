@@ -13,7 +13,6 @@ use Filtron\Enums\ComparisonEnum;
 use Filtron\Enums\GroupRelationEnum;
 use Filtron\Exceptions\DeserializationException;
 use Filtron\Exceptions\InvalidArgument;
-use Filtron\Exceptions\InvalidJsonException;
 use Filtron\Exceptions\QueryException;
 use Filtron\Serializer\JsonDeserializer;
 use Filtron\Serializer\ObjectDeserializer;
@@ -27,7 +26,6 @@ use IteratorAggregate;
 use IteratorIterator;
 use JetBrains\PhpStorm\Deprecated;
 use JetBrains\PhpStorm\ExpectedValues;
-use JsonException;
 use LimitIterator;
 use ReflectionException;
 use Traversable;
@@ -80,26 +78,6 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
      */
     public static function lazy( Closure $factory ): self {
         return new self( $factory );
-    }
-
-    /**
-     * Create Filtron from JSON string.
-     *
-     * @throws InvalidJsonException
-     */
-    #[Deprecated( 'This is no longer necessary.' )]
-    public static function fromJson( string $json ): self {
-        try {
-            $decoded = json_decode( json: $json, associative: true, flags: JSON_THROW_ON_ERROR );
-        } catch ( JsonException $e ) {
-            throw InvalidJsonException::fromError( $e->getMessage() );
-        }
-
-        if ( ! \is_array( $decoded ) ) {
-            throw InvalidJsonException::fromError( 'JSON must decode to an array or object' );
-        }
-
-        return new self( $decoded );
     }
 
     /**
