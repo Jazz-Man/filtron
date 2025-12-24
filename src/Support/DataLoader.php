@@ -6,12 +6,10 @@ namespace Filtron\Support;
 
 use ArrayIterator;
 use Exception;
-use Filtron\Collections\ErrorStack;
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\DataObject;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Exceptions\DeserializationException;
-use JetBrains\PhpStorm\Deprecated;
 
 /**
  * @TODO
@@ -25,16 +23,10 @@ class DataLoader {
      */
     private array $data = [];
 
-    // Maintains backward compatibility
-    #[Deprecated( 'Not sure whether to use it' )]
-    private ErrorStack $errorStack; // New structured error handling
-
     /**
      * @throws Exception
      */
     public function __construct( private readonly array $originalData, private readonly FieldConfigCollection $fieldCollection ) {
-
-        $this->errorStack = new ErrorStack();
 
         if ( $fieldCollection->isEmpty() ) {
             throw new Exception( 'Field collection is empty.' );
