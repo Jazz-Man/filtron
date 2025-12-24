@@ -39,15 +39,6 @@ $collection = Filtron::make([
     ['name' => 'Jane', 'age' => 30, 'email' => 'jane@example.com'],
     ['name' => 'Bob', 'age' => 17, 'email' => 'bob@example.com'],
 ]);
-
-// Create from a generator factory (for rewindable generators)
-$lazyCollection = Filtron::lazy(function () {
-    yield ['name' => 'John', 'age' => 25];
-    yield ['name' => 'Jane', 'age' => 30];
-});
-
-// Create from JSON string
-$jsonCollection = Filtron::fromJson('{"users": [{"name": "John", "age": 25}]}');
 ```
 
 ### Filtering Data
