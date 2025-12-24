@@ -145,6 +145,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @throws DeserializationException If deserialization fails
      */
+    #[Deprecated('This is no longer necessary.')]
     public function mapToDynamic(): self {
         $newSource = function (): Generator {
             foreach ( $this->resolveIterator( source: $this->source ) as $key => $value ) {
