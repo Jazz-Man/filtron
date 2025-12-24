@@ -11,10 +11,6 @@ uses( LoadsJsonTestDataTrait::class );
 test( 'test with commits data', function (): void {
     $commitsCollection = $this->getCommitsData( 'commits-10-p1.json' );
 
-    // Test basic count
-    $commitCount = $commitsCollection->count();
-    expect( $commitCount )->toBeGreaterThan( 0 );
-
     // Test filtering by author name
     $commitsByRobert = $commitsCollection->where( 'commit.author.name', ComparisonEnum::Equals, 'Robert Butti' )->toArray();
     expect( count( $commitsByRobert ) )->toBeGreaterThan( 0 );
@@ -40,14 +36,14 @@ test( 'test commits data with complex filters', function (): void {
     $commitsCollection = $this->getCommitsData( 'commits-10-p1.json' );
 
     // Test OR group for different authors
-    $commitsByMultipleAuthors = $commitsCollection->orGroup( function ( $group ): void {
+    $commitsByMultipleAuthors = $commitsCollection->orGroup( static function ( $group ): void {
         $group->where( 'commit.author.name', ComparisonEnum::Equals, 'Robert Butti' );
         $group->whereContains( 'commit.author.name', 'Andrea' ); // If there are other authors
     } )->toArray();
     expect( count( $commitsByMultipleAuthors ) )->toBeGreaterThanOrEqual( 0 );
 
     // Test AND group for author and date
-    $commitsByRobertIn2024 = $commitsCollection->andGroup( function ( $group ): void {
+    $commitsByRobertIn2024 = $commitsCollection->andGroup( static function ( $group ): void {
         $group->where( 'commit.author.name', ComparisonEnum::Equals, 'Robert Butti' );
         $group->whereStartsWith( 'commit.author.date', '2024' );
     } )->toArray();
@@ -68,10 +64,6 @@ test( 'test commits data combining multiple JSON files', function (): void {
     $allCommits = array_merge( $commits1, $commits2, $commits3 );
 
     $commitsCollection = Filtron::make( $allCommits );
-
-    // Test combined count
-    $totalCount = $commitsCollection->count();
-    expect( $totalCount )->toBeGreaterThanOrEqual( 10 ); // At least 10 from each file
 
     // Test filtering across combined data
     $filteredByDate = $commitsCollection->whereStartsWith( 'commit.author.date', '2024' )->toArray();

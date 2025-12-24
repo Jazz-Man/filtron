@@ -7,7 +7,6 @@ namespace Filtron;
 use ArrayIterator;
 use CallbackFilterIterator;
 use Closure;
-use Countable;
 use Exception;
 use Filtron\Constants\WhereInterface;
 use Filtron\Enums\ComparisonEnum;
@@ -48,7 +47,7 @@ use Traversable;
  * - add pagination
  * - and items count
  */
-final readonly class Filtron implements Countable, IteratorAggregate, WhereInterface {
+final readonly class Filtron implements IteratorAggregate, WhereInterface {
 
     use WhereTrait;
 
@@ -437,17 +436,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     public function toArray(): array {
         return iterator_to_array( iterator: $this->getIterator(), preserve_keys: false );
     }
-
-    /**
-     * Count filtered results.
-     *
-     * @throws Exception
-     */
-    #[Deprecated( 'This is no longer necessary.' )]
-    public function count(): int {
-        return iterator_count( $this->getIterator() );
-    }
-
+    
     /**
      * Check if results are empty.
      *

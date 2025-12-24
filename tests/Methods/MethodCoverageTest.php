@@ -2,7 +2,6 @@
 
 declare( strict_types=1 );
 
-use Filtron\Filtron;
 use Filtron\Tests\DataProviders\ProvidesTestDataTrait;
 
 uses( ProvidesTestDataTrait::class );
@@ -81,12 +80,6 @@ test( description: 'test limit method', closure: function (): void {
     ;
 } );
 
-test( description: 'test count method', closure: function (): void {
-    $collection = $this->getNumericArrayCollection();
-
-    expect( $collection->count() )->toBe( 5 );
-} );
-
 test( description: 'test isEmpty method', closure: function (): void {
     $collection = $this->getEmptyCollection();
 
@@ -97,16 +90,6 @@ test( description: 'test isNotEmpty method', closure: function (): void {
     $collection = $this->getSingleItemCollection();
 
     expect( $collection->isNotEmpty() )->toBeTrue();
-} );
-
-test( description: 'test resolveIterator with different types', closure: function (): void {
-    // Test with array
-    $collection = $this->getSmallArrayCollection();
-    expect( $collection->count() )->toBe( 3 );
-
-    // Test with lazy closure
-    $lazyCollection = Filtron::lazy( static fn () => [1, 2, 3] );
-    expect( $lazyCollection->count() )->toBe( 3 );
 } );
 
 test( description: 'test toArray method', closure: function (): void {

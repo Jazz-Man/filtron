@@ -27,7 +27,7 @@ test( description: 'test flatten with nested arrays', closure: function (): void
     expect( $result )->toBe( [1, 2, 3, 4, 5, 6, 7, 8] );
 } );
 
-test( description: 'test flatten with depth', closure: function (): void {
+test( description: 'test flatten with depth', closure: static function (): void {
     $collection = Filtron::make( [
         [1, [2, [3, 4]]],
         [5, [6, [7, 8]]],
@@ -69,7 +69,7 @@ test( description: 'test select with nested fields', closure: function (): void 
     ;
 } );
 
-test( description: 'test flatten with no depth (should return same)', closure: function (): void {
+test( description: 'test flatten with no depth (should return same)', closure: static function (): void {
     $collection = Filtron::make( [
         [1, [2, 3]],
         [4, [5, 6]],
@@ -107,7 +107,7 @@ test( description: 'test each method', closure: function (): void {
     $collection = $this->getNamesAgesCollection()->take( 3 ); // Take only first 3 items
 
     $collected = [];
-    $collection->each( function ( $item ) use ( &$collected ): void {
+    $collection->each( static function ( $item ) use ( &$collected ): void {
         $collected[] = $item['name'];
     } );
 
@@ -122,7 +122,7 @@ test( description: 'test each method returns self', closure: function (): void {
     expect( $result )->toBeInstanceOf( Filtron::class );
 } );
 
-test( description: 'test lazy factory method', closure: function (): void {
+test( description: 'test lazy factory method', closure: static function (): void {
     $lazyCollection = Filtron::lazy( static fn () => yield from [1, 2, 3, 4, 5] );
 
     $result = $lazyCollection->toArray();

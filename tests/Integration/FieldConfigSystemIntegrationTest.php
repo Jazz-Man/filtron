@@ -4,7 +4,7 @@ use Filtron\Dto\FieldConfigDto;
 use Filtron\Enums\TypeEnum;
 
 // Test creating field configurations with various types and validation rules
-it( 'creates field configurations with various types and validation rules', function (): void {
+it( 'creates field configurations with various types and validation rules', static function (): void {
     // String type field config
     $stringField = new FieldConfigDto(
         name: 'name',
