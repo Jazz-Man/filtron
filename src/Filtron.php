@@ -26,6 +26,7 @@ use Generator;
 use Iterator;
 use IteratorAggregate;
 use IteratorIterator;
+use JetBrains\PhpStorm\Deprecated;
 use JetBrains\PhpStorm\ExpectedValues;
 use JsonException;
 use LimitIterator;
@@ -87,6 +88,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @throws InvalidJsonException
      */
+    #[Deprecated('This is no longer necessary.')]
     public static function fromJson( string $json ): self {
         try {
             $decoded = json_decode( json: $json, associative: true, flags: JSON_THROW_ON_ERROR );
@@ -227,6 +229,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      * @throws InvalidArgument          If the class cannot be reflected
      * @throws ReflectionException      If the class cannot be reflected
      */
+    #[Deprecated( 'Not sure whether to use it' )]
     public function mapToClass( string $className ): self {
 
         if ( ! class_exists( $className ) ) {
@@ -454,6 +457,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @throws Exception
      */
+    #[Deprecated('This is no longer necessary.')]
     public function first(): mixed {
         foreach ( $this->getIterator() as $item ) {
             return $item;
@@ -478,6 +482,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @throws Exception
      */
+    #[Deprecated('This is no longer necessary.')]
     public function toJson( int $flags = 0 ): string {
         return json_encode( value: $this->toArray(), flags: $flags );
     }
@@ -487,6 +492,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @throws Exception
      */
+    #[Deprecated('This is no longer necessary.')]
     public function count(): int {
         return iterator_count( $this->getIterator() );
     }
@@ -496,6 +502,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @throws Exception
      */
+    #[Deprecated('This is no longer necessary.')]
     public function isEmpty(): bool {
         return $this->first() === null;
     }
@@ -505,6 +512,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @throws Exception
      */
+    #[Deprecated('This is no longer necessary.')]
     public function isNotEmpty(): bool {
         return ! $this->isEmpty();
     }
