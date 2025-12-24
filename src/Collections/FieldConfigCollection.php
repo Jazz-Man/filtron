@@ -4,18 +4,22 @@ declare( strict_types=1 );
 
 namespace Filtron\Collections;
 
-use ArrayIterator;
 use Countable;
+use Exception;
+use Filtron\Constants\ResolveIteratorInterface;
 use Filtron\Dto\FieldConfigDto;
+use Filtron\Traits\ResolveIteratorTrait;
 use InvalidArgumentException;
-use IteratorAggregate;
+use Traversable;
 
 /**
  * Class FieldConfigCollection.
  *
  * Manages an array of FieldConfigDto objects.
  */
-class FieldConfigCollection implements Countable, IteratorAggregate {
+final class FieldConfigCollection implements Countable, ResolveIteratorInterface {
+
+    use ResolveIteratorTrait;
 
     /**
      * @var array<FieldConfigDto> Array of field configurations
@@ -47,7 +51,7 @@ class FieldConfigCollection implements Countable, IteratorAggregate {
      */
     public function get( string $name ): FieldConfigDto {
 
-        if ( !isset( $this->fieldConfigs[$name] ) ) {
+        if ( ! isset( $this->fieldConfigs[$name] ) ) {
             throw new InvalidArgumentException( \sprintf( 'Field configuration with name "%s" does not exist', $name ) );
         }
 
@@ -75,9 +79,12 @@ class FieldConfigCollection implements Countable, IteratorAggregate {
     /**
      * Gets an iterator for the collection.
      *
-     * @return ArrayIterator<int, FieldConfigDto>
+     * @return Traversable<int, FieldConfigDto>
+     *
+     * @throws Exception
      */
-    public function getIterator(): ArrayIterator {
-        return new ArrayIterator( $this->fieldConfigs );
+    public function getIterator(): Traversable {
+
+        yield from $this->resolveIterator( $this->fieldConfigs );
     }
 }
