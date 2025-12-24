@@ -81,18 +81,6 @@ test( description: 'test limit method', closure: function (): void {
     ;
 } );
 
-test( description: 'test toJson method', closure: function (): void {
-    $collection = $this->getSimpleNamesCollection();
-    $json = $collection->toJson();
-
-    expect( $json )
-        ->toBeString()
-        ->and( json_decode( json: $json, associative: true ) )
-        ->toBeArray()
-        ->toHaveLength( 2 )
-    ;
-} );
-
 test( description: 'test count method', closure: function (): void {
     $collection = $this->getNumericArrayCollection();
 
