@@ -23,7 +23,6 @@ use Filtron\Traits\WhereGroupTrait;
 use Filtron\Traits\WhereTrait;
 use Generator;
 use Iterator;
-use IteratorAggregate;
 use JetBrains\PhpStorm\Deprecated;
 use JetBrains\PhpStorm\ExpectedValues;
 use LimitIterator;
@@ -44,12 +43,19 @@ use Traversable;
  * - add pagination
  * - and items count
  */
-final class Filtron implements IteratorAggregate, WhereInterface {
+final class Filtron implements WhereInterface {
 
     use WhereGroupTrait;
     use WhereTrait;
 
     private int $totalPages;
+
+    /**
+     * @var QueuedFilterDto[]
+     *
+     * @deprecated
+     */
+    private array $queuedFilters;
 
     /**
      * Private constructor - use static factory methods.
@@ -63,8 +69,9 @@ final class Filtron implements IteratorAggregate, WhereInterface {
         private readonly FieldConfigCollection $fieldCollection,
         private ?SortConfig $sortConfig = null,
         private readonly int $pageSize = 10,
-        private array $queuedFilters = [],
+        array $queuedFilters = [],
     ) {
+        $this->queuedFilters = $queuedFilters;
         $this->updateTotalPages();
     }
 
@@ -97,16 +104,14 @@ final class Filtron implements IteratorAggregate, WhereInterface {
      * @param string $field Field name (supports dot notation)
      *
      * @throws QueryException
+     * @throws Exception
      */
     public function where( string $field, ComparisonEnum $operator, mixed $value = null ): self {
 
         $fieldConfig = $this->fieldCollection->get( $field );
 
-        // Queue the filter instead of immediately applying it
-        $queuedFilters = $this->queuedFilters;
-
         $filteredResult = new CallbackFilterIterator(
-            $this->filteredData,
+            ResolveIterator::resolveIterator( $this->filteredData ),
             static fn ( DataObject $row ) => $operator->compare( $row->{$fieldConfig->name}, $value )
         );
 
@@ -122,7 +127,6 @@ final class Filtron implements IteratorAggregate, WhereInterface {
             dataLoader: $this->dataLoader,
             fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
-            queuedFilters: $queuedFilters,
         );
     }
 
@@ -145,7 +149,6 @@ final class Filtron implements IteratorAggregate, WhereInterface {
                 field: $field,
                 direction: $direction
             ),
-            queuedFilters: $this->queuedFilters,
         );
     }
 
