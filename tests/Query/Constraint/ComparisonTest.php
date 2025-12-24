@@ -41,7 +41,7 @@ it( description: 'throws exception for unknown operator', closure: static functi
     ComparisonEnum::fromOperator( 'UNKNOWN_OPERATOR' );
 } )->throws( exception: QueryException::class, exceptionMessage: \sprintf( QueryException::MESSAGE_UNKNOWN_OPERATOR, 'UNKNOWN_OPERATOR' ) );
 
-it( description: 'tries to create comparison from operator', closure: static function ( string $operator, ?Comparison $expected ): void {
+it( description: 'tries to create comparison from operator', closure: static function ( string $operator, ?ComparisonEnum $expected ): void {
     expect( ComparisonEnum::tryFromOperator( $operator ) )->toBe( $expected );
 } )->with( [
     [ComparisonConstants::EQUALS, ComparisonEnum::Equals],
