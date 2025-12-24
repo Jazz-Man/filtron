@@ -5,8 +5,10 @@ namespace Filtron\SimpleFiltron;
 use Closure;
 use Exception;
 use Filtron\Dto\DataObject;
+use JetBrains\PhpStorm\Deprecated;
 use stdClass;
 
+#[Deprecated]
 class SimpleLoader {
 
     private bool $dataAdded = false;

@@ -4,7 +4,9 @@ namespace Filtron\SimpleFiltron;
 
 use Exception;
 use Filtron\Dto\DataObject;
+use JetBrains\PhpStorm\Deprecated;
 
+#[Deprecated]
 class SimpleFiltron {
 
     /**

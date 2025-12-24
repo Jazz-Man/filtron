@@ -2,6 +2,9 @@
 
 namespace Filtron\SimpleFiltron;
 
+use JetBrains\PhpStorm\Deprecated;
+
+#[Deprecated]
 class FilteredResult {
 
     public function __construct(
