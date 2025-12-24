@@ -194,15 +194,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     public function offset( int $count ): self {
         return $this->skip( $count );
     }
-
-    /**
-     * Alias for take() - Laravel-like.
-     */
-    #[Deprecated]
-    public function limit( int $count ): self {
-        return $this->take( $count );
-    }
-
+    
     /**
      * Sort results by field
      * NOTE: Sorting requires materialization.
