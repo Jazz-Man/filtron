@@ -9,10 +9,7 @@ uses( LoadsJsonTestDataTrait::class );
 
 test( 'test with composer.lock data', function (): void {
     $packages = $this->getPackagesData();
-
-    // Test filtering by package name
-    $scopeExitPackage = $packages->where( 'name', ComparisonEnum::Equals, 'phplang/scope-exit' )->first();
-    expect( $scopeExitPackage['version'] )->toBe( '1.0.0' );
+    
 
     // Test filtering by version
     $v1Packages = $packages->whereStartsWith( 'version', '1.0' )->toArray();

@@ -389,22 +389,6 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     }
 
     /**
-     * Get first item that matches filters.
-     *
-     * @return mixed|null
-     *
-     * @throws Exception
-     */
-    #[Deprecated( 'This is no longer necessary.' )]
-    public function first(): mixed {
-        foreach ( $this->getIterator() as $item ) {
-            return $item;
-        }
-
-        return null;
-    }
-
-    /**
      * Get all items as array (materializes the iterator chain).
      *
      * @return array<int, mixed>

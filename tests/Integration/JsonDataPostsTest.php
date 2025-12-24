@@ -10,10 +10,6 @@ uses( LoadsJsonTestDataTrait::class );
 test( 'test with posts data', function (): void {
     $postsCollection = $this->getPostsData();
 
-    // Test filtering by id
-    $firstPost = $postsCollection->where( 'id', ComparisonEnum::Equals, 1 )->first();
-    expect( $firstPost['title'] )->toBe( 'His mother had always taught him' );
-
     // Test filtering by likes count
     $popularPosts = $postsCollection->where( 'reactions.likes', ComparisonEnum::GreaterThan, 100 )->toArray();
     expect( count( $popularPosts ) )->toBeGreaterThan( 0 );
