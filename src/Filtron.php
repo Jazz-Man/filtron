@@ -214,34 +214,6 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
             path: $field
         ) );
     }
-
-    /**
-     * Flatten nested arrays to specified depth.
-     */
-    #[Deprecated]
-    public function flatten( int $depth = 1 ): self {
-        if ( 1 > $depth ) {
-            return $this;
-        }
-
-        $currentSource = $this->source;
-        $newSource = function () use ( $currentSource, $depth ): Generator {
-            yield from $this->flattenGenerator(
-                items: ResolveIterator::resolveIterator( source: $currentSource ),
-                depth: $depth
-            );
-        };
-
-        return new self(
-            source: $newSource,
-            originalData: $this->originalData,
-            filteredData: $this->filteredData,
-            dataLoader: $this->dataLoader,
-            fieldCollection: $this->fieldCollection,
-            sortConfig: $this->sortConfig,
-            queuedFilters: $this->queuedFilters
-        );
-    }
     
     /**
      * Skip N items from the beginning
