@@ -46,11 +46,9 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     use WhereGroupTrait;
     use WhereTrait;
 
-    #[Deprecated]
-    private Closure|iterable $source;
+
     private int $totalPages;
-    
-    
+
     /**
      * Private constructor - use static factory methods.
      *
@@ -58,7 +56,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
      * @param array<int, array{field: string, operator: ComparisonEnum, value: mixed}> $queuedFilters
      */
     private function __construct(
-        Closure|iterable $source,
+        private Closure|iterable $source,
         private ArrayIterator $originalData,
         private ArrayIterator $filteredData,
         private DataLoader $dataLoader,
@@ -67,13 +65,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
         private int $pageSize = 10,
         private array $queuedFilters = []
     ) {
-        $this->source = $source;
         $this->updateTotalPages();
-    }
-    
-    private function updateTotalPages(): void {
-        $this->totalPages = (int) max( 1, ceil( $this->filteredData->count() / $this->pageSize ) );
-        
     }
 
     /**
@@ -135,38 +127,36 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
      * Filter using custom callback.
      */
     public function whereCallback( callable $callback ): self {
-        $currentSource = $this->source;
         $newSource = static fn () => new CallbackFilterIterator(
-            iterator: ResolveIterator::resolveIterator( source: $currentSource ),
+            iterator: ResolveIterator::resolveIterator( source: $this->filteredData ),
             callback: $callback
         );
 
         return new self(
-            source: $newSource,
+            source: [],
             originalData: $this->originalData,
-            filteredData: $this->filteredData,
+            filteredData: $newSource,
             dataLoader: $this->dataLoader,
             fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
             queuedFilters: $this->queuedFilters
         );
     }
-    
+
     /**
      * Skip N items from the beginning
      * Uses LimitIterator for efficient SPL-based pagination.
      */
     public function skip( int $count ): self {
-        $currentSource = $this->source;
         $newSource = static fn () => new LimitIterator(
-            iterator: ResolveIterator::resolveIterator( source: $currentSource ),
+            iterator: ResolveIterator::resolveIterator( source: $this->filteredData ),
             offset: max( 0, $count )
         );
 
         return new self(
-            source: $newSource,
+            source: [],
             originalData: $this->originalData,
-            filteredData: $this->filteredData,
+            filteredData: $newSource,
             dataLoader: $this->dataLoader,
             fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
@@ -179,9 +169,8 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
      * Uses LimitIterator.
      */
     public function take( int $count ): self {
-        $currentSource = $this->source;
         $newSource = static fn () => new LimitIterator(
-            iterator: ResolveIterator::resolveIterator( $currentSource ),
+            iterator: ResolveIterator::resolveIterator( $this->filteredData ),
             offset: 0,
             limit: max( 0, $count )
         );
@@ -189,7 +178,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
         return new self(
             source: $newSource,
             originalData: $this->originalData,
-            filteredData: $this->filteredData,
+            filteredData: $newSource,
             dataLoader: $this->dataLoader,
             fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
@@ -222,7 +211,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     ): self {
 
         return new self(
-            source: $this->source,
+            source: [],
             originalData: $this->originalData,
             filteredData: $this->filteredData,
             dataLoader: $this->dataLoader,
@@ -258,11 +247,14 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
      * @throws Exception
      */
     public function getIterator(): Traversable {
-        $iterator = ResolveIterator::resolveIterator( $this->source );
+        $iterator = ResolveIterator::resolveIterator( $this->filteredData );
 
         // Apply queued filters in optimized order (regular before external)
         if ( ! empty( $this->queuedFilters ) ) {
-            $iterator = $this->applyOptimizedFilters( iterator: $iterator, filters: $this->queuedFilters );
+            $iterator = $this->applyOptimizedFilters(
+                iterator: $iterator,
+                filters: $this->queuedFilters
+            );
         }
 
         // If sorting required, must materialize
@@ -274,6 +266,11 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
 
         // Otherwise, lazy evaluation through SPL chain
         yield from $iterator;
+    }
+
+    private function updateTotalPages(): void {
+        $this->totalPages = (int) max( 1, ceil( $this->filteredData->count() / $this->pageSize ) );
+
     }
 
     /**
@@ -344,5 +341,4 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
 
         yield from $items;
     }
-    
 }

@@ -55,14 +55,17 @@ trait WhereGroupTrait {
         }
 
         // Wrap in CallbackFilterIterator
-        $currentSource = $this->source;
         $newSource = static fn () => new CallbackFilterIterator(
-            iterator: ResolveIterator::resolveIterator( $currentSource ),
+            iterator: ResolveIterator::resolveIterator( $this->filteredData ),
             callback: static fn ( $item ) => $builder->matches( item: $item )
         );
 
         return new self(
-            source: $newSource,
+            source: [],
+            originalData: $this->originalData,
+            filteredData: $newSource,
+            dataLoader: $this->dataLoader,
+            fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
             queuedFilters: $this->queuedFilters
         );
