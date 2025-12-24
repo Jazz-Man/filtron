@@ -8,8 +8,10 @@ use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\DataObject;
 use Filtron\NewMvp\FilteredResult;
 use Filtron\Support\TypeValidator;
+use JetBrains\PhpStorm\Deprecated;
 use LimitIterator;
 
+#[Deprecated('It is necessary to migrate or adapt the main Filtron class to new conditions of use.')]
 final class FiltronNewMvp {
 
     /**
