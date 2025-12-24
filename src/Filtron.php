@@ -47,22 +47,28 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     use WhereTrait;
 
     private int $totalPages;
-
+    
     /**
      * Private constructor - use static factory methods.
      *
-     * @param Closure|iterable                                                         $source        Data source - Closure for rewindable generators, or iterable
+     * @param ArrayIterator $originalData
+     * @param ArrayIterator $filteredData
+     * @param DataLoader $dataLoader
+     * @param FieldConfigCollection $fieldCollection
+     * @param SortConfig|null $sortConfig
+     * @param int $pageSize
      * @param array<int, array{field: string, operator: ComparisonEnum, value: mixed}> $queuedFilters
+     * @param Closure|iterable|null $source Data source - Closure for rewindable generators, or iterable
      */
     private function __construct(
-        private Closure|iterable $source,
         private ArrayIterator $originalData,
         private ArrayIterator $filteredData,
         private DataLoader $dataLoader,
         private FieldConfigCollection $fieldCollection,
         private ?SortConfig $sortConfig = null,
         private int $pageSize = 10,
-        private array $queuedFilters = []
+        private array $queuedFilters = [],
+        private Closure|iterable|null $source = null,
     ) {
         $this->updateTotalPages();
     }
@@ -83,14 +89,14 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
         $originalData = $dataLoader->getIterator();
 
         return new self(
-            source: [],
             originalData: $originalData,
             filteredData: $originalData,
             dataLoader: $dataLoader,
             fieldCollection: $fieldCollection,
             sortConfig: $sortConfig,
             pageSize: $pageSize,
-            queuedFilters: $queuedFilters
+            queuedFilters: $queuedFilters,
+            source: []
         );
     }
 
@@ -112,13 +118,13 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
         ];
 
         return new self(
-            source: [],
             originalData: $this->originalData,
             filteredData: $this->filteredData,
             dataLoader: $this->dataLoader,
             fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
-            queuedFilters: $queuedFilters
+            queuedFilters: $queuedFilters,
+            source: []
         );
     }
     
@@ -133,7 +139,6 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     ): self {
 
         return new self(
-            source: [],
             originalData: $this->originalData,
             filteredData: $this->filteredData,
             dataLoader: $this->dataLoader,
@@ -142,7 +147,8 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
                 field: $field,
                 direction: $direction
             ),
-            queuedFilters: $this->queuedFilters
+            queuedFilters: $this->queuedFilters,
+            source: []
         );
     }
 

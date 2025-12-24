@@ -61,13 +61,12 @@ trait WhereGroupTrait {
         );
 
         return new self(
-            source: [],
             originalData: $this->originalData,
             filteredData: $newSource,
             dataLoader: $this->dataLoader,
             fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
-            queuedFilters: $this->queuedFilters
+            queuedFilters: $this->queuedFilters,
         );
     }
 }
