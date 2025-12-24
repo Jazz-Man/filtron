@@ -88,7 +88,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @throws InvalidJsonException
      */
-    #[Deprecated('This is no longer necessary.')]
+    #[Deprecated( 'This is no longer necessary.' )]
     public static function fromJson( string $json ): self {
         try {
             $decoded = json_decode( json: $json, associative: true, flags: JSON_THROW_ON_ERROR );
@@ -145,7 +145,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @throws DeserializationException If deserialization fails
      */
-    #[Deprecated('This is no longer necessary.')]
+    #[Deprecated( 'This is no longer necessary.' )]
     public function mapToDynamic(): self {
         $newSource = function (): Generator {
             foreach ( $this->resolveIterator( source: $this->source ) as $key => $value ) {
@@ -298,46 +298,6 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
     }
 
     /**
-     * Extract the value for a specific key from the collection.
-     *
-     * This is useful when the collection contains key-value pairs and you want
-     * to extract the value associated with a specific key (e.g., 'stories').
-     * If the key exists, returns a new collection with the value.
-     * If the key doesn't exist, returns an empty collection.
-     *
-     * @param string $key The key to extract from the collection
-     *
-     * @return self A new collection containing the value for the specified key, or empty if key not found
-     */
-    public function extractKey( string $key ): self {
-        $currentSource = $this->source;
-        $newSource = function () use ( $currentSource, $key ) {
-            $iterator = $this->resolveIterator( source: $currentSource );
-
-            // Check if the key exists in the collection
-            foreach ( $iterator as $k => $value ) {
-                if ( $k === $key ) {
-
-                    if ( is_iterable( $value ) ) {
-                        yield from $value;
-                    } else {
-                        yield $k => $value;
-                    }
-
-                    return; // Stop after finding the first match
-                }
-            }
-            // If key not found, we don't yield anything, creating an empty collection
-        };
-
-        return new self(
-            source: $newSource,
-            sortConfig: $this->sortConfig,
-            queuedFilters: $this->queuedFilters
-        );
-    }
-
-    /**
      * Flatten nested arrays to specified depth.
      */
     public function flatten( int $depth = 1 ): self {
@@ -458,7 +418,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @throws Exception
      */
-    #[Deprecated('This is no longer necessary.')]
+    #[Deprecated( 'This is no longer necessary.' )]
     public function first(): mixed {
         foreach ( $this->getIterator() as $item ) {
             return $item;
@@ -483,7 +443,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @throws Exception
      */
-    #[Deprecated('This is no longer necessary.')]
+    #[Deprecated( 'This is no longer necessary.' )]
     public function toJson( int $flags = 0 ): string {
         return json_encode( value: $this->toArray(), flags: $flags );
     }
@@ -493,7 +453,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @throws Exception
      */
-    #[Deprecated('This is no longer necessary.')]
+    #[Deprecated( 'This is no longer necessary.' )]
     public function count(): int {
         return iterator_count( $this->getIterator() );
     }
@@ -503,7 +463,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @throws Exception
      */
-    #[Deprecated('This is no longer necessary.')]
+    #[Deprecated( 'This is no longer necessary.' )]
     public function isEmpty(): bool {
         return $this->first() === null;
     }
@@ -513,7 +473,7 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
      *
      * @throws Exception
      */
-    #[Deprecated('This is no longer necessary.')]
+    #[Deprecated( 'This is no longer necessary.' )]
     public function isNotEmpty(): bool {
         return ! $this->isEmpty();
     }
