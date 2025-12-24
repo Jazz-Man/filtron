@@ -162,7 +162,7 @@ final class Filtron implements WhereInterface {
      * @throws Exception
      */
     #[Deprecated]
-    public function getIterator(): Traversable {
+    private function getIterator(): Traversable {
 
         $iterator = ResolveIterator::resolveIterator( $this->filteredData );
 
