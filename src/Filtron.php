@@ -20,6 +20,7 @@ use Generator;
 use Iterator;
 use IteratorAggregate;
 use IteratorIterator;
+use JetBrains\PhpStorm\Deprecated;
 use JetBrains\PhpStorm\ExpectedValues;
 use LimitIterator;
 use Traversable;
@@ -297,6 +298,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
      *
      * @throws Exception
      */
+    #[Deprecated( 'Not sure whether to use it' )]
     public function toArray(): array {
         return iterator_to_array( iterator: $this->getIterator(), preserve_keys: false );
     }
