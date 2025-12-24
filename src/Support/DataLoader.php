@@ -16,7 +16,7 @@ use Filtron\Exceptions\DeserializationException;
  * - add pagination
  * - and items count
  */
-class DataLoader {
+final class DataLoader {
 
     /**
      * @var DataObject[]
@@ -26,7 +26,10 @@ class DataLoader {
     /**
      * @throws Exception
      */
-    public function __construct( private readonly array $originalData, private readonly FieldConfigCollection $fieldCollection ) {
+    public function __construct(
+        private readonly array $originalData,
+        private readonly FieldConfigCollection $fieldCollection
+    ) {
 
         if ( $fieldCollection->isEmpty() ) {
             throw new Exception( 'Field collection is empty.' );

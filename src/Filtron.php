@@ -4,21 +4,20 @@ declare( strict_types=1 );
 
 namespace Filtron;
 
-use ArrayIterator;
 use CallbackFilterIterator;
 use Closure;
 use Exception;
+use Filtron\Constants\ResolveIteratorInterface;
 use Filtron\Constants\WhereInterface;
 use Filtron\Enums\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
 use Filtron\Support\SortConfig;
 use Filtron\Support\ValueExtractor;
+use Filtron\Traits\ResolveIteratorTrait;
 use Filtron\Traits\WhereGroupTrait;
 use Filtron\Traits\WhereTrait;
 use Generator;
 use Iterator;
-use IteratorAggregate;
-use IteratorIterator;
 use JetBrains\PhpStorm\ExpectedValues;
 use LimitIterator;
 use Traversable;
@@ -38,8 +37,9 @@ use Traversable;
  * - add pagination
  * - and items count
  */
-final readonly class Filtron implements IteratorAggregate, WhereInterface {
+final readonly class Filtron implements ResolveIteratorInterface, WhereInterface {
 
+    use ResolveIteratorTrait;
     use WhereGroupTrait;
     use WhereTrait;
 
@@ -329,30 +329,6 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
 
         // Otherwise, lazy evaluation through SPL chain
         yield from $iterator;
-    }
-
-    /**
-     * Resolve source (Closure or iterable) to Iterator.
-     *
-     * @throws Exception
-     */
-    private function resolveIterator( Closure|iterable $source ): Iterator {
-        // If Closure, call it to get iterable
-        $resolved = $source instanceof Closure ? $source() : $source;
-
-        if ( $resolved instanceof Iterator ) {
-            return $resolved;
-        }
-
-        if ( $resolved instanceof IteratorAggregate ) {
-            return $resolved->getIterator();
-        }
-
-        if ( \is_array( $resolved ) ) {
-            return new ArrayIterator( $resolved );
-        }
-
-        return new IteratorIterator( $resolved );
     }
 
     /**
