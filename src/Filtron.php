@@ -198,22 +198,6 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
             queuedFilters: $this->queuedFilters
         );
     }
-
-    /**
-     * Extract a single field from each item (using dot notation).
-     *
-     * Example: Extract all image URLs
-     * ->pluck('content.image.filename')
-     *
-     * @throws Exception
-     */
-    #[Deprecated]
-    public function pluck( string $field ): self {
-        return $this->map( callback: static fn ( $item ) => ValueExtractor::get(
-            item: $item,
-            path: $field
-        ) );
-    }
     
     /**
      * Skip N items from the beginning
