@@ -6,6 +6,7 @@ namespace Filtron\Dto;
 
 use Closure;
 use Filtron\Enums\TypeEnum;
+use Filtron\Support\ResolveIterator;
 use Filtron\Support\ValueExtractor;
 use InvalidArgumentException;
 
@@ -37,9 +38,9 @@ final readonly class FieldConfigDto {
 
         $this->field = null !== $field ? $field : $this->name;
 
-        $this->validatorCallback = self::prepareClosure( $validatorCallback );
+        $this->validatorCallback = ResolveIterator::prepareClosure( $validatorCallback );
 
-        $this->extractCallback = self::prepareClosure( $extractCallback );
+        $this->extractCallback = ResolveIterator::prepareClosure( $extractCallback );
 
     }
 
@@ -91,14 +92,6 @@ final readonly class FieldConfigDto {
         }
 
         return ValidationResult::failure( $errors );
-    }
-
-    private static function prepareClosure( callable|Closure|null $closure ): ?Closure {
-        if ( null === $closure ) {
-            return null;
-        }
-
-        return $closure instanceof Closure ? $closure : Closure::fromCallable( $closure );
     }
 
     /**
