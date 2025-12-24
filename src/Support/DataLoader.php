@@ -64,7 +64,10 @@ final readonly class DataLoader implements IteratorAggregate {
 
         return $this->data;
     }
-
+    
+    /**
+     * @throws Exception
+     */
     private function processData( iterable $source ): void {
 
         foreach ( $source as $key => $object ) {
@@ -83,7 +86,7 @@ final readonly class DataLoader implements IteratorAggregate {
 
                 if ( ! $validationResult->isValid() ) {
 
-                    continue;
+                   throw new Exception( 'Validation failed' );
                 }
 
                 $dataObject->{$fieldConfig->name} = $value;
