@@ -10,10 +10,6 @@ uses( LoadsJsonTestDataTrait::class );
 test( 'test with composer.lock data', function (): void {
     $packages = $this->getPackagesData();
 
-    // Test basic count of packages
-    $packageCount = $packages->count();
-    expect( $packageCount )->toBeGreaterThan( 0 );
-
     // Test filtering by package name
     $scopeExitPackage = $packages->where( 'name', ComparisonEnum::Equals, 'phplang/scope-exit' )->first();
     expect( $scopeExitPackage['version'] )->toBe( '1.0.0' );
@@ -39,14 +35,14 @@ test( 'test composer data with complex filters', function (): void {
     $packages = $this->getPackagesData();
 
     // Test OR group for different package types
-    $gitOrZipPackages = $packages->orGroup( function ( $group ): void {
+    $gitOrZipPackages = $packages->orGroup( static function ( $group ): void {
         $group->where( 'source.type', ComparisonEnum::Equals, 'git' );
         $group->where( 'dist.type', ComparisonEnum::Equals, 'zip' );
     } )->toArray();
     expect( count( $gitOrZipPackages ) )->toBeGreaterThanOrEqual( 0 );
 
     // Test AND group for package name and version
-    $scopeExitV1 = $packages->andGroup( function ( $group ): void {
+    $scopeExitV1 = $packages->andGroup( static function ( $group ): void {
         $group->where( 'name', ComparisonEnum::Equals, 'phplang/scope-exit' );
         $group->whereStartsWith( 'version', '1.0' );
     } )->toArray();

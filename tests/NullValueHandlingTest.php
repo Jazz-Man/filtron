@@ -4,7 +4,7 @@ use Filtron\Enums\ComparisonEnum;
 use Filtron\Filtron;
 
 // Test comparison operations with null values
-it( 'returns false for comparison operations with null values (except null checks)', function (): void {
+it( 'returns false for comparison operations with null values (except null checks)', static function (): void {
     $collection = Filtron::make( [
         ['id' => 1, 'name' => 'John', 'age' => 25],
         ['id' => 2, 'name' => null, 'age' => 30],
@@ -68,7 +68,7 @@ it( 'returns false for comparison operations with null values (except null check
 } );
 
 // Test null value returns true for IsNotInt, IsNotFloat, IsNotNumeric operations
-it( 'returns true for IsNotInt, IsNotFloat, IsNotNumeric operations with null values', function (): void {
+it( 'returns true for IsNotInt, IsNotFloat, IsNotNumeric operations with null values', static function (): void {
     $collection = Filtron::make( [
         ['id' => 1, 'value' => null],
         ['id' => 2, 'value' => 42],
@@ -125,7 +125,7 @@ it( 'returns true for IsNotInt, IsNotFloat, IsNotNumeric operations with null va
 } );
 
 // Test null value returns appropriate results for IsNull and IsNotNull operations
-it( 'returns appropriate results for IsNull and IsNotNull operations with null values', function (): void {
+it( 'returns appropriate results for IsNull and IsNotNull operations with null values', static function (): void {
     $collection = Filtron::make( [
         ['id' => 1, 'name' => 'John'],
         ['id' => 2, 'name' => null],
@@ -174,7 +174,7 @@ it( 'returns appropriate results for IsNull and IsNotNull operations with null v
 } );
 
 // Test that null values are sorted last regardless of sort direction
-it( 'sorts null values last regardless of sort direction', function (): void {
+it( 'sorts null values last regardless of sort direction', static function (): void {
     $collection = Filtron::make( [
         ['id' => 1, 'name' => 'John', 'age' => 25],
         ['id' => 2, 'name' => 'Alice', 'age' => null],
@@ -278,7 +278,7 @@ it( 'sorts null values last regardless of sort direction', function (): void {
 } );
 
 // Test field validation with null values
-it( 'validates fields with null values correctly', function (): void {
+it( 'validates fields with null values correctly', static function (): void {
     $collectionWithTypes = Filtron::make( [
         ['id' => 1, 'value' => 42],      // int
         ['id' => 2, 'value' => 42.5],    // float that may be considered int by filter_var
@@ -316,7 +316,7 @@ it( 'validates fields with null values correctly', function (): void {
 } );
 
 // Test filtering operations with null values in the data
-it( 'filters correctly with null values in the data', function (): void {
+it( 'filters correctly with null values in the data', static function (): void {
     $collection = Filtron::make( [
         ['id' => 1, 'name' => 'John', 'status' => 'active'],
         ['id' => 2, 'name' => null, 'status' => 'inactive'],
@@ -399,7 +399,7 @@ it( 'filters correctly with null values in the data', function (): void {
 } );
 
 // Additional test to verify null handling in different comparison operations
-it( 'verifies null handling in various comparison operations', function (): void {
+it( 'verifies null handling in various comparison operations', static function (): void {
     $collection = Filtron::make( [
         ['id' => 1, 'value' => 10],
         ['id' => 2, 'value' => null],
@@ -486,5 +486,6 @@ it( 'verifies null handling in various comparison operations', function (): void
         ->and( $ids )
         ->toContain( 3 )
         ->and( $ids )->not->toContain( 1 )
-        ->and( $ids )->not->toContain( 4 );
+        ->and( $ids )->not->toContain( 4 )
+    ;
 } );

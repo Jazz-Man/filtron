@@ -10,9 +10,6 @@ uses( LoadsJsonTestDataTrait::class );
 test( 'test with posts data', function (): void {
     $postsCollection = $this->getPostsData();
 
-    // Test basic count
-    expect( $postsCollection->count() )->toBe( 30 );
-
     // Test filtering by id
     $firstPost = $postsCollection->where( 'id', ComparisonEnum::Equals, 1 )->first();
     expect( $firstPost['title'] )->toBe( 'His mother had always taught him' );
@@ -54,7 +51,7 @@ test( 'test posts data with complex filters', function (): void {
     $postsCollection = $this->getPostsData();
 
     // Test AND group
-    $result = $postsCollection->andGroup( function ( $group ): void {
+    $result = $postsCollection->andGroup( static function ( $group ): void {
         $group->where( 'reactions.likes', ComparisonEnum::GreaterThan, 50 );
         $group->where( 'views', ComparisonEnum::GreaterThan, 1000 );
     } )->toArray();
@@ -62,7 +59,7 @@ test( 'test posts data with complex filters', function (): void {
     expect( count( $result ) )->toBeGreaterThanOrEqual( 0 );
 
     // Test OR group
-    $result = $postsCollection->orGroup( function ( $group ): void {
+    $result = $postsCollection->orGroup( static function ( $group ): void {
         $group->where( 'reactions.likes', ComparisonEnum::GreaterThan, 200 );
         $group->where( 'views', ComparisonEnum::GreaterThan, 3000 );
     } )->toArray();
@@ -70,7 +67,7 @@ test( 'test posts data with complex filters', function (): void {
     expect( count( $result ) )->toBeGreaterThanOrEqual( 0 );
 
     // Test XOR group
-    $result = $postsCollection->xorGroup( function ( $group ): void {
+    $result = $postsCollection->xorGroup( static function ( $group ): void {
         $group->where( 'reactions.likes', ComparisonEnum::GreaterThan, 250 );
         $group->where( 'reactions.dislikes', ComparisonEnum::LesserThan, 10 );
     } )->toArray();

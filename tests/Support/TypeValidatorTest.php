@@ -3,7 +3,7 @@
 use Filtron\Support\TypeValidator;
 
 // Test the existing TypeValidator functionality before refactoring
-test( description: 'isInt returns true for valid integers', closure: function (): void {
+test( description: 'isInt returns true for valid integers', closure: static function (): void {
     expect( TypeValidator::isInt( 42 ) )
         ->toBeTrue()
         ->and( TypeValidator::isInt( 0 ) )
@@ -19,7 +19,7 @@ test( description: 'isInt returns true for valid integers', closure: function ()
     ;
 } );
 
-test( description: 'isInt returns false for invalid integers', closure: function (): void {
+test( description: 'isInt returns false for invalid integers', closure: static function (): void {
     expect( TypeValidator::isInt( 'abc' ) )
         ->toBeFalse()
         ->and( TypeValidator::isInt( '12.3' ) )
@@ -37,7 +37,7 @@ test( description: 'isInt returns false for invalid integers', closure: function
     ;
 } );
 
-test( description: 'isFloat returns true for valid floats', closure: function (): void {
+test( description: 'isFloat returns true for valid floats', closure: static function (): void {
     expect( TypeValidator::isFloat( 42.5 ) )
         ->toBeTrue()
         ->and( TypeValidator::isFloat( 0.0 ) )
@@ -53,7 +53,7 @@ test( description: 'isFloat returns true for valid floats', closure: function ()
     ;
 } );
 
-test( description: 'isFloat returns false for invalid floats', closure: function (): void {
+test( description: 'isFloat returns false for invalid floats', closure: static function (): void {
     expect( TypeValidator::isFloat( 'abc' ) )
         ->toBeFalse()
         ->and( TypeValidator::isFloat( '12.3.4' ) )
@@ -71,7 +71,7 @@ test( description: 'isFloat returns false for invalid floats', closure: function
     ;
 } );
 
-test( description: 'isBool returns true for valid booleans according to FILTER_VALIDATE_BOOLEAN', closure: function (): void {
+test( description: 'isBool returns true for valid booleans according to FILTER_VALIDATE_BOOLEAN', closure: static function (): void {
     expect( TypeValidator::isBool( true ) )
         ->toBeTrue()
         ->and( TypeValidator::isBool( false ) )
@@ -108,7 +108,7 @@ test( description: 'isBool returns true for valid booleans according to FILTER_V
     // Non-string values need to be handled differently
 } );
 
-test( description: 'isBool returns false for invalid booleans', closure: function (): void {
+test( description: 'isBool returns false for invalid booleans', closure: static function (): void {
     expect( TypeValidator::isBool( 'maybe' ) )
         ->toBeFalse()
         ->and( TypeValidator::isBool( '2' ) )
@@ -122,7 +122,7 @@ test( description: 'isBool returns false for invalid booleans', closure: functio
     ;
 } );
 
-test( description: 'isNumeric returns true for valid numeric values', closure: function (): void {
+test( description: 'isNumeric returns true for valid numeric values', closure: static function (): void {
     expect( TypeValidator::isNumeric( 42 ) )
         ->toBeTrue()
         ->and( TypeValidator::isNumeric( 42.5 ) )
@@ -138,7 +138,7 @@ test( description: 'isNumeric returns true for valid numeric values', closure: f
     ;
 } );
 
-test( description: 'isNumeric returns false for non-numeric values', closure: function (): void {
+test( description: 'isNumeric returns false for non-numeric values', closure: static function (): void {
     expect( TypeValidator::isNumeric( 'abc' ) )
         ->toBeFalse()
         ->and( TypeValidator::isNumeric( [] ) )
@@ -152,7 +152,7 @@ test( description: 'isNumeric returns false for non-numeric values', closure: fu
     ;
 } );
 
-test( description: 'isString returns true for valid string values', closure: function (): void {
+test( description: 'isString returns true for valid string values', closure: static function (): void {
     expect( TypeValidator::isString( 'hello' ) )
         ->toBeTrue()
         ->and( TypeValidator::isString( 42 ) )
@@ -164,7 +164,7 @@ test( description: 'isString returns true for valid string values', closure: fun
     ;
 } );
 
-test( description: 'isString returns false for boolean values', closure: function (): void {
+test( description: 'isString returns false for boolean values', closure: static function (): void {
     expect( TypeValidator::isString( true ) )
         ->toBeFalse()
         ->and( TypeValidator::isString( false ) )
@@ -172,7 +172,7 @@ test( description: 'isString returns false for boolean values', closure: functio
     ;
 } );
 
-test( description: 'isString returns false for non-string values', closure: function (): void {
+test( description: 'isString returns false for non-string values', closure: static function (): void {
     expect( TypeValidator::isString( [] ) )
         ->toBeFalse()
         ->and( TypeValidator::isString( new stdClass() ) )
@@ -180,7 +180,7 @@ test( description: 'isString returns false for non-string values', closure: func
     ;
 } );
 
-test( description: 'isArray returns true for arrays', closure: function (): void {
+test( description: 'isArray returns true for arrays', closure: static function (): void {
     expect( TypeValidator::isArray( [] ) )
         ->toBeTrue()
         ->and( TypeValidator::isArray( [1, 2, 3] ) )
@@ -188,7 +188,7 @@ test( description: 'isArray returns true for arrays', closure: function (): void
     ;
 } );
 
-test( description: 'isArray returns false for non-arrays', closure: function (): void {
+test( description: 'isArray returns false for non-arrays', closure: static function (): void {
     expect( TypeValidator::isArray( 'string' ) )
         ->toBeFalse()
         ->and( TypeValidator::isArray( 42 ) )
@@ -198,7 +198,7 @@ test( description: 'isArray returns false for non-arrays', closure: function ():
     ;
 } );
 
-test( description: 'matchesRegex returns true for matching regex', closure: function (): void {
+test( description: 'matchesRegex returns true for matching regex', closure: static function (): void {
     expect( TypeValidator::matchesRegex( subject: 'hello', pattern: '/^h/' ) )
         ->toBeTrue()
         ->and( TypeValidator::matchesRegex( subject: 'world', pattern: '/w.*d/' ) )
@@ -206,7 +206,7 @@ test( description: 'matchesRegex returns true for matching regex', closure: func
     ;
 } );
 
-test( description: 'matchesRegex returns false for non-matching regex', closure: function (): void {
+test( description: 'matchesRegex returns false for non-matching regex', closure: static function (): void {
     expect( TypeValidator::matchesRegex( subject: 'hello', pattern: '/^w/' ) )
         ->toBeFalse()
         ->and( TypeValidator::matchesRegex( subject: 123, pattern: '/^h/' ) )
@@ -215,7 +215,7 @@ test( description: 'matchesRegex returns false for non-matching regex', closure:
     // Non-string should return false
 } );
 
-test( description: 'contains returns true when subject contains needle', closure: function (): void {
+test( description: 'contains returns true when subject contains needle', closure: static function (): void {
     expect( TypeValidator::contains( subject: 'hello world', needle: 'world' ) )
         ->toBeTrue()
         ->and( TypeValidator::contains( subject: 'hello world', needle: 'hello' ) )
@@ -223,7 +223,7 @@ test( description: 'contains returns true when subject contains needle', closure
     ;
 } );
 
-test( description: 'contains returns false when subject does not contain needle', closure: function (): void {
+test( description: 'contains returns false when subject does not contain needle', closure: static function (): void {
     expect( TypeValidator::contains( subject: 'hello world', needle: 'universe' ) )
         ->toBeFalse()
         ->and( TypeValidator::contains( subject: 123, needle: 'hello' ) )
@@ -232,7 +232,7 @@ test( description: 'contains returns false when subject does not contain needle'
     // Non-string should return false
 } );
 
-test( description: 'startsWith returns true when subject starts with prefix', closure: function (): void {
+test( description: 'startsWith returns true when subject starts with prefix', closure: static function (): void {
     expect( TypeValidator::startsWith( subject: 'hello world', prefix: 'hello' ) )
         ->toBeTrue()
         ->and( TypeValidator::startsWith( subject: 'world', prefix: 'w' ) )
@@ -240,7 +240,7 @@ test( description: 'startsWith returns true when subject starts with prefix', cl
     ;
 } );
 
-test( description: 'startsWith returns false when subject does not start with prefix', closure: function (): void {
+test( description: 'startsWith returns false when subject does not start with prefix', closure: static function (): void {
     expect( TypeValidator::startsWith( subject: 'hello world', prefix: 'world' ) )
         ->toBeFalse()
         ->and( TypeValidator::startsWith( subject: 123, prefix: 'h' ) )
@@ -249,7 +249,7 @@ test( description: 'startsWith returns false when subject does not start with pr
     // Non-string should return false
 } );
 
-test( description: 'endsWith returns true when subject ends with suffix', closure: function (): void {
+test( description: 'endsWith returns true when subject ends with suffix', closure: static function (): void {
     expect( TypeValidator::endsWith( subject: 'hello world', suffix: 'world' ) )
         ->toBeTrue()
         ->and( TypeValidator::endsWith( subject: 'hello', suffix: 'o' ) )
@@ -257,7 +257,7 @@ test( description: 'endsWith returns true when subject ends with suffix', closur
     ;
 } );
 
-test( description: 'endsWith returns false when subject does not end with suffix', closure: function (): void {
+test( description: 'endsWith returns false when subject does not end with suffix', closure: static function (): void {
     expect( TypeValidator::endsWith( subject: 'hello world', suffix: 'hello' ) )
         ->toBeFalse()
         ->and( TypeValidator::endsWith( subject: 123, suffix: 'o' ) )
@@ -266,7 +266,7 @@ test( description: 'endsWith returns false when subject does not end with suffix
     // Non-string should return false
 } );
 
-test( description: 'inArray returns true when value is in array', closure: function (): void {
+test( description: 'inArray returns true when value is in array', closure: static function (): void {
     expect( TypeValidator::inArray( subject: 'a', array: ['a', 'b', 'c'] ) )
         ->toBeTrue()
         ->and( TypeValidator::inArray( subject: 1, array: [1, 2, 3] ) )
@@ -274,7 +274,7 @@ test( description: 'inArray returns true when value is in array', closure: funct
     ;
 } );
 
-test( description: 'inArray returns false when value is not in array', closure: function (): void {
+test( description: 'inArray returns false when value is not in array', closure: static function (): void {
     expect( TypeValidator::inArray( subject: 'd', array: ['a', 'b', 'c'] ) )
         ->toBeFalse()
         ->and( TypeValidator::inArray( subject: 4, array: [1, 2, 3] ) )
@@ -282,7 +282,7 @@ test( description: 'inArray returns false when value is not in array', closure: 
     ;
 } );
 
-test( description: 'between returns true when value is between min and max', closure: function (): void {
+test( description: 'between returns true when value is between min and max', closure: static function (): void {
     expect( TypeValidator::between( subject: 5, min: 1, max: 10 ) )
         ->toBeTrue()
         ->and( TypeValidator::between( subject: 1, min: 1, max: 10 ) )
@@ -294,7 +294,7 @@ test( description: 'between returns true when value is between min and max', clo
     // inclusive
 } );
 
-test( description: 'between returns false when value is not between min and max', closure: function (): void {
+test( description: 'between returns false when value is not between min and max', closure: static function (): void {
     expect( TypeValidator::between( subject: 0, min: 1, max: 10 ) )
         ->toBeFalse()
         ->and( TypeValidator::between( subject: 11, min: 1, max: 10 ) )
@@ -302,7 +302,7 @@ test( description: 'between returns false when value is not between min and max'
     ;
 } );
 
-test( description: 'isValidBetweenArray returns true for valid between arrays', closure: function (): void {
+test( description: 'isValidBetweenArray returns true for valid between arrays', closure: static function (): void {
     expect( TypeValidator::isValidBetweenArray( [1, 10] ) )
         ->toBeTrue()
         ->and( TypeValidator::isValidBetweenArray( ['a', 'z'] ) )
@@ -310,7 +310,7 @@ test( description: 'isValidBetweenArray returns true for valid between arrays', 
     ;
 } );
 
-test( description: 'isValidBetweenArray returns false for invalid between arrays', closure: function (): void {
+test( description: 'isValidBetweenArray returns false for invalid between arrays', closure: static function (): void {
     expect( TypeValidator::isValidBetweenArray( [1] ) )
         ->toBeFalse()
         ->and( TypeValidator::isValidBetweenArray( [1, 2, 3] ) )
@@ -320,7 +320,7 @@ test( description: 'isValidBetweenArray returns false for invalid between arrays
     ;
 } );
 
-test( description: 'isValidRegexPattern returns true for valid regex patterns', closure: function (): void {
+test( description: 'isValidRegexPattern returns true for valid regex patterns', closure: static function (): void {
     expect( TypeValidator::isValidRegexPattern( '/test/' ) )
         ->toBeTrue()
         ->and( TypeValidator::isValidRegexPattern( '/^.*$/' ) )
@@ -328,7 +328,7 @@ test( description: 'isValidRegexPattern returns true for valid regex patterns', 
     ;
 } );
 
-test( description: 'isValidRegexPattern returns false for invalid regex patterns', closure: function (): void {
+test( description: 'isValidRegexPattern returns false for invalid regex patterns', closure: static function (): void {
     expect( TypeValidator::isValidRegexPattern( '' ) )
         ->toBeFalse()
         ->and( TypeValidator::isValidRegexPattern( 'not a pattern' ) )
@@ -338,7 +338,7 @@ test( description: 'isValidRegexPattern returns false for invalid regex patterns
     ;
 } );
 
-test( description: 'isEmail returns true for valid emails', closure: function (): void {
+test( description: 'isEmail returns true for valid emails', closure: static function (): void {
     expect( TypeValidator::isEmail( 'test@example.com' ) )
         ->toBeTrue()
         ->and( TypeValidator::isEmail( 'user.name+tag@example.co.uk' ) )
@@ -348,7 +348,7 @@ test( description: 'isEmail returns true for valid emails', closure: function ()
     ;
 } );
 
-test( description: 'isEmail returns false for invalid emails', closure: function (): void {
+test( description: 'isEmail returns false for invalid emails', closure: static function (): void {
     expect( TypeValidator::isEmail( 'invalid-email' ) )
         ->toBeFalse()
         ->and( TypeValidator::isEmail( '@example.com' ) )
@@ -366,7 +366,7 @@ test( description: 'isEmail returns false for invalid emails', closure: function
     ;
 } );
 
-test( description: 'isUrl returns true for valid URLs', closure: function (): void {
+test( description: 'isUrl returns true for valid URLs', closure: static function (): void {
     expect( TypeValidator::isUrl( 'https://example.com' ) )
         ->toBeTrue()
         ->and( TypeValidator::isUrl( 'http://example.org' ) )
@@ -376,7 +376,7 @@ test( description: 'isUrl returns true for valid URLs', closure: function (): vo
     ;
 } );
 
-test( description: 'isUrl returns false for invalid URLs', closure: function (): void {
+test( description: 'isUrl returns false for invalid URLs', closure: static function (): void {
     expect( TypeValidator::isUrl( 'not-a-url' ) )
         ->toBeFalse()
         ->and( TypeValidator::isUrl( 'http://' ) )
@@ -388,7 +388,7 @@ test( description: 'isUrl returns false for invalid URLs', closure: function ():
     ;
 } );
 
-test( description: 'isIp returns true for valid IP addresses', closure: function (): void {
+test( description: 'isIp returns true for valid IP addresses', closure: static function (): void {
     expect( TypeValidator::isIp( '192.168.1.1' ) )
         ->toBeTrue()
         ->and( TypeValidator::isIp( '10.0.0.1' ) )
@@ -399,7 +399,7 @@ test( description: 'isIp returns true for valid IP addresses', closure: function
     // IPv6
 } );
 
-test( description: 'isIp returns false for invalid IP addresses', closure: function (): void {
+test( description: 'isIp returns false for invalid IP addresses', closure: static function (): void {
     expect( TypeValidator::isIp( '999.999.999.999' ) )
         ->toBeFalse()
         ->and( TypeValidator::isIp( 'invalid-ip' ) )
@@ -411,7 +411,7 @@ test( description: 'isIp returns false for invalid IP addresses', closure: funct
     ;
 } );
 
-test( description: 'isMac returns true for valid MAC addresses', closure: function (): void {
+test( description: 'isMac returns true for valid MAC addresses', closure: static function (): void {
     expect( TypeValidator::isMac( '00:11:22:33:44:55' ) )
         ->toBeTrue()
         ->and( TypeValidator::isMac( 'aa:bb:cc:dd:ee:ff' ) )
@@ -421,7 +421,7 @@ test( description: 'isMac returns true for valid MAC addresses', closure: functi
     ;
 } );
 
-test( description: 'isMac returns false for invalid MAC addresses', closure: function (): void {
+test( description: 'isMac returns false for invalid MAC addresses', closure: static function (): void {
     expect( TypeValidator::isMac( 'invalid-mac' ) )
         ->toBeFalse()
         ->and( TypeValidator::isMac( '00:11:22:33:44' ) )
@@ -434,7 +434,7 @@ test( description: 'isMac returns false for invalid MAC addresses', closure: fun
     // incomplete
 } );
 
-test( description: 'isRegexp returns true when value matches pattern', closure: function (): void {
+test( description: 'isRegexp returns true when value matches pattern', closure: static function (): void {
     expect( TypeValidator::isRegexp( value: 'hello', pattern: '/^h/' ) )
         ->toBeTrue()
         ->and( TypeValidator::isRegexp( value: 'world', pattern: '/w.*d/' ) )
@@ -442,7 +442,7 @@ test( description: 'isRegexp returns true when value matches pattern', closure: 
     ;
 } );
 
-test( description: 'isRegexp returns false when value does not match pattern', closure: function (): void {
+test( description: 'isRegexp returns false when value does not match pattern', closure: static function (): void {
     expect( TypeValidator::isRegexp( value: 'hello', pattern: '/^w/' ) )
         ->toBeFalse()
         ->and( TypeValidator::isRegexp( value: 'hello', pattern: '/^w.*$/' ) )
@@ -457,7 +457,7 @@ test( description: 'isRegexp returns false when value does not match pattern', c
     // non-string pattern
 } );
 
-test( description: 'isDomain returns true for valid domain names', closure: function (): void {
+test( description: 'isDomain returns true for valid domain names', closure: static function (): void {
     expect( TypeValidator::isDomain( 'example.com' ) )
         ->toBeTrue()
         ->and( TypeValidator::isDomain( 'sub.example.com' ) )
@@ -467,7 +467,7 @@ test( description: 'isDomain returns true for valid domain names', closure: func
     ;
 } );
 
-test( description: 'isDomain returns false for invalid domain names', closure: function (): void {
+test( description: 'isDomain returns false for invalid domain names', closure: static function (): void {
     expect( TypeValidator::isDomain( 'invalid domain' ) )
         ->toBeFalse()
         ->and( TypeValidator::isDomain( '' ) )
@@ -477,7 +477,7 @@ test( description: 'isDomain returns false for invalid domain names', closure: f
     ;
 } );
 
-test( description: 'isIntWithRange returns true for integers within range', closure: function (): void {
+test( description: 'isIntWithRange returns true for integers within range', closure: static function (): void {
     expect( TypeValidator::isIntWithRange( value: 5, min: 1, max: 10 ) )
         ->toBeTrue()
         ->and( TypeValidator::isIntWithRange( value: 1, min: 1, max: 10 ) )
@@ -491,7 +491,7 @@ test( description: 'isIntWithRange returns true for integers within range', clos
     // max boundary
 } );
 
-test( description: 'isIntWithRange returns false for integers outside range', closure: function (): void {
+test( description: 'isIntWithRange returns false for integers outside range', closure: static function (): void {
     expect( TypeValidator::isIntWithRange( value: 0, min: 1, max: 10 ) )
         ->toBeFalse()
         ->and( TypeValidator::isIntWithRange( value: 11, min: 1, max: 10 ) )
@@ -505,7 +505,7 @@ test( description: 'isIntWithRange returns false for integers outside range', cl
     // only min limit
 } );
 
-test( description: 'isIntWithRange handles null range parameters', closure: function (): void {
+test( description: 'isIntWithRange handles null range parameters', closure: static function (): void {
     expect( TypeValidator::isIntWithRange( value: 5, min: null, max: 10 ) )
         ->toBeTrue()
         ->and( TypeValidator::isIntWithRange( value: 15, min: 10, max: null ) )
@@ -520,7 +520,7 @@ test( description: 'isIntWithRange handles null range parameters', closure: func
     // not an int
 } );
 
-test( description: 'isFloatWithRange returns true for floats within range', closure: function (): void {
+test( description: 'isFloatWithRange returns true for floats within range', closure: static function (): void {
     expect( TypeValidator::isFloatWithRange( value: 5.5, min: 1.0, max: 10.0 ) )
         ->toBeTrue()
         ->and( TypeValidator::isFloatWithRange( value: 1.0, min: 1.0, max: 10.0 ) )
@@ -534,7 +534,7 @@ test( description: 'isFloatWithRange returns true for floats within range', clos
     // max boundary
 } );
 
-test( description: 'isFloatWithRange returns false for floats outside range', closure: function (): void {
+test( description: 'isFloatWithRange returns false for floats outside range', closure: static function (): void {
     expect( TypeValidator::isFloatWithRange( value: 0.5, min: 1.0, max: 10.0 ) )
         ->toBeFalse()
         ->and( TypeValidator::isFloatWithRange( value: 10.5, min: 1.0, max: 10.0 ) )
@@ -548,7 +548,7 @@ test( description: 'isFloatWithRange returns false for floats outside range', cl
     // only min limit
 } );
 
-test( description: 'isFloatWithRange handles null range parameters', closure: function (): void {
+test( description: 'isFloatWithRange handles null range parameters', closure: static function (): void {
     expect( TypeValidator::isFloatWithRange( value: 5.5, min: null, max: 10.0 ) )
         ->toBeTrue()
         ->and( TypeValidator::isFloatWithRange( value: 15.5, min: 10.0, max: null ) )
@@ -563,7 +563,7 @@ test( description: 'isFloatWithRange handles null range parameters', closure: fu
     // not a float
 } );
 
-test( description: 'between returns true when subject is between min and max (inclusive)', closure: function (): void {
+test( description: 'between returns true when subject is between min and max (inclusive)', closure: static function (): void {
     expect( TypeValidator::between( subject: 5, min: 1, max: 10 ) )
         ->toBeTrue()
         ->and( TypeValidator::between( subject: 1, min: 1, max: 10 ) )
@@ -581,7 +581,7 @@ test( description: 'between returns true when subject is between min and max (in
     // negative numbers
 } );
 
-test( description: 'between returns false when subject is not between min and max', closure: function (): void {
+test( description: 'between returns false when subject is not between min and max', closure: static function (): void {
     expect( TypeValidator::between( subject: 0, min: 1, max: 10 ) )
         ->toBeFalse()
         ->and( TypeValidator::between( subject: 11, min: 1, max: 10 ) )
@@ -595,7 +595,7 @@ test( description: 'between returns false when subject is not between min and ma
     // string comparison: 'not_numeric' converts to 0, so 0 is not between 1 and 10
 } );
 
-test( description: 'between handles mixed string comparisons', closure: function (): void {
+test( description: 'between handles mixed string comparisons', closure: static function (): void {
     expect( TypeValidator::between( subject: 'b', min: 'a', max: 'c' ) )
         ->toBeTrue()
         ->and( TypeValidator::between( subject: 'x', min: 'a', max: 'c' ) )

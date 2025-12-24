@@ -4,7 +4,7 @@ declare( strict_types=1 );
 
 use Filtron\Filtron;
 
-test( description: 'whereNotBetween excludes items within range', closure: function (): void {
+test( description: 'whereNotBetween excludes items within range', closure: static function (): void {
     $collection = Filtron::make( [
         ['age' => 15],
         ['age' => 25],
@@ -24,7 +24,7 @@ test( description: 'whereNotBetween excludes items within range', closure: funct
     ;
 } );
 
-test( description: 'whereRegexp matches regular expression', closure: function (): void {
+test( description: 'whereRegexp matches regular expression', closure: static function (): void {
     $collection = Filtron::make( [
         ['name' => 'John'],
         ['name' => 'Jane'],
@@ -44,7 +44,7 @@ test( description: 'whereRegexp matches regular expression', closure: function (
     ;
 } );
 
-test( description: 'whereNotRegexp excludes matches', closure: function (): void {
+test( description: 'whereNotRegexp excludes matches', closure: static function (): void {
     $collection = Filtron::make( [
         ['name' => 'John'],
         ['name' => 'Bob'],
@@ -64,7 +64,7 @@ test( description: 'whereNotRegexp excludes matches', closure: function (): void
     ;
 } );
 
-test( description: 'whereContains matches substring', closure: function (): void {
+test( description: 'whereContains matches substring', closure: static function (): void {
     $collection = Filtron::make( [
         ['email' => 'john@example.com'],
         ['email' => 'jane@yahoo.com'],
@@ -82,7 +82,7 @@ test( description: 'whereContains matches substring', closure: function (): void
     ;
 } );
 
-test( description: 'whereNotContains excludes matches', closure: function (): void {
+test( description: 'whereNotContains excludes matches', closure: static function (): void {
     $collection = Filtron::make( [
         ['email' => 'john@example.com'],
         ['email' => 'jane@yahoo.com'],
@@ -102,7 +102,7 @@ test( description: 'whereNotContains excludes matches', closure: function (): vo
     ;
 } );
 
-test( description: 'whereStartsWith matches beginning of string', closure: function (): void {
+test( description: 'whereStartsWith matches beginning of string', closure: static function (): void {
     $collection = Filtron::make( [
         ['name' => 'John'],
         ['name' => 'Jane'],
@@ -122,7 +122,7 @@ test( description: 'whereStartsWith matches beginning of string', closure: funct
     ;
 } );
 
-test( description: 'whereEndsWith matches end of string', closure: function (): void {
+test( description: 'whereEndsWith matches end of string', closure: static function (): void {
     $collection = Filtron::make( [
         ['name' => 'John'],
         ['name' => 'Jane'],
@@ -140,7 +140,7 @@ test( description: 'whereEndsWith matches end of string', closure: function (): 
     ;
 } );
 
-test( description: 'whereIsInt filters integer values', closure: function (): void {
+test( description: 'whereIsInt filters integer values', closure: static function (): void {
     $collection = Filtron::make( [
         ['value' => 123],
         ['value' => 45.6],
@@ -160,7 +160,7 @@ test( description: 'whereIsInt filters integer values', closure: function (): vo
     ;
 } );
 
-test( description: 'whereIsFloat filters float values', closure: function (): void {
+test( description: 'whereIsFloat filters float values', closure: static function (): void {
     $collection = Filtron::make( [
         ['value' => 123],
         ['value' => 45.6],
@@ -186,7 +186,7 @@ test( description: 'whereIsFloat filters float values', closure: function (): vo
     ;
 } );
 
-test( description: 'whereIsNumeric filters numeric values', closure: function (): void {
+test( description: 'whereIsNumeric filters numeric values', closure: static function (): void {
     $collection = Filtron::make( [
         ['value' => 123],
         ['value' => 45.6],
@@ -213,7 +213,7 @@ test( description: 'whereIsNumeric filters numeric values', closure: function ()
     ;
 } );
 
-test( description: 'whereIsNotInt filters non-integer values', closure: function (): void {
+test( description: 'whereIsNotInt filters non-integer values', closure: static function (): void {
     $collection = Filtron::make( [
         ['value' => 123],
         ['value' => 45.6],
@@ -239,7 +239,7 @@ test( description: 'whereIsNotInt filters non-integer values', closure: function
     ;
 } );
 
-test( description: 'whereIsNotFloat filters non-float values', closure: function (): void {
+test( description: 'whereIsNotFloat filters non-float values', closure: static function (): void {
     $collection = Filtron::make( [
         ['value' => 123],
         ['value' => 45.6],
@@ -266,7 +266,7 @@ test( description: 'whereIsNotFloat filters non-float values', closure: function
     ;
 } );
 
-test( description: 'whereIsNotNumeric filters non-numeric values', closure: function (): void {
+test( description: 'whereIsNotNumeric filters non-numeric values', closure: static function (): void {
     $collection = Filtron::make( [
         ['value' => 123],
         ['value' => 45.6],
@@ -289,7 +289,7 @@ test( description: 'whereIsNotNumeric filters non-numeric values', closure: func
     ;
 } );
 
-test( description: 'whereGreaterThan filters values greater than', closure: function (): void {
+test( description: 'whereGreaterThan filters values greater than', closure: static function (): void {
     $collection = Filtron::make( [
         ['age' => 18],
         ['age' => 25],
@@ -309,7 +309,7 @@ test( description: 'whereGreaterThan filters values greater than', closure: func
     ;
 } );
 
-test( description: 'whereGreaterThanOrEqual filters values greater than or equal', closure: function (): void {
+test( description: 'whereGreaterThanOrEqual filters values greater than or equal', closure: static function (): void {
     $collection = Filtron::make( [
         ['age' => 18],
         ['age' => 20],
@@ -332,7 +332,7 @@ test( description: 'whereGreaterThanOrEqual filters values greater than or equal
     ;
 } );
 
-test( description: 'whereLesserThan filters values lesser than', closure: function (): void {
+test( description: 'whereLesserThan filters values lesser than', closure: static function (): void {
     $collection = Filtron::make( [
         ['age' => 18],
         ['age' => 25],
@@ -350,7 +350,7 @@ test( description: 'whereLesserThan filters values lesser than', closure: functi
     ;
 } );
 
-test( description: 'whereLesserThanOrEqual filters values lesser than or equal', closure: function (): void {
+test( description: 'whereLesserThanOrEqual filters values lesser than or equal', closure: static function (): void {
     $collection = Filtron::make( [
         ['age' => 18],
         ['age' => 20],
@@ -371,7 +371,7 @@ test( description: 'whereLesserThanOrEqual filters values lesser than or equal',
     ;
 } );
 
-test( description: 'whereNotEquals filters values not equal', closure: function (): void {
+test( description: 'whereNotEquals filters values not equal', closure: static function (): void {
     $collection = Filtron::make( [
         ['name' => 'John'],
         ['name' => 'Jane'],
