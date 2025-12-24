@@ -2,7 +2,6 @@
 
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\FieldConfigDto;
-use Filtron\Enums\ComparisonEnum;
 use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
 use Filtron\Support\DataLoader;
@@ -80,7 +79,8 @@ try {
         dataLoader: $loader,
         fieldCollection: $fieldConfigs,
         pageSize: 5
-    )->whereContains( 'name', 'John' );
+    )->whereContains( 'name', 'John' )
+     ->whereGreaterThanOrEqual( 'age', 40 );
 
     $result = $filtron->getPage( 1 );
 
