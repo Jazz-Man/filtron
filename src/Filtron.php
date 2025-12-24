@@ -9,6 +9,7 @@ use CallbackFilterIterator;
 use Exception;
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Constants\WhereInterface;
+use Filtron\Dto\DataObject;
 use Filtron\Dto\QueuedFilterDto;
 use Filtron\Enums\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
@@ -23,6 +24,7 @@ use Filtron\Traits\WhereTrait;
 use Generator;
 use Iterator;
 use IteratorAggregate;
+use JetBrains\PhpStorm\Deprecated;
 use JetBrains\PhpStorm\ExpectedValues;
 use LimitIterator;
 use Traversable;
@@ -98,19 +100,25 @@ final class Filtron implements IteratorAggregate, WhereInterface {
      */
     public function where( string $field, ComparisonEnum $operator, mixed $value = null ): self {
 
+        $fieldConfig = $this->fieldCollection->get( $field );
+
         // Queue the filter instead of immediately applying it
         $queuedFilters = $this->queuedFilters;
 
-        $queuedFilters[] = new QueuedFilterDto(
-            field: $field,
-            fieldConfig: $this->fieldCollection->get( $field ),
-            operator: $operator,
-            value: $value,
+        $filteredResult = new CallbackFilterIterator(
+            $this->filteredData,
+            static fn ( DataObject $row ) => $operator->compare( $row->{$fieldConfig->name}, $value )
         );
+
+        $filteredData = new ArrayIterator();
+
+        foreach ( $filteredResult as $item ) {
+            $filteredData->append( $item );
+        }
 
         return new self(
             originalData: $this->originalData,
-            filteredData: $this->filteredData,
+            filteredData: $filteredData,
             dataLoader: $this->dataLoader,
             fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
@@ -146,6 +154,7 @@ final class Filtron implements IteratorAggregate, WhereInterface {
      *
      * @throws Exception
      */
+    #[Deprecated]
     public function each( callable $callback ): self {
         foreach ( $this->getIterator() as $key => $value ) {
             $callback( $value, $key );
@@ -163,6 +172,7 @@ final class Filtron implements IteratorAggregate, WhereInterface {
      *
      * @throws Exception
      */
+    #[Deprecated]
     public function getIterator(): Traversable {
 
         $iterator = ResolveIterator::resolveIterator( $this->filteredData );
@@ -240,6 +250,7 @@ final class Filtron implements IteratorAggregate, WhereInterface {
      *
      * @throws Exception
      */
+    #[Deprecated]
     private function applyOptimizedFilters( Iterator $iterator, array $filters ): Iterator {
         // Apply filters
         $filteredIterator = $iterator;
