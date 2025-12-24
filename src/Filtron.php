@@ -173,6 +173,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
      *
      * @param callable(mixed $value, mixed $key): iterable|mixed $callback callback function that transforms each element
      */
+    #[Deprecated]
     public function flatMap( callable $callback ): self {
         $currentSource = $this->source;
         $newSource = static function () use ( $currentSource, $callback ): Generator {
@@ -206,6 +207,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
      *
      * @throws Exception
      */
+    #[Deprecated]
     public function pluck( string $field ): self {
         return $this->map( callback: static fn ( $item ) => ValueExtractor::get(
             item: $item,
@@ -216,6 +218,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     /**
      * Flatten nested arrays to specified depth.
      */
+    #[Deprecated]
     public function flatten( int $depth = 1 ): self {
         if ( 1 > $depth ) {
             return $this;
@@ -239,30 +242,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
             queuedFilters: $this->queuedFilters
         );
     }
-
-    /**
-     * Select specific fields from each item (like SQL SELECT).
-     *
-     * Example: ->select('id', 'name', 'content.image.filename')
-     *
-     * @throws Exception
-     */
-    #[Deprecated]
-    public function select( string ...$fields ): self {
-        return $this->map( static function ( $item ) use ( $fields ) {
-            $result = [];
-
-            foreach ( $fields as $field ) {
-                $result[$field] = ValueExtractor::get(
-                    item: $item,
-                    path: $field
-                );
-            }
-
-            return $result;
-        } );
-    }
-
+    
     /**
      * Skip N items from the beginning
      * Uses LimitIterator for efficient SPL-based pagination.
@@ -459,6 +439,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     /**
      * Recursive flatten helper.
      */
+    #[Deprecated]
     private function flattenGenerator( iterable $items, int $depth ): Generator {
         foreach ( $items as $item ) {
             if ( is_iterable( $item ) && 0 < $depth ) {
