@@ -164,40 +164,6 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
             queuedFilters: $this->queuedFilters
         );
     }
-
-    /**
-     * Map and flatten nested arrays/iterables.
-     *
-     * Example: Extract all 'stories' from nested structure
-     * ->flatMap(fn($item) => $item['stories'] ?? [])
-     *
-     * @param callable(mixed $value, mixed $key): iterable|mixed $callback callback function that transforms each element
-     */
-    #[Deprecated]
-    public function flatMap( callable $callback ): self {
-        $currentSource = $this->source;
-        $newSource = static function () use ( $currentSource, $callback ): Generator {
-            foreach ( ResolveIterator::resolveIterator( source: $currentSource ) as $key => $value ) {
-                $result = $callback( $value, $key );
-
-                if ( is_iterable( $result ) ) {
-                    yield from $result;
-                } else {
-                    yield $result;
-                }
-            }
-        };
-
-        return new self(
-            source: $newSource,
-            originalData: $this->originalData,
-            filteredData: $this->filteredData,
-            dataLoader: $this->dataLoader,
-            fieldCollection: $this->fieldCollection,
-            sortConfig: $this->sortConfig,
-            queuedFilters: $this->queuedFilters
-        );
-    }
     
     /**
      * Skip N items from the beginning
