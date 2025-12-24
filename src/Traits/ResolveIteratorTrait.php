@@ -37,24 +37,16 @@ trait ResolveIteratorTrait {
         return new IteratorIterator( $resolved );
     }
 
-    public function mapIterator( callable|Closure $callback, Closure|iterable $source ): Generator {
-
-        /**
-         * @throws Exception
-         */
-        $newSource = function ( callable $callback ) use ( $source ): Generator {
-            foreach ( $this->resolveIterator( source: $source ) as $key => $value ) {
-
-                if ( ! is_iterable( $value ) ) {
-
-                    throw new DeserializationException( \sprintf( 'Cannot deserialize non-iterable value. Got: %s', get_debug_type( $value ) ) );
-                }
-
-                yield $key => $callback( $value, $key );
+    /**
+     * @throws Exception
+     */
+    public function mapIterator( callable $mapCallback, Closure|iterable $source ): Generator {
+        foreach ( $this->resolveIterator( $source ) as $key => $value ) {
+            if ( ! is_iterable( $value ) ) {
+                throw new DeserializationException( \sprintf( 'Cannot deserialize non-iterable value. Got: %s', get_debug_type( $value ) ) );
             }
-        };
 
-        yield from $newSource( $callback );
-
+            yield $key => $mapCallback( $value, $key );
+        }
     }
 }
