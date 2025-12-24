@@ -141,29 +141,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
             queuedFilters: $this->queuedFilters
         );
     }
-
-    /**
-     * Skip N items from the beginning
-     * Uses LimitIterator for efficient SPL-based pagination.
-     */
-    #[Deprecated]
-    public function skip( int $count ): self {
-        $newSource = static fn () => new LimitIterator(
-            iterator: ResolveIterator::resolveIterator( source: $this->filteredData ),
-            offset: max( 0, $count )
-        );
-
-        return new self(
-            source: [],
-            originalData: $this->originalData,
-            filteredData: $newSource,
-            dataLoader: $this->dataLoader,
-            fieldCollection: $this->fieldCollection,
-            sortConfig: $this->sortConfig,
-            queuedFilters: $this->queuedFilters
-        );
-    }
-
+    
     /**
      * Take only N items
      * Uses LimitIterator.
