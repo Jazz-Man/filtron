@@ -143,29 +143,6 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     }
     
     /**
-     * Take only N items
-     * Uses LimitIterator.
-     */
-    #[Deprecated]
-    public function take( int $count ): self {
-        $newSource = static fn () => new LimitIterator(
-            iterator: ResolveIterator::resolveIterator( $this->filteredData ),
-            offset: 0,
-            limit: max( 0, $count )
-        );
-
-        return new self(
-            source: $newSource,
-            originalData: $this->originalData,
-            filteredData: $newSource,
-            dataLoader: $this->dataLoader,
-            fieldCollection: $this->fieldCollection,
-            sortConfig: $this->sortConfig,
-            queuedFilters: $this->queuedFilters
-        );
-    }
-    
-    /**
      * Sort results by field
      * NOTE: Sorting requires materialization.
      */
