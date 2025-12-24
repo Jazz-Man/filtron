@@ -8,6 +8,7 @@ use CallbackFilterIterator;
 use Closure;
 use Filtron\Enums\GroupRelationEnum;
 use Filtron\Support\FilterGroupBuilder;
+use Filtron\Support\ResolveIterator;
 
 trait WhereGroupTrait {
 
@@ -55,8 +56,8 @@ trait WhereGroupTrait {
 
         // Wrap in CallbackFilterIterator
         $currentSource = $this->source;
-        $newSource = fn () => new CallbackFilterIterator(
-            iterator: $this->resolveIterator( $currentSource ),
+        $newSource = static fn () => new CallbackFilterIterator(
+            iterator: ResolveIterator::resolveIterator( $currentSource ),
             callback: static fn ( $item ) => $builder->matches( item: $item )
         );
 
