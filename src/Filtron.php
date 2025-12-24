@@ -46,7 +46,6 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     use WhereGroupTrait;
     use WhereTrait;
 
-
     private int $totalPages;
 
     /**
@@ -147,6 +146,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
      * Skip N items from the beginning
      * Uses LimitIterator for efficient SPL-based pagination.
      */
+    #[Deprecated]
     public function skip( int $count ): self {
         $newSource = static fn () => new LimitIterator(
             iterator: ResolveIterator::resolveIterator( source: $this->filteredData ),
@@ -168,6 +168,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
      * Take only N items
      * Uses LimitIterator.
      */
+    #[Deprecated]
     public function take( int $count ): self {
         $newSource = static fn () => new LimitIterator(
             iterator: ResolveIterator::resolveIterator( $this->filteredData ),
@@ -189,6 +190,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     /**
      * Alias for skip() - Laravel-like.
      */
+    #[Deprecated]
     public function offset( int $count ): self {
         return $this->skip( $count );
     }
@@ -196,6 +198,7 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     /**
      * Alias for take() - Laravel-like.
      */
+    #[Deprecated]
     public function limit( int $count ): self {
         return $this->take( $count );
     }
