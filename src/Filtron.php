@@ -143,27 +143,6 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
             queuedFilters: $this->queuedFilters
         );
     }
-
-    /**
-     * Transform each item using callback.
-     *
-     * Example: ->map(fn($item) => ['id' => $item['id'], 'name' => $item['name']])
-     *
-     * @throws Exception
-     */
-    #[Deprecated]
-    public function map( callable $callback ): self {
-
-        return new self(
-            source: ResolveIterator::mapIterator( $callback, $this->source ),
-            originalData: $this->originalData,
-            filteredData: $this->filteredData,
-            dataLoader: $this->dataLoader,
-            fieldCollection: $this->fieldCollection,
-            sortConfig: $this->sortConfig,
-            queuedFilters: $this->queuedFilters
-        );
-    }
     
     /**
      * Skip N items from the beginning
