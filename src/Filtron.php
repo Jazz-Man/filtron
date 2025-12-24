@@ -11,11 +11,7 @@ use Exception;
 use Filtron\Constants\WhereInterface;
 use Filtron\Enums\ComparisonEnum;
 use Filtron\Enums\GroupRelationEnum;
-use Filtron\Exceptions\DeserializationException;
-use Filtron\Exceptions\InvalidArgument;
 use Filtron\Exceptions\QueryException;
-use Filtron\Serializer\JsonDeserializer;
-use Filtron\Serializer\ObjectDeserializer;
 use Filtron\Support\FilterGroupBuilder;
 use Filtron\Support\SortConfig;
 use Filtron\Support\ValueExtractor;
@@ -24,10 +20,8 @@ use Generator;
 use Iterator;
 use IteratorAggregate;
 use IteratorIterator;
-use JetBrains\PhpStorm\Deprecated;
 use JetBrains\PhpStorm\ExpectedValues;
 use LimitIterator;
-use ReflectionException;
 use Traversable;
 
 /**
@@ -105,44 +99,6 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     }
 
     /**
-     * Map each array item to a dynamic stdClass object using programmatic configuration.
-     *
-     * This method provides an alternative to mapToClass() that doesn't require PHP classes
-     * with attributes. Instead, field mapping is configured programmatically
-     * through an array. Perfect for dynamic scenarios where field selection is determined
-     * at runtime (e.g., by editors through UI).
-     *
-     * Example:
-     * ```php
-     * $users = Filtron::make($data)->mapToDynamic()->toArray();
-     * // Each item is stdClass with mapped fields
-     * ```
-     *
-     * @return self A new Filtron instance with stdClass objects
-     *
-     * @throws DeserializationException If deserialization fails
-     */
-    #[Deprecated( 'This is no longer necessary.' )]
-    public function mapToDynamic(): self {
-        $newSource = function (): Generator {
-            foreach ( $this->resolveIterator( source: $this->source ) as $key => $value ) {
-                // Ensure value is array
-                if ( ! \is_array( $value ) ) {
-                    throw new DeserializationException( \sprintf( 'Cannot deserialize non-array value to stdClass. Got: %s', get_debug_type( $value ) ) );
-                }
-
-                yield $key => ObjectDeserializer::deserialize( data: $value, fieldConfigs: [] );
-            }
-        };
-
-        return new self(
-            source: $newSource,
-            sortConfig: $this->sortConfig,
-            queuedFilters: $this->queuedFilters
-        );
-    }
-
-    /**
      * Filter using custom callback.
      */
     public function whereCallback( callable $callback ): self {
@@ -168,60 +124,6 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
         $newSource = function () use ( $callback ): Generator {
             foreach ( $this->resolveIterator( source: $this->source ) as $key => $value ) {
                 yield $key => $callback( $value, $key );
-            }
-        };
-
-        return new self(
-            source: $newSource,
-            sortConfig: $this->sortConfig,
-            queuedFilters: $this->queuedFilters
-        );
-    }
-
-    /**
-     * Map each array item to a strongly-typed object using MapField attributes.
-     *
-     * This method deserializes array data into objects of the specified class,
-     * using the MapField attribute to control field mapping and error handling.
-     *
-     * Example:
-     * ```php
-     * class User {
-     *     #[MapField('user_id', required: true)]
-     *     public int $id;
-     *
-     *     #[MapField('user.name', trim: true)]
-     *     public string $name;
-     * }
-     *
-     * $users = Filtron::make($data)->mapToClass(User::class)->toArray();
-     * ```
-     *
-     * @template T of object
-     *
-     * @param class-string<T> $className The fully qualified class name to deserialize to
-     *
-     * @return self A new Filtron instance with mapped objects
-     *
-     * @throws DeserializationException If deserialization fails and onError is set to Throw
-     * @throws InvalidArgument          If the class cannot be reflected
-     * @throws ReflectionException      If the class cannot be reflected
-     */
-    #[Deprecated( 'Not sure whether to use it' )]
-    public function mapToClass( string $className ): self {
-
-        if ( ! class_exists( $className ) ) {
-            throw new InvalidArgument( \sprintf( 'Class "%s" does not exist', $className ) );
-        }
-
-        $newSource = function () use ( $className ): Generator {
-            foreach ( $this->resolveIterator( source: $this->source ) as $key => $value ) {
-                // Ensure value is array
-                if ( ! \is_array( $value ) ) {
-                    throw new DeserializationException( \sprintf( 'Cannot deserialize non-array value to class "%s". Got: %s', $className, get_debug_type( $value ) ) );
-                }
-
-                yield $key => JsonDeserializer::deserialize( className: $className, data: $value );
             }
         };
 
