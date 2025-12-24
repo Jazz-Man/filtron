@@ -436,26 +436,6 @@ final readonly class Filtron implements IteratorAggregate, WhereInterface {
     public function toArray(): array {
         return iterator_to_array( iterator: $this->getIterator(), preserve_keys: false );
     }
-    
-    /**
-     * Check if results are empty.
-     *
-     * @throws Exception
-     */
-    #[Deprecated( 'This is no longer necessary.' )]
-    public function isEmpty(): bool {
-        return $this->first() === null;
-    }
-
-    /**
-     * Check if results are not empty.
-     *
-     * @throws Exception
-     */
-    #[Deprecated( 'This is no longer necessary.' )]
-    public function isNotEmpty(): bool {
-        return ! $this->isEmpty();
-    }
 
     /**
      * Execute callback for each item (side effects).
