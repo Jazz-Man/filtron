@@ -10,7 +10,9 @@ use Generator;
 use Iterator;
 use IteratorAggregate;
 use IteratorIterator;
+use JetBrains\PhpStorm\Deprecated;
 
+#[Deprecated]
 trait ResolveIteratorTrait {
 
     /**
@@ -18,7 +20,8 @@ trait ResolveIteratorTrait {
          *
          * @throws Exception
          */
-    public function resolveIterator( Closure|iterable $source ): Iterator {
+    #[Deprecated]
+    public function resolveIterator( Closure|iterable $source ): ArrayIterator|Iterator|IteratorIterator {
         // If Closure, call it to get iterable
         $resolved = $source instanceof Closure ? $source() : $source;
 
@@ -40,6 +43,7 @@ trait ResolveIteratorTrait {
     /**
      * @throws Exception
      */
+    #[Deprecated]
     public function mapIterator( callable $mapCallback, Closure|iterable $source ): Generator {
         foreach ( $this->resolveIterator( $source ) as $key => $value ) {
             if ( ! is_iterable( $value ) ) {
