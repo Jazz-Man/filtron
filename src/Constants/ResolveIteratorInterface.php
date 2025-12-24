@@ -6,7 +6,9 @@ use Closure;
 use Generator;
 use Iterator;
 use IteratorAggregate;
+use JetBrains\PhpStorm\Deprecated;
 
+#[Deprecated]
 interface ResolveIteratorInterface extends IteratorAggregate {
 
     /**
