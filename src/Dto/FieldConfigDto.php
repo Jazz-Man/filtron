@@ -8,7 +8,6 @@ use Closure;
 use Filtron\Enums\TypeEnum;
 use Filtron\Support\ValueExtractor;
 use InvalidArgumentException;
-use JetBrains\PhpStorm\Deprecated;
 
 final readonly class FieldConfigDto {
 
@@ -86,24 +85,6 @@ final readonly class FieldConfigDto {
                 $errors[] = $typeCheckResult;
             }
         }
-
-        if ( empty( $errors ) ) {
-            return ValidationResult::success();
-        }
-
-        return ValidationResult::failure( $errors );
-    }
-
-    /**
-     * Validates a value against this field configuration and returns a structured result.
-     *
-     * @param mixed $value The value to validate
-     *
-     * @return ValidationResult Structured validation result
-     */
-    #[Deprecated( 'Use validate method instead' )]
-    public function validateWithResult( mixed $value ): ValidationResult {
-        $errors = $this->validate( $value );
 
         if ( empty( $errors ) ) {
             return ValidationResult::success();
