@@ -1,11 +1,10 @@
 <?php
 
 use Filtron\Collections\FieldConfigCollection;
-use Filtron\Dto\DataObject;
 use Filtron\Dto\FieldConfigDto;
+use Filtron\Enums\ComparisonEnum;
 use Filtron\Enums\TypeEnum;
 use Filtron\Filtron;
-use Filtron\FiltronNewMvp;
 use Filtron\Support\DataLoader;
 use Filtron\Support\TypeValidator;
 
@@ -37,7 +36,6 @@ try {
     $fieldConfigs->add(
         new FieldConfigDto(
             name: 'id',
-            //            validatorCallback: static fn ( $value ) => TypeValidator::isInt( $value ) ? true : 'ID must be an integer',
             type: TypeEnum::Int
         )
     )
@@ -78,25 +76,15 @@ try {
 
     $loader = new DataLoader( source: $data, fieldCollection: $fieldConfigs );
 
-
     $filtron = Filtron::make(
         dataLoader: $loader,
         fieldCollection: $fieldConfigs,
         pageSize: 5
-    );
-    
+    )->whereContains( 'name', 'John' );
 
-    dump( iterator_to_array($filtron->getIterator()) );
+    $result = $filtron->getPage( 1 );
 
-    //    $filtron = new FiltronNewMvp(
-    //        originalData: $loader->getIterator(),
-    //        fieldCollection: $fieldConfigs,
-    //        pageSize: 5
-    //    );
-    //
-    //    $result = $filtron->getPage( 3 );
-    //
-    //    dump( $result );
+    dump( $result );
 
 } catch ( Exception $e ) {
 
