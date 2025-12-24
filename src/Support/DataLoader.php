@@ -10,7 +10,6 @@ use Filtron\Collections\ErrorStack;
 use Filtron\Collections\FieldConfigCollection;
 use Filtron\Dto\DataObject;
 use Filtron\Dto\FieldConfigDto;
-use Filtron\Dto\ValidationError;
 use Filtron\Exceptions\DeserializationException;
 use JetBrains\PhpStorm\Deprecated;
 
@@ -26,8 +25,7 @@ class DataLoader {
      */
     private array $data = [];
 
-    #[Deprecated( 'Not sure whether to use it' )]
-    private array $errors = []; // Maintains backward compatibility
+    // Maintains backward compatibility
     #[Deprecated( 'Not sure whether to use it' )]
     private ErrorStack $errorStack; // New structured error handling
 
@@ -41,52 +39,6 @@ class DataLoader {
         if ( $fieldCollection->isEmpty() ) {
             throw new Exception( 'Field collection is empty.' );
         }
-    }
-
-    /**
-     * Add raw data to process through the field configurations.
-     *
-     * @param mixed  $object    The raw data object to process
-     * @param string $entityKey Optional key to store the original entity (default: '__entity')
-     *
-     * @return self For method chaining
-     */
-    #[Deprecated( 'Not sure whether to use it' )]
-    public function addData( mixed $object, string $entityKey = '__entity' ): self {
-        // Process each field configuration for this object
-        $result = [];
-        $objectErrors = [];
-
-        /** @var FieldConfigDto $fieldConfig */
-        foreach ( $this->fieldCollection as $fieldConfig ) {
-
-            // Call the callable with the object and field config to get the value
-            $value = $fieldConfig->extract( $object );
-
-            // Validate the value using the field config's validation
-            $validationResult = $fieldConfig->validateWithResult( $value );
-
-            if ( ! $validationResult->isValid() ) {
-                $objectErrors[$fieldConfig->name] = $validationResult->getErrors();
-            } else {
-                $result[$fieldConfig->name] = $value;
-            }
-        }
-
-        if ( ! empty( $objectErrors ) ) {
-            // Store errors for this data item using the new structured approach
-            $validationError = new ValidationError( $object, $objectErrors );
-            $this->errorStack->addError( $validationError );
-
-            // Also maintain backward compatibility by storing in the old array
-            $this->errors[] = $objectErrors;
-        } else {
-            // Add the processed data item to our collection
-            $result[$entityKey] = $object;
-            $this->data[] = $result;
-        }
-
-        return $this;
     }
 
     /**
