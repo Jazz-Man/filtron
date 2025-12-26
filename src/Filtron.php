@@ -6,28 +6,25 @@ namespace Filtron;
 
 use ArrayIterator;
 use CallbackFilterIterator;
-use Closure;
-use Countable;
 use Exception;
+use Filtron\Collections\FieldConfigCollection;
 use Filtron\Constants\WhereInterface;
-use Filtron\Enums\Comparison;
-use Filtron\Enums\GroupRelation;
-use Filtron\Exceptions\DeserializationException;
-use Filtron\Exceptions\InvalidArgument;
-use Filtron\Exceptions\InvalidJsonException;
+use Filtron\Dto\DataObject;
+use Filtron\Enums\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
-use Filtron\Serializer\DynamicDeserializer;
-use Filtron\Serializer\JsonDeserializer;
-use Filtron\Support\FilterGroupBuilder;
+use Filtron\NewMvp\FilteredResult;
+use Filtron\Support\DataLoader;
+use Filtron\Support\ResolveIterator;
+use Filtron\Support\SortConfig;
+use Filtron\Support\TypeValidator;
 use Filtron\Support\ValueExtractor;
+use Filtron\Traits\WhereGroupTrait;
 use Filtron\Traits\WhereTrait;
 use Generator;
 use Iterator;
-use IteratorAggregate;
-use IteratorIterator;
-use JsonException;
+use JetBrains\PhpStorm\Deprecated;
+use JetBrains\PhpStorm\ExpectedValues;
 use LimitIterator;
-use ReflectionException;
 use Traversable;
 
 /**
@@ -40,475 +37,164 @@ use Traversable;
  * - Immutable: each method returns new instance
  * - Lazy: operations execute only during iteration
  * - Composable: SPL iterators chain naturally
+ *
+ * @TODO
+ * - add pagination
+ * - and items count
  */
-final readonly class Filtron implements Countable, IteratorAggregate, WhereInterface {
+final class Filtron implements WhereInterface {
 
+    use WhereGroupTrait;
     use WhereTrait;
+
+    private int $totalPages;
 
     /**
      * Private constructor - use static factory methods.
-     *
-     * @param Closure|iterable<mixed>                      $source     Data source - Closure for rewindable generators, or iterable
-     * @param array{field: string, direction: string}|null $sortConfig
      */
     private function __construct(
-        private Closure|iterable $source,
-        private ?array $sortConfig = null
-    ) {}
+        private readonly ArrayIterator $originalData,
+        private readonly ArrayIterator $filteredData,
+        private readonly DataLoader $dataLoader,
+        private readonly FieldConfigCollection $fieldCollection,
+        private readonly ?SortConfig $sortConfig = null,
+        private readonly int $pageSize = 10,
+    ) {
+        $this->updateTotalPages();
+    }
 
     /**
      * Create Filtron from array or iterable.
      *
-     * @param iterable<mixed> $data
+     * @throws Exception
      */
-    public static function make( iterable $data ): self {
-        return new self( $data );
-    }
+    public static function make(
+        DataLoader $dataLoader,
+        FieldConfigCollection $fieldCollection,
+        int $pageSize = 10,
+    ): self {
 
-    /**
-     * Create Filtron from a generator factory (Closure)
-     * This enables rewindable generators.
-     *
-     * @param Closure $factory Closure that returns Generator|iterable
-     */
-    public static function lazy( Closure $factory ): self {
-        return new self( $factory );
-    }
+        $originalData = $dataLoader->getIterator();
 
-    /**
-     * Create Filtron from JSON string.
-     *
-     * @throws InvalidJsonException
-     */
-    public static function fromJson( string $json ): self {
-        try {
-            $decoded = json_decode( $json, true, 512, JSON_THROW_ON_ERROR );
-        } catch ( JsonException $e ) {
-            throw InvalidJsonException::fromError( $e->getMessage() );
-        }
-
-        if ( ! \is_array( $decoded ) ) {
-            throw InvalidJsonException::fromError( 'JSON must decode to an array or object' );
-        }
-
-        return new self( $decoded );
+        return new self(
+            originalData: $originalData,
+            filteredData: $originalData,
+            dataLoader: $dataLoader,
+            fieldCollection: $fieldCollection,
+            pageSize: $pageSize,
+        );
     }
 
     /**
      * Filter items using field, operator, and value
-     * Uses CallbackFilterIterator for SPL-based filtering.
+     * Queues filters for optimized application during iteration.
      *
      * @param string $field Field name (supports dot notation)
      *
      * @throws QueryException
+     * @throws Exception
      */
-    public function where( string $field, Comparison $operator, mixed $value = null ): self {
-        // Create new instance with CallbackFilterIterator wrapping current source
+    public function where( string $field, ComparisonEnum $operator, mixed $value = null ): self {
 
-        $newSource = fn () => new CallbackFilterIterator(
-            $this->resolveIterator( $this->source ),
-            static fn ( $item ) => $operator->compare(
-                ValueExtractor::get( $item, $field ),
-                $value
-            )
+        $fieldConfig = $this->fieldCollection->get( $field );
+
+        $filteredResult = new CallbackFilterIterator(
+            ResolveIterator::resolveIterator( $this->filteredData ),
+            static fn ( DataObject $row ) => $operator->compare( $row->{$fieldConfig->name}, $value )
         );
 
-        return new self( $newSource, $this->sortConfig );
-    }
+        $filteredData = new ArrayIterator();
 
-    /**
-     * Map each array item to a dynamic stdClass object using programmatic configuration.
-     *
-     * This method provides an alternative to mapToClass() that doesn't require PHP classes
-     * with attributes. Instead, field mapping and validation is configured programmatically
-     * through an array. Perfect for dynamic scenarios where field selection is determined
-     * at runtime (e.g., by editors through UI).
-     *
-     * Example:
-     * ```php
-     * $config = [
-     *     'id' => [
-     *         'field' => 'user_id',
-     *         'type' => 'int',
-     *         'required' => true,
-     *         'strict' => true,
-     *     ],
-     *     'name' => [
-     *         'field' => 'user.profile.name',
-     *         'type' => 'string',
-     *         'trim' => true,
-     *         'default' => 'Unknown',
-     *     ],
-     * ];
-     *
-     * $users = Filtron::make($data)->mapToDynamic($config)->toArray();
-     * // Each item is stdClass with $user->id and $user->name
-     * ```
-     *
-     * @param array<string, array{
-     *     field: string,
-     *     type?: string,
-     *     required?: bool,
-     *     strict?: bool,
-     *     trim?: bool,
-     *     convertEmptyToNull?: bool,
-     *     default?: mixed,
-     *     onError?: ErrorStrategy
-     * }> $config Field configuration map where keys are property names
-     *
-     * @return self A new Filtron instance with stdClass objects
-     *
-     * @throws DeserializationException If validation fails
-     */
-    public function mapToDynamic( array $config ): self {
-        $currentSource = $this->source;
-        $newSource = function () use ( $currentSource, $config ): Generator {
-            foreach ( $this->resolveIterator( $currentSource ) as $key => $value ) {
-                // Ensure value is array
-                if ( ! \is_array( $value ) ) {
-                    throw new DeserializationException( \sprintf( 'Cannot deserialize non-array value to stdClass. Got: %s', get_debug_type( $value ) ) );
-                }
-
-                yield $key => DynamicDeserializer::deserialize( $value, $config );
-            }
-        };
-
-        return new self( $newSource, $this->sortConfig );
-    }
-
-    /**
-     * Filter using custom callback.
-     */
-    public function whereCallback( callable $callback ): self {
-        $currentSource = $this->source;
-        $newSource = fn () => new CallbackFilterIterator(
-            $this->resolveIterator( $currentSource ),
-            $callback
-        );
-
-        return new self( $newSource, $this->sortConfig );
-    }
-
-    /**
-     * Transform each item using callback.
-     *
-     * Example: ->map(fn($item) => ['id' => $item['id'], 'name' => $item['name']])
-     */
-    public function map( callable $callback ): self {
-        $currentSource = $this->source;
-        $newSource = function () use ( $currentSource, $callback ): Generator {
-            foreach ( $this->resolveIterator( $currentSource ) as $key => $value ) {
-                yield $key => $callback( $value, $key );
-            }
-        };
-
-        return new self( $newSource, $this->sortConfig );
-    }
-
-    /**
-     * Map each array item to a strongly-typed object using MapField attributes.
-     *
-     * This method deserializes array data into objects of the specified class,
-     * using the MapField attribute to control field mapping, validation, and error handling.
-     *
-     * Example:
-     * ```php
-     * class User {
-     *     #[MapField('user_id', required: true)]
-     *     public int $id;
-     *
-     *     #[MapField('user.name', trim: true)]
-     *     public string $name;
-     * }
-     *
-     * $users = Filtron::make($data)->mapToClass(User::class)->toArray();
-     * ```
-     *
-     * @template T of object
-     *
-     * @param class-string<T> $className The fully qualified class name to deserialize to
-     *
-     * @return self A new Filtron instance with mapped objects
-     *
-     * @throws DeserializationException If strict validation fails and onError is set to Throw
-     * @throws InvalidArgument          If the class cannot be reflected
-     * @throws ReflectionException      If the class cannot be reflected
-     */
-    public function mapToClass( string $className ): self {
-
-        if ( ! class_exists( $className ) ) {
-            throw new InvalidArgument( \sprintf( 'Class "%s" does not exist', $className ) );
+        foreach ( $filteredResult as $item ) {
+            $filteredData->append( $item );
         }
 
-        $currentSource = $this->source;
-
-        $newSource = function () use ( $currentSource, $className ): Generator {
-            foreach ( $this->resolveIterator( $currentSource ) as $key => $value ) {
-                // Ensure value is array
-                if ( ! \is_array( $value ) ) {
-                    throw new DeserializationException( \sprintf( 'Cannot deserialize non-array value to class "%s". Got: %s', $className, get_debug_type( $value ) ) );
-                }
-
-                yield $key => JsonDeserializer::deserialize( $className, $value );
-            }
-        };
-
-        return new self( $newSource, $this->sortConfig );
-    }
-
-    /**
-     * Map and flatten nested arrays/iterables.
-     *
-     * Example: Extract all 'stories' from nested structure
-     * ->flatMap(fn($item) => $item['stories'] ?? [])
-     *
-     * @param callable(mixed $value, mixed $key): iterable|mixed $callback Callback function that transforms each element.
-     */
-    public function flatMap( callable $callback ): self {
-        $currentSource = $this->source;
-        $newSource = function () use ( $currentSource, $callback ): Generator {
-            foreach ( $this->resolveIterator( $currentSource ) as $key => $value ) {
-                $result = $callback( $value, $key );
-
-                if ( is_iterable( $result ) ) {
-                    yield from $result;
-                } else {
-                    yield $result;
-                }
-            }
-        };
-
-        return new self( $newSource, $this->sortConfig );
-    }
-
-    /**
-     * Extract a single field from each item (using dot notation).
-     *
-     * Example: Extract all image URLs
-     * ->pluck('content.image.filename')
-     */
-    public function pluck( string $field ): self {
-        return $this->map( static fn ( $item ) => ValueExtractor::get( $item, $field ) );
-    }
-
-    /**
-     * Extract the value for a specific key from the collection.
-     *
-     * This is useful when the collection contains key-value pairs and you want
-     * to extract the value associated with a specific key (e.g., 'stories').
-     * If the key exists, returns a new collection with the value.
-     * If the key doesn't exist, returns an empty collection.
-     *
-     * @param string $key The key to extract from the collection
-     *
-     * @return self A new collection containing the value for the specified key, or empty if key not found
-     */
-    public function extractKey( string $key ): self {
-        $currentSource = $this->source;
-        $newSource = function () use ( $currentSource, $key ) {
-            $iterator = $this->resolveIterator( $currentSource );
-
-            // Check if the key exists in the collection
-            foreach ( $iterator as $k => $value ) {
-                if ( $k === $key ) {
-
-                    if ( is_iterable( $value ) ) {
-                        yield from $value;
-                    } else {
-                        yield $k => $value;
-                    }
-
-                    return; // Stop after finding the first match
-                }
-            }
-            // If key not found, we don't yield anything, creating an empty collection
-        };
-
-        return new self( $newSource, $this->sortConfig );
-    }
-
-    /**
-     * Flatten nested arrays to specified depth.
-     */
-    public function flatten( int $depth = 1 ): self {
-        if ( 1 > $depth ) {
-            return $this;
-        }
-
-        $currentSource = $this->source;
-        $newSource = function () use ( $currentSource, $depth ): Generator {
-            yield from $this->flattenGenerator(
-                $this->resolveIterator( $currentSource ),
-                $depth
-            );
-        };
-
-        return new self( $newSource, $this->sortConfig );
-    }
-
-    /**
-     * Select specific fields from each item (like SQL SELECT).
-     *
-     * Example: ->select('id', 'name', 'content.image.filename')
-     */
-    public function select( string ...$fields ): self {
-        return $this->map( static function ( $item ) use ( $fields ) {
-            $result = [];
-
-            foreach ( $fields as $field ) {
-                $result[$field] = ValueExtractor::get( $item, $field );
-            }
-
-            return $result;
-        } );
-    }
-
-    /**
-     * Skip N items from the beginning
-     * Uses LimitIterator for efficient SPL-based pagination.
-     */
-    public function skip( int $count ): self {
-        $currentSource = $this->source;
-        $newSource = fn () => new LimitIterator(
-            $this->resolveIterator( $currentSource ),
-            max( 0, $count )
+        return new self(
+            originalData: $this->originalData,
+            filteredData: $filteredData,
+            dataLoader: $this->dataLoader,
+            fieldCollection: $this->fieldCollection,
+            sortConfig: $this->sortConfig,
         );
-
-        return new self( $newSource, $this->sortConfig );
-    }
-
-    /**
-     * Take only N items
-     * Uses LimitIterator.
-     */
-    public function take( int $count ): self {
-        $currentSource = $this->source;
-        $newSource = fn () => new LimitIterator(
-            $this->resolveIterator( $currentSource ),
-            0,
-            max( 0, $count )
-        );
-
-        return new self( $newSource, $this->sortConfig );
-    }
-
-    /**
-     * Alias for skip() - Laravel-like.
-     */
-    public function offset( int $count ): self {
-        return $this->skip( $count );
-    }
-
-    /**
-     * Alias for take() - Laravel-like.
-     */
-    public function limit( int $count ): self {
-        return $this->take( $count );
     }
 
     /**
      * Sort results by field
      * NOTE: Sorting requires materialization.
      */
-    public function orderBy( string $field, string $direction = 'asc' ): self {
-        return new self( $this->source, [
-            'field' => $field,
-            'direction' => strtolower( $direction ) === 'desc' ? 'desc' : 'asc',
-        ] );
+    public function orderBy(
+        string $field,
+        #[ExpectedValues( valuesFromClass: SortConfig::class )]
+        string $direction = SortConfig::SORT_ASC
+    ): self {
+
+        return new self(
+            originalData: $this->originalData,
+            filteredData: $this->filteredData,
+            dataLoader: $this->dataLoader,
+            fieldCollection: $this->fieldCollection,
+            sortConfig: new SortConfig(
+                field: $field,
+                direction: $direction
+            ),
+        );
     }
 
     /**
-     * Sort results descending.
-     */
-    public function orderByDesc( string $field ): self {
-        return $this->orderBy( $field, 'desc' );
-    }
-
-    /**
-     * Get first item that matches filters.
-     *
-     * @return mixed|null
-     *
      * @throws Exception
      */
-    public function first(): mixed {
-        foreach ( $this->getIterator() as $item ) {
-            return $item;
+    public function getPage( int $page ): FilteredResult {
+        if ( ! TypeValidator::between( $page, 1, $this->totalPages ) ) {
+
+            throw new Exception( \sprintf( 'Page must be between 1 and %d', $this->totalPages ) );
         }
 
-        return null;
-    }
+        $currentPage = (int) max( 1, min( $page, $this->totalPages ) );
 
-    /**
-     * Get all items as array (materializes the iterator chain).
-     *
-     * @return array<int, mixed>
-     *
-     * @throws Exception
-     */
-    public function toArray(): array {
-        return iterator_to_array( $this->getIterator(), false );
-    }
+        $offset = ( $currentPage - 1 ) * $this->pageSize;
 
-    /**
-     * Get results as JSON string.
-     *
-     * @throws Exception
-     */
-    public function toJson( int $flags = 0 ): string {
-        return json_encode( $this->toArray(), $flags );
-    }
+        $data = new ArrayIterator();
 
-    /**
-     * Count filtered results.
-     *
-     * @throws Exception
-     */
-    public function count(): int {
-        return iterator_count( $this->getIterator() );
-    }
+        $limit = new LimitIterator(
+            iterator: $this->filteredData,
+            offset: $offset,
+            limit: $this->pageSize
+        );
 
-    /**
-     * Check if results are empty.
-     *
-     * @throws Exception
-     */
-    public function isEmpty(): bool {
-        return $this->first() === null;
-    }
-
-    /**
-     * Check if results are not empty.
-     *
-     * @throws Exception
-     */
-    public function isNotEmpty(): bool {
-        return ! $this->isEmpty();
-    }
-
-    /**
-     * Execute callback for each item (side effects).
-     *
-     * @throws Exception
-     */
-    public function each( callable $callback ): self {
-        foreach ( $this->getIterator() as $key => $value ) {
-            $callback( $value, $key );
+        foreach ( $limit as $item ) {
+            $data->append( $item );
         }
 
-        return $this;
+        return new FilteredResult(
+            currentPage: $currentPage,
+            totalPages: $this->totalPages,
+            totalItems: $this->filteredData->count(),
+            pageSize: $this->pageSize,
+            offset: $offset,
+            hasPrevious: 1 < $currentPage,
+            hasNext: $currentPage < $this->totalPages,
+            previousPage: 1 < $currentPage ? $currentPage - 1 : null,
+            nextPage: $currentPage < $this->totalPages ? $currentPage + 1 : null,
+            itemsOnPage: $data->count(),
+            fromItem: $offset + 1,
+            toItem: min( $offset + $this->pageSize, $this->filteredData->count() ),
+            data: (array) $data
+        );
     }
 
     /**
      * Get iterator for foreach support
      * This is where the magic happens - SPL chain + generators execute here.
+     * Applies queued filters to the data.
      *
      * @return Traversable<int, mixed>
      *
      * @throws Exception
      */
+    #[Deprecated]
     public function getIterator(): Traversable {
-        $iterator = $this->resolveIterator( $this->source );
+
+        $iterator = ResolveIterator::resolveIterator( $this->filteredData );
 
         // If sorting required, must materialize
         if ( null !== $this->sortConfig ) {
@@ -521,112 +207,51 @@ final readonly class Filtron implements Countable, IteratorAggregate, WhereInter
         yield from $iterator;
     }
 
-    /**
-     * Create an OR group - at least one filter must match.
-     *
-     * @param Closure(FilterGroupBuilder): void $callback
-     */
-    public function orGroup( Closure $callback ): self {
-        return $this->filterGroup( GroupRelation::OR, $callback );
-    }
+    private function updateTotalPages(): void {
+        $this->totalPages = (int) max( 1, ceil( $this->filteredData->count() / $this->pageSize ) );
 
-    /**
-     * Create an XOR group - exactly one filter must match.
-     *
-     * @param Closure(FilterGroupBuilder): void $callback
-     */
-    public function xorGroup( Closure $callback ): self {
-        return $this->filterGroup( GroupRelation::XOR, $callback );
-    }
-
-    /**
-     * Create an AND group - all filters must match.
-     *
-     * @param Closure(FilterGroupBuilder): void $callback
-     */
-    public function andGroup( Closure $callback ): self {
-        return $this->filterGroup( GroupRelation::AND, $callback );
-    }
-
-    /**
-     * Create a filter group with specified relation.
-     *
-     * @param Closure(FilterGroupBuilder): void $callback
-     */
-    private function filterGroup( GroupRelation $relation, Closure $callback ): self {
-        // Build the group
-        $builder = new FilterGroupBuilder( $relation );
-        $callback( $builder );
-
-        // If group is empty, return unchanged
-        if ( $builder->isEmpty() ) {
-            return $this;
-        }
-
-        // Wrap in CallbackFilterIterator
-        $currentSource = $this->source;
-        $newSource = fn () => new CallbackFilterIterator(
-            $this->resolveIterator( $currentSource ),
-            static fn ( $item ) => $builder->matches( $item )
-        );
-
-        return new self( $newSource, $this->sortConfig );
-    }
-
-    /**
-     * Resolve source (Closure or iterable) to Iterator.
-     *
-     * @throws Exception
-     */
-    private function resolveIterator( Closure|iterable $source ): Iterator {
-        // If Closure, call it to get iterable
-        $resolved = $source instanceof Closure ? $source() : $source;
-
-        if ( $resolved instanceof Iterator ) {
-            return $resolved;
-        }
-
-        if ( $resolved instanceof IteratorAggregate ) {
-            return $resolved->getIterator();
-        }
-
-        if ( \is_array( $resolved ) ) {
-            return new ArrayIterator( $resolved );
-        }
-
-        return new IteratorIterator( $resolved );
     }
 
     /**
      * Apply sorting (requires materialization).
      */
     private function applySorting( Iterator $iterator ): Generator {
-        $items = iterator_to_array( $iterator, true );
+        $items = iterator_to_array( iterator: $iterator );
 
-        $field = $this->sortConfig['field'];
-        $direction = $this->sortConfig['direction'];
-        $multiplier = 'asc' === $direction ? 1 : -1;
+        $field = $this->sortConfig->field;
+        $direction = $this->sortConfig->direction;
+        $multiplier = SortConfig::SORT_ASC === $direction ? 1 : -1;
 
-        uasort( $items, static function ( $a, $b ) use ( $field, $multiplier ) {
-            $valueA = ValueExtractor::get( $a, $field );
-            $valueB = ValueExtractor::get( $b, $field );
+        uasort( array: $items, callback: static function ( $a, $b ) use ( $field, $multiplier ) {
+            $valueA = ValueExtractor::get(
+                item: $a,
+                path: $field
+            );
+            $valueB = ValueExtractor::get(
+                item: $b,
+                path: $field
+            );
 
+            // Handle null values: nulls should always be sorted last regardless of direction
+            if ( null === $valueA && null === $valueB ) {
+                // Both are null, maintain relative order
+                return 0;
+            }
+
+            if ( null === $valueA ) {
+                // Only valueA is null, put it last regardless of sort direction
+                return 1; // positive value means $valueA is greater (last)
+            }
+
+            if ( null === $valueB ) {
+                // Only valueB is null, put it last regardless of sort direction
+                return -1; // negative value means $valueB is greater (last)
+            }
+
+            // Both values are non-null, use standard comparison
             return $multiplier * ( $valueA <=> $valueB );
         } );
 
         yield from $items;
-    }
-
-    /**
-     * Recursive flatten helper.
-     */
-    private function flattenGenerator( iterable $items, int $depth ): Generator {
-        foreach ( $items as $item ) {
-            if ( is_iterable( $item ) && 0 < $depth ) {
-                yield from $this->flattenGenerator( $item, $depth - 1 );
-            } else {
-                yield $item;
-            }
-        }
     }
 }
