@@ -5,195 +5,195 @@ declare( strict_types=1 );
 namespace Filtron\Tests\Query\Constraint;
 
 use Filtron\Constants\ComparisonConstants;
-use Filtron\Enums\Comparison;
+use Filtron\Enums\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
 
-it( 'creates comparison from operator', function ( string $operator, Comparison $expected ): void {
-    expect( Comparison::fromOperator( $operator ) )->toBe( $expected );
+it( description: 'creates comparison from operator', closure: static function ( string $operator, ComparisonEnum $expected ): void {
+    expect( ComparisonEnum::fromOperator( $operator ) )->toBe( $expected );
 } )->with( [
-    [ComparisonConstants::EQUALS, Comparison::Equals],
-    [ComparisonConstants::NOT_EQUALS, Comparison::NotEquals],
-    [ComparisonConstants::NOT_EQUALS_ALT, Comparison::NotEquals],
-    [ComparisonConstants::GREATER_THAN, Comparison::GreaterThan],
-    [ComparisonConstants::GREATER_THAN_OR_EQUAL, Comparison::GreaterThanOrEqual],
-    [ComparisonConstants::LESSER_THAN, Comparison::LesserThan],
-    [ComparisonConstants::LESSER_THAN_OR_EQUAL, Comparison::LesserThanOrEqual],
-    [ComparisonConstants::BETWEEN, Comparison::Between],
-    [ComparisonConstants::IN, Comparison::In],
-    [ComparisonConstants::NOT_IN, Comparison::NotIn],
-    [ComparisonConstants::REGEXP, Comparison::Regexp],
-    [ComparisonConstants::NOT_REGEXP, Comparison::NotRegexp],
-    [ComparisonConstants::CONTAINS, Comparison::Contains],
-    [ComparisonConstants::NOT_CONTAIN, Comparison::NotContain],
-    [ComparisonConstants::STARTS_WITH, Comparison::StartsWith],
-    [ComparisonConstants::ENDS_WITH, Comparison::EndsWith],
-    [ComparisonConstants::IS_NULL, Comparison::IsNull],
-    [ComparisonConstants::IS_NOT_NULL, Comparison::IsNotNull],
-    [ComparisonConstants::IS_INT, Comparison::IsInt],
-    [ComparisonConstants::IS_FLOAT, Comparison::IsFloat],
-    [ComparisonConstants::IS_NUMERIC, Comparison::IsNumeric],
-    [ComparisonConstants::IS_NOT_INT, Comparison::IsNotInt],
-    [ComparisonConstants::IS_NOT_FLOAT, Comparison::IsNotFloat],
-    [ComparisonConstants::IS_NOT_NUMERIC, Comparison::IsNotNumeric],
+    [ComparisonConstants::EQUALS, ComparisonEnum::Equals],
+    [ComparisonConstants::NOT_EQUALS, ComparisonEnum::NotEquals],
+    [ComparisonConstants::NOT_EQUALS_ALT, ComparisonEnum::NotEquals],
+    [ComparisonConstants::GREATER_THAN, ComparisonEnum::GreaterThan],
+    [ComparisonConstants::GREATER_THAN_OR_EQUAL, ComparisonEnum::GreaterThanOrEqual],
+    [ComparisonConstants::LESSER_THAN, ComparisonEnum::LesserThan],
+    [ComparisonConstants::LESSER_THAN_OR_EQUAL, ComparisonEnum::LesserThanOrEqual],
+    [ComparisonConstants::BETWEEN, ComparisonEnum::Between],
+    [ComparisonConstants::IN, ComparisonEnum::In],
+    [ComparisonConstants::NOT_IN, ComparisonEnum::NotIn],
+    [ComparisonConstants::REGEXP, ComparisonEnum::Regexp],
+    [ComparisonConstants::NOT_REGEXP, ComparisonEnum::NotRegexp],
+    [ComparisonConstants::CONTAINS, ComparisonEnum::Contains],
+    [ComparisonConstants::NOT_CONTAIN, ComparisonEnum::NotContain],
+    [ComparisonConstants::STARTS_WITH, ComparisonEnum::StartsWith],
+    [ComparisonConstants::ENDS_WITH, ComparisonEnum::EndsWith],
+    [ComparisonConstants::IS_NULL, ComparisonEnum::IsNull],
+    [ComparisonConstants::IS_NOT_NULL, ComparisonEnum::IsNotNull],
+    [ComparisonConstants::IS_INT, ComparisonEnum::IsInt],
+    [ComparisonConstants::IS_FLOAT, ComparisonEnum::IsFloat],
+    [ComparisonConstants::IS_NUMERIC, ComparisonEnum::IsNumeric],
+    [ComparisonConstants::IS_NOT_INT, ComparisonEnum::IsNotInt],
+    [ComparisonConstants::IS_NOT_FLOAT, ComparisonEnum::IsNotFloat],
+    [ComparisonConstants::IS_NOT_NUMERIC, ComparisonEnum::IsNotNumeric],
 ] );
 
-it( 'throws exception for unknown operator', function (): void {
-    Comparison::fromOperator( 'UNKNOWN_OPERATOR' );
-} )->throws( QueryException::class, \sprintf( QueryException::MESSAGE_UNKNOWN_OPERATOR, 'UNKNOWN_OPERATOR' ) );
+it( description: 'throws exception for unknown operator', closure: static function (): void {
+    ComparisonEnum::fromOperator( 'UNKNOWN_OPERATOR' );
+} )->throws( exception: QueryException::class, exceptionMessage: \sprintf( QueryException::MESSAGE_UNKNOWN_OPERATOR, 'UNKNOWN_OPERATOR' ) );
 
-it( 'tries to create comparison from operator', function ( string $operator, ?Comparison $expected ): void {
-    expect( Comparison::tryFromOperator( $operator ) )->toBe( $expected );
+it( description: 'tries to create comparison from operator', closure: static function ( string $operator, ?ComparisonEnum $expected ): void {
+    expect( ComparisonEnum::tryFromOperator( $operator ) )->toBe( $expected );
 } )->with( [
-    [ComparisonConstants::EQUALS, Comparison::Equals],
-    [ComparisonConstants::IS_NULL, Comparison::IsNull],
-    [ComparisonConstants::NOT_BETWEEN, Comparison::NotBetween],
-    [ComparisonConstants::IS_NOT_NULL, Comparison::IsNotNull],
+    [ComparisonConstants::EQUALS, ComparisonEnum::Equals],
+    [ComparisonConstants::IS_NULL, ComparisonEnum::IsNull],
+    [ComparisonConstants::NOT_BETWEEN, ComparisonEnum::NotBetween],
+    [ComparisonConstants::IS_NOT_NULL, ComparisonEnum::IsNotNull],
     ['UNKNOWN', null],
 ] );
 
 it(
-    'compares values correctly',
-    function ( Comparison $comparison, mixed $subject, mixed $reference, bool $expected ): void {
-        expect( $comparison->compare( $subject, $reference ) )->toBe( $expected );
+    description: 'compares values correctly',
+    closure: static function ( ComparisonEnum $comparison, mixed $subject, mixed $reference, bool $expected ): void {
+        expect( $comparison->compare( subject: $subject, reference: $reference ) )->toBe( $expected );
     }
 )->with( [
     // Equals
-    [Comparison::Equals, 5, 5, true],
-    [Comparison::Equals, 'test', 'test', true],
-    [Comparison::Equals, 5, '5', false],
+    [ComparisonEnum::Equals, 5, 5, true],
+    [ComparisonEnum::Equals, 'test', 'test', true],
+    [ComparisonEnum::Equals, 5, '5', false],
 
     // Not Equals
-    [Comparison::NotEquals, 5, 10, true],
-    [Comparison::NotEquals, 'a', 'b', true],
-    [Comparison::NotEquals, 5, 5, false],
+    [ComparisonEnum::NotEquals, 5, 10, true],
+    [ComparisonEnum::NotEquals, 'a', 'b', true],
+    [ComparisonEnum::NotEquals, 5, 5, false],
 
     // Greater Than
-    [Comparison::GreaterThan, 10, 5, true],
-    [Comparison::GreaterThan, 5, 10, false],
-    [Comparison::GreaterThan, 5, 5, false],
+    [ComparisonEnum::GreaterThan, 10, 5, true],
+    [ComparisonEnum::GreaterThan, 5, 10, false],
+    [ComparisonEnum::GreaterThan, 5, 5, false],
 
     // Greater Than or Equal
-    [Comparison::GreaterThanOrEqual, 10, 5, true],
-    [Comparison::GreaterThanOrEqual, 5, 5, true],
-    [Comparison::GreaterThanOrEqual, 4, 5, false],
+    [ComparisonEnum::GreaterThanOrEqual, 10, 5, true],
+    [ComparisonEnum::GreaterThanOrEqual, 5, 5, true],
+    [ComparisonEnum::GreaterThanOrEqual, 4, 5, false],
 
     // Lesser Than
-    [Comparison::LesserThan, 5, 10, true],
-    [Comparison::LesserThan, 10, 5, false],
-    [Comparison::LesserThan, 5, 5, false],
+    [ComparisonEnum::LesserThan, 5, 10, true],
+    [ComparisonEnum::LesserThan, 10, 5, false],
+    [ComparisonEnum::LesserThan, 5, 5, false],
 
     // Lesser Than or Equal
-    [Comparison::LesserThanOrEqual, 5, 10, true],
-    [Comparison::LesserThanOrEqual, 5, 5, true],
-    [Comparison::LesserThanOrEqual, 10, 5, false],
+    [ComparisonEnum::LesserThanOrEqual, 5, 10, true],
+    [ComparisonEnum::LesserThanOrEqual, 5, 5, true],
+    [ComparisonEnum::LesserThanOrEqual, 10, 5, false],
 
     // Between
-    [Comparison::Between, 5, [1, 10], true],
-    [Comparison::Between, 1, [1, 10], true],
-    [Comparison::Between, 10, [1, 10], true],
-    [Comparison::Between, 0, [1, 10], false],
-    [Comparison::Between, 11, [1, 10], false],
+    [ComparisonEnum::Between, 5, [1, 10], true],
+    [ComparisonEnum::Between, 1, [1, 10], true],
+    [ComparisonEnum::Between, 10, [1, 10], true],
+    [ComparisonEnum::Between, 0, [1, 10], false],
+    [ComparisonEnum::Between, 11, [1, 10], false],
 
     // Not Between
-    [Comparison::NotBetween, 0, [1, 10], true],
-    [Comparison::NotBetween, 11, [1, 10], true],
-    [Comparison::NotBetween, 1, [1, 10], false],
-    [Comparison::NotBetween, 10, [1, 10], false],
-    [Comparison::NotBetween, 5, [1, 10], false],
+    [ComparisonEnum::NotBetween, 0, [1, 10], true],
+    [ComparisonEnum::NotBetween, 11, [1, 10], true],
+    [ComparisonEnum::NotBetween, 1, [1, 10], false],
+    [ComparisonEnum::NotBetween, 10, [1, 10], false],
+    [ComparisonEnum::NotBetween, 5, [1, 10], false],
 
     // In
-    [Comparison::In, 'a', ['a', 'b', 'c'], true],
-    [Comparison::In, 'd', ['a', 'b', 'c'], false],
+    [ComparisonEnum::In, 'a', ['a', 'b', 'c'], true],
+    [ComparisonEnum::In, 'd', ['a', 'b', 'c'], false],
 
     // Not In
-    [Comparison::NotIn, 'd', ['a', 'b', 'c'], true],
-    [Comparison::NotIn, 'a', ['a', 'b', 'c'], false],
+    [ComparisonEnum::NotIn, 'd', ['a', 'b', 'c'], true],
+    [ComparisonEnum::NotIn, 'a', ['a', 'b', 'c'], false],
 
     // Regexp
-    [Comparison::Regexp, 'hello', '/^h.*o$/', true],
-    [Comparison::Regexp, 'world', '/^h.*o$/', false],
+    [ComparisonEnum::Regexp, 'hello', '/^h.*o$/', true],
+    [ComparisonEnum::Regexp, 'world', '/^h.*o$/', false],
 
     // Not Regexp
-    [Comparison::NotRegexp, 'world', '/^h.*o$/', true],
-    [Comparison::NotRegexp, 'hello', '/^h.*o$/', false],
+    [ComparisonEnum::NotRegexp, 'world', '/^h.*o$/', true],
+    [ComparisonEnum::NotRegexp, 'hello', '/^h.*o$/', false],
 
     // Contains
-    [Comparison::Contains, 'hello world', 'world', true],
-    [Comparison::Contains, 'hello', 'world', false],
+    [ComparisonEnum::Contains, 'hello world', 'world', true],
+    [ComparisonEnum::Contains, 'hello', 'world', false],
 
     // Not Contain
-    [Comparison::NotContain, 'hello', 'world', true],
-    [Comparison::NotContain, 'hello world', 'world', false],
+    [ComparisonEnum::NotContain, 'hello', 'world', true],
+    [ComparisonEnum::NotContain, 'hello world', 'world', false],
 
     // Number type checks - Integer
-    [Comparison::IsInt, 42, null, true],
-    [Comparison::IsInt, '42', null, true],
-    [Comparison::IsInt, 42.0, null, true],
-    [Comparison::IsInt, '42.0', null, false],
-    [Comparison::IsInt, '042', null, false],
-    [Comparison::IsInt, true, null, false],
-    [Comparison::IsInt, false, null, false],
-    [Comparison::IsInt, null, null, false],
+    [ComparisonEnum::IsInt, 42, null, true],
+    [ComparisonEnum::IsInt, '42', null, true],
+    [ComparisonEnum::IsInt, 42.0, null, true],
+    [ComparisonEnum::IsInt, '42.0', null, false],
+    [ComparisonEnum::IsInt, '042', null, false],
+    [ComparisonEnum::IsInt, true, null, false],
+    [ComparisonEnum::IsInt, false, null, false],
+    [ComparisonEnum::IsInt, null, null, false],
 
     // Float checks
-    [Comparison::IsFloat, 42.5, null, true],
-    [Comparison::IsFloat, '42.5', null, true],
-    [Comparison::IsFloat, 42, null, true],
-    [Comparison::IsFloat, '42', null, true],
-    [Comparison::IsFloat, '42.5.6', null, false],
-    [Comparison::IsFloat, 'not a number', null, false],
+    [ComparisonEnum::IsFloat, 42.5, null, true],
+    [ComparisonEnum::IsFloat, '42.5', null, true],
+    [ComparisonEnum::IsFloat, 42, null, true],
+    [ComparisonEnum::IsFloat, '42', null, true],
+    [ComparisonEnum::IsFloat, '42.5.6', null, false],
+    [ComparisonEnum::IsFloat, 'not a number', null, false],
 
     // Numeric checks
-    [Comparison::IsNumeric, 42, null, true],
-    [Comparison::IsNumeric, 42.5, null, true],
-    [Comparison::IsNumeric, '42', null, true],
-    [Comparison::IsNumeric, '42.5', null, true],
-    [Comparison::IsNumeric, ' 42.5 ', null, true],
-    [Comparison::IsNumeric, '1e4', null, true],
-    [Comparison::IsNumeric, '0x539', null, false],
-    [Comparison::IsNumeric, 'not numeric', null, false],
+    [ComparisonEnum::IsNumeric, 42, null, true],
+    [ComparisonEnum::IsNumeric, 42.5, null, true],
+    [ComparisonEnum::IsNumeric, '42', null, true],
+    [ComparisonEnum::IsNumeric, '42.5', null, true],
+    [ComparisonEnum::IsNumeric, ' 42.5 ', null, true],
+    [ComparisonEnum::IsNumeric, '1e4', null, true],
+    [ComparisonEnum::IsNumeric, '0x539', null, false],
+    [ComparisonEnum::IsNumeric, 'not numeric', null, false],
 
     // Negated number checks
-    [Comparison::IsNotInt, '42.5', null, true],
-    [Comparison::IsNotFloat, '42', null, false],
-    [Comparison::IsNotNumeric, 'not numeric', null, true],
-    [Comparison::IsNotInt, 42, null, false],
-    [Comparison::IsNotFloat, 42.5, null, false],
-    [Comparison::IsNotNumeric, 42, null, false],
+    [ComparisonEnum::IsNotInt, '42.5', null, true],
+    [ComparisonEnum::IsNotFloat, '42', null, false],
+    [ComparisonEnum::IsNotNumeric, 'not numeric', null, true],
+    [ComparisonEnum::IsNotInt, 42, null, false],
+    [ComparisonEnum::IsNotFloat, 42.5, null, false],
+    [ComparisonEnum::IsNotNumeric, 42, null, false],
 
     // Edge cases for numeric
-    [Comparison::IsNumeric, '  22  ', null, true],
-    [Comparison::IsNumeric, "\t22\n", null, true],
-    [Comparison::IsNumeric, '1.2e3', null, true],
-    [Comparison::IsNumeric, '1.2.3', null, false],
-    [Comparison::IsNumeric, '', null, false],
-    [Comparison::IsNumeric, ' ', null, false],
-    [Comparison::IsNumeric, null, null, false],
-    [Comparison::IsNumeric, true, null, false],
-    [Comparison::IsNumeric, [], null, false],
+    [ComparisonEnum::IsNumeric, '  22  ', null, true],
+    [ComparisonEnum::IsNumeric, "\t22\n", null, true],
+    [ComparisonEnum::IsNumeric, '1.2e3', null, true],
+    [ComparisonEnum::IsNumeric, '1.2.3', null, false],
+    [ComparisonEnum::IsNumeric, '', null, false],
+    [ComparisonEnum::IsNumeric, ' ', null, false],
+    [ComparisonEnum::IsNumeric, null, null, false],
+    [ComparisonEnum::IsNumeric, true, null, false],
+    [ComparisonEnum::IsNumeric, [], null, false],
 
     // Is Null / Is Not Null
-    [Comparison::IsNull, null, null, true],
-    [Comparison::IsNull, 0, null, false],
-    [Comparison::IsNull, '', null, false],
-    [Comparison::IsNull, 'test', null, false],
-    [Comparison::IsNotNull, null, null, false],
-    [Comparison::IsNotNull, 0, null, true],
-    [Comparison::IsNotNull, '', null, true],
-    [Comparison::IsNotNull, 'test', null, true],
+    [ComparisonEnum::IsNull, null, null, true],
+    [ComparisonEnum::IsNull, 0, null, false],
+    [ComparisonEnum::IsNull, '', null, false],
+    [ComparisonEnum::IsNull, 'test', null, false],
+    [ComparisonEnum::IsNotNull, null, null, false],
+    [ComparisonEnum::IsNotNull, 0, null, true],
+    [ComparisonEnum::IsNotNull, '', null, true],
+    [ComparisonEnum::IsNotNull, 'test', null, true],
 
     // Starts With
-    [Comparison::StartsWith, 'hello world', 'hello', true],
-    [Comparison::StartsWith, 'world', 'hello', false],
+    [ComparisonEnum::StartsWith, 'hello world', 'hello', true],
+    [ComparisonEnum::StartsWith, 'world', 'hello', false],
 
     // Ends With
-    [Comparison::EndsWith, 'hello world', 'world', true],
-    [Comparison::EndsWith, 'hello', 'world', false],
+    [ComparisonEnum::EndsWith, 'hello world', 'world', true],
+    [ComparisonEnum::EndsWith, 'hello', 'world', false],
 ] );
 
 it(
-    'validates reference values',
-    function ( Comparison $comparison, mixed $reference, ?string $expectedException = null ): void {
+    description: 'validates reference values',
+    closure: function ( ComparisonEnum $comparison, mixed $reference, ?string $expectedException = null ): void {
         if ( $expectedException ) {
             $this->expectException( QueryException::class );
             $this->expectExceptionMessage( $expectedException );
@@ -207,115 +207,115 @@ it(
     }
 )->with( [
     // Valid cases
-    [Comparison::Equals, 1],
-    [Comparison::NotEquals, 'test'],
-    [Comparison::GreaterThan, 5],
-    [Comparison::GreaterThanOrEqual, 5.5],
-    [Comparison::LesserThan, 10],
-    [Comparison::LesserThanOrEqual, 10.5],
-    [Comparison::Between, [1, 10]],
-    [Comparison::NotBetween, [1, 10]],
-    [Comparison::In, [1, 2, 3]],
-    [Comparison::NotIn, ['a', 'b', 'c']],
-    [Comparison::Regexp, '/^test$/'],
-    [Comparison::NotRegexp, '/^test$/'],
-    [Comparison::Contains, 'test'],
-    [Comparison::NotContain, 'test'],
-    [Comparison::StartsWith, 'test'],
-    [Comparison::EndsWith, 'test'],
+    [ComparisonEnum::Equals, 1],
+    [ComparisonEnum::NotEquals, 'test'],
+    [ComparisonEnum::GreaterThan, 5],
+    [ComparisonEnum::GreaterThanOrEqual, 5.5],
+    [ComparisonEnum::LesserThan, 10],
+    [ComparisonEnum::LesserThanOrEqual, 10.5],
+    [ComparisonEnum::Between, [1, 10]],
+    [ComparisonEnum::NotBetween, [1, 10]],
+    [ComparisonEnum::In, [1, 2, 3]],
+    [ComparisonEnum::NotIn, ['a', 'b', 'c']],
+    [ComparisonEnum::Regexp, '/^test$/'],
+    [ComparisonEnum::NotRegexp, '/^test$/'],
+    [ComparisonEnum::Contains, 'test'],
+    [ComparisonEnum::NotContain, 'test'],
+    [ComparisonEnum::StartsWith, 'test'],
+    [ComparisonEnum::EndsWith, 'test'],
 
     // Invalid cases
     [
-        Comparison::Between,
+        ComparisonEnum::Between,
         'not an array',
         \sprintf( QueryException::MESSAGE_INVALID_BETWEEN, 'Between' ),
     ],
     [
-        Comparison::Between,
+        ComparisonEnum::Between,
         [1],
         \sprintf( QueryException::MESSAGE_INVALID_BETWEEN, 'Between' ),
     ],
     [
-        Comparison::Between,
+        ComparisonEnum::Between,
         [1, 2, 3],
         \sprintf( QueryException::MESSAGE_INVALID_BETWEEN, 'Between' ),
     ],
     [
-        Comparison::Between,
+        ComparisonEnum::Between,
 
         ['a' => 1, 'b' => 2],
         \sprintf( QueryException::MESSAGE_INVALID_BETWEEN, 'Between' ),
     ],
     [
-        Comparison::In,
+        ComparisonEnum::In,
         'not an array',
         \sprintf( QueryException::MESSAGE_INVALID_IN, 'In' ),
     ],
     [
-        Comparison::NotIn,
+        ComparisonEnum::NotIn,
         'not an array',
         \sprintf( QueryException::MESSAGE_INVALID_IN, 'NotIn' ),
     ],
     [
-        Comparison::Regexp,
+        ComparisonEnum::Regexp,
         '',
         \sprintf( QueryException::MESSAGE_INVALID_REGEXP, 'Regexp' ),
     ],
     [
-        Comparison::Regexp,
+        ComparisonEnum::Regexp,
         'invalid regexp[',
         \sprintf( QueryException::MESSAGE_INVALID_REGEXP, 'Regexp' ),
     ],
     [
-        Comparison::Contains,
+        ComparisonEnum::Contains,
         '',
         \sprintf( QueryException::MESSAGE_INVALID_CONTAINS_STRING, 'Contains' ),
     ],
     [
-        Comparison::NotContain,
+        ComparisonEnum::NotContain,
         '',
         \sprintf( QueryException::MESSAGE_INVALID_CONTAINS_STRING, 'NotContain' ),
     ],
     [
-        Comparison::StartsWith,
+        ComparisonEnum::StartsWith,
         '',
         \sprintf( QueryException::MESSAGE_INVALID_CONTAINS_STRING, 'StartsWith' ),
     ],
     [
-        Comparison::EndsWith,
+        ComparisonEnum::EndsWith,
         '',
         \sprintf( QueryException::MESSAGE_INVALID_CONTAINS_STRING, 'EndsWith' ),
     ],
     // Null checks - should always pass validation
-    [Comparison::IsNull, null],
-    [Comparison::IsNull, 'any value'],
-    [Comparison::IsNotNull, null],
-    [Comparison::IsNotNumeric, 'any value'],
-    [Comparison::IsInt, 'any value'],
-    [Comparison::IsFloat, 'any value'],
-    [Comparison::IsNumeric, 'any value'],
-    [Comparison::IsNotInt, 'any value'],
-    [Comparison::IsNotFloat, 'any value'],
+    [ComparisonEnum::IsNull, null],
+    [ComparisonEnum::IsNull, 'any value'],
+    [ComparisonEnum::IsNotNull, null],
+    [ComparisonEnum::IsNotNumeric, 'any value'],
+    [ComparisonEnum::IsInt, 'any value'],
+    [ComparisonEnum::IsFloat, 'any value'],
+    [ComparisonEnum::IsNumeric, 'any value'],
+    [ComparisonEnum::IsNotInt, 'any value'],
+    [ComparisonEnum::IsNotFloat, 'any value'],
 ] );
 
-it( 'handles different types in comparison', function (): void {
+it( description: 'handles different types in comparison', closure: static function (): void {
     // Test type-safe comparison for Equals/NotEquals
-    expect( Comparison::Equals->compare( '5', 5 ) )
+    expect( ComparisonEnum::Equals->compare( subject: '5', reference: 5 ) )
         ->toBeFalse()
-        ->and( Comparison::Equals->compare( '5', '5' ) )
+        ->and( ComparisonEnum::Equals->compare( subject: '5', reference: '5' ) )
         ->toBeTrue()
-        ->and( Comparison::NotEquals->compare( '5', 5 ) )
+        ->and( ComparisonEnum::NotEquals->compare( subject: '5', reference: 5 ) )
         ->toBeTrue()
-        ->and( Comparison::NotEquals->compare( '5', '6' ) )
+        ->and( ComparisonEnum::NotEquals->compare( subject: '5', reference: '6' ) )
         ->toBeTrue()
     ;
 } );
 
-it( 'handles edge cases for string operations', function (): void {
+it( description: 'handles edge cases for string operations', closure: static function (): void {
     // Exact match
-    expect( Comparison::StartsWith->compare( 'test', 'test' ) )
+    expect( ComparisonEnum::StartsWith->compare( subject: 'test', reference: 'test' ) )
         ->toBeTrue()
-        ->and( Comparison::EndsWith->compare( 'test', 'test' ) )
+        ->and( ComparisonEnum::EndsWith->compare( subject: 'test', reference: 'test' ) )
         ->toBeTrue()
     ;
 } );

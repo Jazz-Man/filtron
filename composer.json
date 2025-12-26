@@ -24,6 +24,7 @@
     },
     "require-dev": {
         "ext-xdebug": "*",
+        "fakerphp/faker": "^1.24",
         "jazzman/php-cs-fixer-rules": "^0.3.0",
         "jetbrains/phpstorm-attributes": "^1.2",
         "pestphp/pest": "^4.1",
@@ -37,11 +38,12 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "Filtron\\Tests\\": "tests/"
+            "Filtron\\Tests\\": "tests/",
+            "Filtron\\Tests\\MockData\\": "tests/MockData/"
         }
     },
     "scripts": {
-        "tests": "pest --parallel",
+        "tests": "pest --parallel --bail",
         "tests:watch": "pest --watch",
         "coverage": "pest --coverage",
         "coverage:html": "pest --coverage-html coverage",

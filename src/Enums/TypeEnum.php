@@ -9,7 +9,7 @@ use Filtron\Support\TypeValidator;
 /**
  * Supported scalar types for property type casting.
  */
-enum Type: string {
+enum TypeEnum: string {
 
     case Int = 'int';
     case Float = 'float';
