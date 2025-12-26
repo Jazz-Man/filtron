@@ -9,7 +9,7 @@ use Filtron\Exceptions\QueryException;
 use Filtron\Support\TypeValidator;
 use JetBrains\PhpStorm\ExpectedValues;
 
-enum Comparison: string {
+enum ComparisonEnum: string {
 
     case Equals = ComparisonConstants::EQUALS;
     case NotEquals = ComparisonConstants::NOT_EQUALS;
@@ -102,6 +102,20 @@ enum Comparison: string {
      */
     public function compare( mixed $subject, mixed $reference ): bool {
         $this->accept( $reference );
+
+        // Handle null values for non-null-check operations - null values never match except for explicit null checks
+        if ( null === $subject && ! \in_array( $this, [self::IsNull, self::IsNotNull, self::IsInt, self::IsFloat, self::IsNumeric, self::IsNotInt, self::IsNotFloat, self::IsNotNumeric], true ) ) {
+            return false;
+        }
+
+        // For type checking operations, null is not any type
+        if ( null === $subject && \in_array( $this, [self::IsInt, self::IsFloat, self::IsNumeric], true ) ) {
+            return false; // null is not any type
+        }
+
+        if ( null === $subject && \in_array( $this, [self::IsNotInt, self::IsNotFloat, self::IsNotNumeric], true ) ) {
+            return true; // null is not any of these types
+        }
 
         return match ( $this ) {
             self::Equals => self::isSingleValue( $subject ) ? $subject === $reference : $subject === $reference,
