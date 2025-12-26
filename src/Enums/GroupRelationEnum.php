@@ -7,7 +7,7 @@ namespace Filtron\Enums;
 /**
  * Defines relationship between filters within a group.
  */
-enum GroupRelation: string {
+enum GroupRelationEnum: string {
 
     /**
      * OR - Any filter in the group can match (at least one must match)
