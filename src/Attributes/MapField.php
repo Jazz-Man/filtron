@@ -5,6 +5,7 @@ declare( strict_types=1 );
 namespace Filtron\Attributes;
 
 use Attribute;
+use JetBrains\PhpStorm\Deprecated;
 
 /**
  * Maps a JSON field to a class property.
@@ -16,6 +17,7 @@ use Attribute;
  * #[MapField('user.profile.name', trim: true, required: true)]
  * public string $name;
  */
+#[Deprecated( 'Not sure whether to use it' )]
 #[Attribute( Attribute::TARGET_PROPERTY )]
 final readonly class MapField {
 
