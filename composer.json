@@ -27,6 +27,7 @@
         "fakerphp/faker": "^1.24",
         "jazzman/php-cs-fixer-rules": "^0.3.0",
         "jetbrains/phpstorm-attributes": "^1.2",
+        "nikic/fast-route": "^1.3",
         "pestphp/pest": "^4.1",
         "roave/security-advisories": "@dev",
         "symfony/var-dumper": "^7.4"
@@ -39,7 +40,7 @@
     "autoload-dev": {
         "psr-4": {
             "Filtron\\Tests\\": "tests/",
-            "Filtron\\Tests\\MockData\\": "tests/MockData/"
+            "FiltronServer\\": "server/"
         }
     },
     "scripts": {
