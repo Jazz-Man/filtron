@@ -12,7 +12,6 @@ use Filtron\Constants\WhereInterface;
 use Filtron\Dto\DataObject;
 use Filtron\Enums\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
-use Filtron\NewMvp\FilteredResult;
 use Filtron\Support\DataLoader;
 use Filtron\Support\ResolveIterator;
 use Filtron\Support\SortConfig;
