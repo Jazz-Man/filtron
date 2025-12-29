@@ -6,6 +6,7 @@ namespace Filtron\Serializer;
 
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Exceptions\DeserializationException;
+use JetBrains\PhpStorm\Deprecated;
 
 /**
  * Configuration-based deserializer that creates associative arrays.
@@ -30,6 +31,7 @@ use Filtron\Exceptions\DeserializationException;
  * // $user['name'] = 'John'
  * ```
  */
+#[Deprecated( 'Not sure whether to use it' )]
 final class ArrayDeserializer extends DeserializerData {
 
     /**

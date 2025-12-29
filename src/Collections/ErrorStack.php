@@ -5,15 +5,17 @@ declare( strict_types=1 );
 namespace Filtron\Collections;
 
 use Filtron\Dto\ValidationError;
+use JetBrains\PhpStorm\Deprecated;
 
 /**
  * Manages a collection of ValidationError objects for centralized validation error management.
  */
+#[Deprecated( "Not sure if we'll use it" )]
 class ErrorStack {
 
     /**
-         * @var ValidationError[]
-         */
+     * @var ValidationError[]
+     */
     private array $errors = [];
 
     /**

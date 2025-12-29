@@ -5,7 +5,9 @@ namespace Filtron\Serializer;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Exceptions\DeserializationException;
 use Filtron\Support\ValueExtractor;
+use JetBrains\PhpStorm\Deprecated;
 
+#[Deprecated( 'Not sure whether to use it' )]
 abstract class DeserializerData {
 
     /**

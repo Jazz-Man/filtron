@@ -4,9 +4,12 @@ declare( strict_types=1 );
 
 namespace Filtron\Dto;
 
+use JetBrains\PhpStorm\Deprecated;
+
 /**
  * Represents a validation error with associated object and field-specific errors.
  */
+#[Deprecated( 'Not sure whether to use it' )]
 readonly class ValidationError {
 
     /**
