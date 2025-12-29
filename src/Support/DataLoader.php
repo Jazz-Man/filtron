@@ -13,11 +13,6 @@ use Filtron\Dto\FieldConfigDto;
 use Filtron\Exceptions\DeserializationException;
 use IteratorAggregate;
 
-/**
- * @TODO
- * - add pagination
- * - and items count
- */
 final readonly class DataLoader implements IteratorAggregate {
 
     /**

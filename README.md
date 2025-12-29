@@ -6,17 +6,18 @@ Filtron is a lightweight, framework-independent PHP library that provides elegan
 
 ## Features
 
-- Flexible Filtering - Support for 26 comparison operators with SPL CallbackFilterIterator
-- Filter Groups - OR/XOR/AND relationships between filters (NEW!)
+- Flexible Filtering - Support for 26+ comparison operators with SPL CallbackFilterIterator
+- Filter Groups - OR/XOR/AND relationships between filters
 - Lazy Evaluation - Generator-based processing for memory efficiency
 - SPL Architecture - Uses PHP's Standard Library iterators for maintainability
+- Immutable Design - Each method returns a new instance
 - Fluent API - Chainable methods for readable queries
 - Framework Independent - Pure PHP with zero dependencies
 - Type Safe - Full PHP 8.2+ type declarations and Enums
+- Field Configuration System - Required field validation and extraction setup
 - Dot Notation - Access nested array/object properties
-- Nested Data Handling - flatMap, pluck, flatten for complex structures
 - High Performance - Optimized for both small and large datasets
-- Object Mapping - Map to objects with MapField attributes
+- Comprehensive Pagination - Built-in pagination with detailed metadata
 
 ## Installation
 
@@ -30,15 +31,37 @@ composer require jazzman/filtron
 
 ### Creating a Collection
 
-```php
-use Filtron\Filtron;
+Filtron requires field configuration for data validation and extraction. Here's how to set it up:
 
-// Create from an array
-$collection = Filtron::make([
-    ['name' => 'John', 'age' => 25, 'email' => 'john@example.com'],
-    ['name' => 'Jane', 'age' => 30, 'email' => 'jane@example.com'],
-    ['name' => 'Bob', 'age' => 17, 'email' => 'bob@example.com'],
-]);
+```php
+use Filtron\Collections\FieldConfigCollection;
+use Filtron\Dto\FieldConfigDto;
+use Filtron\Enums\TypeEnum;
+use Filtron\Filtron;
+use Filtron\Support\DataLoader;
+
+// Define field configurations
+$fieldConfigs = new FieldConfigCollection();
+$fieldConfigs->add(new FieldConfigDto(name: 'name', type: TypeEnum::String))
+             ->add(new FieldConfigDto(name: 'age', type: TypeEnum::Int))
+             ->add(new FieldConfigDto(name: 'email', type: TypeEnum::String));
+
+// Create a data loader with your data and field configurations
+$loader = new DataLoader(
+    source: [
+        ['name' => 'John', 'age' => 25, 'email' => 'john@example.com'],
+        ['name' => 'Jane', 'age' => 30, 'email' => 'jane@example.com'],
+        ['name' => 'Bob', 'age' => 17, 'email' => 'bob@example.com'],
+    ],
+    fieldCollection: $fieldConfigs
+);
+
+// Create the Filtron instance
+$collection = Filtron::make(
+    dataLoader: $loader,
+    fieldCollection: $fieldConfigs,
+    pageSize: 10
+);
 ```
 
 ### Filtering Data
@@ -46,27 +69,27 @@ $collection = Filtron::make([
 Filtron provides a comprehensive set of filtering methods with support for all common comparison operators:
 
 ```php
-use Filtron\Enums\Comparison;
+use Filtron\Enums\ComparisonEnum;
 
 // Basic filtering
 $result = $collection
-    ->where('age', Comparison::GreaterThan, 20)
-    ->where('name', Comparison::Contains, 'Jo')
-    ->toArray();
+    ->where('age', ComparisonEnum::GreaterThan, 20)
+    ->where('name', ComparisonEnum::Contains, 'Jo')
+    ->getPage(1); // Returns FilteredResult with pagination data
 
 // Shorthand methods for common comparisons
 $result = $collection
     ->whereBetween('age', 18, 30)
     ->whereIn('name', ['John', 'Jane'])
     ->whereNotIn('age', [15, 16, 17])
-    ->toArray();
+    ->getPage(1);
 
 // String operations
 $result = $collection
     ->whereStartsWith('email', 'j')
     ->whereEndsWith('email', '@example.com')
     ->whereContains('name', 'an')
-    ->toArray();
+    ->getPage(1);
 
 // Numeric operations
 $result = $collection
@@ -74,26 +97,26 @@ $result = $collection
     ->whereGreaterThanOrEqual('age', 25)
     ->whereLesserThan('age', 65)
     ->whereLesserThanOrEqual('age', 65)
-    ->toArray();
+    ->getPage(1);
 
 // Type operations
 $result = $collection
     ->whereIsInt('age')
     ->whereIsFloat('score')
     ->whereIsNumeric('id')
-    ->toArray();
+    ->getPage(1);
 
 // Null checks
 $result = $collection
     ->whereNull('phone_number')
     ->whereNotNull('email')
-    ->toArray();
+    ->getPage(1);
 
 // Regular expressions
 $result = $collection
     ->whereRegexp('email', '/^[^@]+@[^@]+\.[^@]+$/')
     ->whereNotRegexp('name', '/^\d+$/')
-    ->toArray();
+    ->getPage(1);
 ```
 
 ### Filter Groups
@@ -105,111 +128,28 @@ Filtron supports complex filter combinations using AND, OR, and XOR relationship
 $result = $collection->andGroup(function ($group) {
     $group->whereGreaterThan('age', 20);
     $group->whereContains('email', 'example.com');
-})->toArray();
+})->getPage(1);
 
 // OR group - at least one filter must match
 $result = $collection->orGroup(function ($group) {
     $group->whereStartsWith('name', 'J');
-    $group->where('age', Comparison::LesserThan, 18);
-})->toArray();
+    $group->where('age', ComparisonEnum::LesserThan, 18);
+})->getPage(1);
 
 // XOR group - exactly one filter must match
 $result = $collection->xorGroup(function ($group) {
-    $group->where('status', Comparison::Equals, 'active');
-    $group->where('status', Comparison::Equals, 'inactive');
-})->toArray();
+    $group->where('status', ComparisonEnum::Equals, 'active');
+    $group->where('status', ComparisonEnum::Equals, 'inactive');
+})->getPage(1);
 
 // Nested groups for complex logic
 $result = $collection->andGroup(function ($group) {
     $group->orGroup(function ($subGroup) {
-        $subGroup->where('age', Comparison::LesserThan, 18);
-        $subGroup->where('age', Comparison::GreaterThan, 65);
+        $subGroup->where('age', ComparisonEnum::LesserThan, 18);
+        $subGroup->where('age', ComparisonEnum::GreaterThan, 65);
     });
-    $group->where('status', Comparison::Equals, 'active');
-})->toArray();
-```
-
-### Transformation Methods
-
-Transform your data using various mapping and extraction methods:
-
-```php
-// Map values to new forms
-$mapped = $collection->map(function ($item) {
-    return [
-        'name' => strtoupper($item['name']),
-        'age_group' => $item['age'] >= 18 ? 'adult' : 'minor'
-    ];
-})->toArray();
-
-// Flat map nested arrays
-$nestedData = Filtron::make([
-    ['items' => [1, 2, 3]],
-    ['items' => [4, 5, 6]]
-]);
-$flattened = $nestedData->flatMap(function ($item) {
-    return $item['items'];
-})->toArray(); // [1, 2, 3, 4, 5, 6]
-
-// Extract specific fields
-$extracted = $collection->select('name', 'email')->toArray();
-
-// Extract nested fields using dot notation
-$emails = $collection->pluck('contact.email')->toArray();
-```
-
-### Object Mapping with MapField
-
-Convert your data arrays to strongly-typed objects using PHP attributes:
-
-```php
-use Filtron\Attributes\MapField;
-
-class User {
-    #[MapField('user_id', required: true)]
-    public int $id;
-
-    #[MapField('user.name', trim: true)]
-    public string $name;
-
-    #[MapField('user.profile.age', strict: true)]
-    public int $age;
-
-    #[MapField('user.email', default: 'no-email@example.com')]
-    public string $email;
-}
-
-// Map array data to User objects
-$users = Filtron::make($data)->mapToClass(User::class)->toArray();
-```
-
-### Utility Methods
-
-Various utility methods for common collection operations:
-
-```php
-// Pagination
-$pageOne = $collection->skip(0)->take(10)->toArray();
-$pageTwo = $collection->skip(10)->take(10)->toArray();
-
-// Or using offset/limit
-$results = $collection->offset(10)->limit(5)->toArray();
-
-// Custom filtering with callbacks
-$customFiltered = $collection->whereCallback(function ($item) {
-    return strlen($item['name']) > 3;
-})->toArray();
-
-// Iterating through results
-$collection->each(function ($item, $index) {
-    echo "Processing item {$index}: {$item['name']}\n";
-});
-
-// Count operations
-$count = $collection->count();
-$hasResults = $collection->isNotEmpty();
-$isEmpty = $collection->isEmpty();
-$first = $collection->first();
+    $group->where('status', ComparisonEnum::Equals, 'active');
+})->getPage(1);
 ```
 
 ### Sorting
@@ -218,13 +158,31 @@ Sort results by fields with ascending or descending order:
 
 ```php
 // Ascending order (default)
-$sorted = $collection->orderBy('age')->toArray();
+$sorted = $collection->orderBy('age')->getPage(1);
 
 // Descending order
-$sorted = $collection->orderBy('age', 'desc')->toArray();
+$sorted = $collection->orderBy('age', 'desc')->getPage(1);
 
 // Or using shorthand method
-$sorted = $collection->orderBy('name', 'desc')->toArray();
+$sorted = $collection->orderBy('name', 'desc')->getPage(1);
+```
+
+### Pagination
+
+Filtron provides comprehensive pagination through the getPage() method:
+
+```php
+// Get first page with 10 items per page
+$pageOne = $collection->getPage(1);
+
+// Access pagination information
+echo "Current page: " . $pageOne->currentPage . "\n";
+echo "Total pages: " . $pageOne->totalPages . "\n";
+echo "Total items: " . $pageOne->totalItems . "\n";
+echo "Items on page: " . $pageOne->itemsOnPage . "\n";
+echo "Has next page: " . ($pageOne->hasNext ? 'Yes' : 'No') . "\n";
+echo "Next page number: " . $pageOne->nextPage . "\n";
+echo "Data: " . print_r($pageOne->data, true) . "\n";
 ```
 
 ### Working with Nested Data
@@ -232,75 +190,64 @@ $sorted = $collection->orderBy('name', 'desc')->toArray();
 Handle complex nested structures with dot notation:
 
 ```php
-$nestedCollection = Filtron::make([
-    ['user' => ['name' => 'John', 'address' => ['city' => 'New York']]],
-    ['user' => ['name' => 'Jane', 'address' => ['city' => 'Los Angeles']]],
-]);
+$nestedCollection = Filtron::make(
+    dataLoader: new DataLoader(
+        source: [
+            ['user' => ['name' => 'John', 'address' => ['city' => 'New York']]],
+            ['user' => ['name' => 'Jane', 'address' => ['city' => 'Los Angeles']]],
+        ],
+        fieldCollection: $fieldConfigs
+    ),
+    fieldCollection: $fieldConfigs
+);
 
 // Filter by nested field
-$filtered = $nestedCollection->where('user.address.city', Comparison::Equals, 'New York')->toArray();
+$filtered = $nestedCollection->where('user.address.city', ComparisonEnum::Equals, 'New York')->getPage(1);
 
-// Extract nested field values
-$cities = $nestedCollection->pluck('user.address.city')->toArray();
-
-// Select specific nested fields
-$selected = $nestedCollection->select('user.name', 'user.address.city')->toArray();
-```
-
-### Flattening Arrays
-
-Flatten nested arrays with configurable depth:
-
-```php
-$nested = Filtron::make([
-    [1, [2, [3, 4]]],
-    [5, [6, [7, 8]]]
-]);
-
-// Shallow flatten (depth 1)
-$shallow = $nested->flatten(1)->toArray(); // [1, [2, [3, 4]], 5, [6, [7, 8]]]
-
-// Deep flatten (depth 2)
-$deep = $nested->flatten(2)->toArray(); // [1, 2, [3, 4], 5, 6, [7, 8]]
-
-// Fully flatten (default depth)
-$full = $nested->flatten()->toArray(); // [1, 2, 3, 4, 5, 6, 7, 8]
-```
-
-### Error Handling
-
-Filtron provides proper error handling for JSON operations:
-
-```php
-use Filtron\Exceptions\InvalidJsonException;
-
-try {
-    $collection = Filtron::fromJson('{"invalid": json}');
-} catch (InvalidJsonException $e) {
-    echo "Invalid JSON: " . $e->getMessage();
-}
+// Access the filtered data
+$filteredData = $filtered->data;
 ```
 
 ## Advanced Usage
+
+### Custom Field Configuration
+
+You can define custom field configurations with validation callbacks:
+
+```php
+use Filtron\Dto\FieldConfigDto;
+use Filtron\Support\TypeValidator;
+
+$fieldConfigs->add(
+    new FieldConfigDto(
+        name: 'email',
+        extractCallback: static fn ($object) => $object['email'] ?? null,
+        validatorCallback: static fn ($value) => TypeValidator::isEmail($value) 
+            ? true 
+            : 'Must be a valid email address',
+        type: TypeEnum::String
+    )
+);
+```
 
 ### Custom Comparison Operators
 
 Create custom comparison logic:
 
 ```php
-use Filtron\Enums\Comparison;
+use Filtron\Enums\ComparisonEnum;
 
-// Using the raw Comparison enum
-$result = $collection->where('field', Comparison::Equals, 'value')->toArray();
+// Using the raw ComparisonEnum
+$result = $collection->where('field', ComparisonEnum::Equals, 'value')->getPage(1);
 
 // Available comparison options:
-// Comparison::Equals, Comparison::NotEquals, Comparison::GreaterThan,
-// Comparison::GreaterThanOrEqual, Comparison::LesserThan, Comparison::LesserThanOrEqual,
-// Comparison::Between, Comparison::NotBetween, Comparison::In, Comparison::NotIn,
-// Comparison::Regexp, Comparison::NotRegexp, Comparison::Contains,
-// Comparison::NotContain, Comparison::StartsWith, Comparison::EndsWith,
-// Comparison::IsNull, Comparison::IsNotNull, Comparison::IsInt, Comparison::IsFloat,
-// Comparison::IsNumeric, Comparison::IsNotInt, Comparison::IsNotFloat, Comparison::IsNotNumeric
+// ComparisonEnum::Equals, ComparisonEnum::NotEquals, ComparisonEnum::GreaterThan,
+// ComparisonEnum::GreaterThanOrEqual, ComparisonEnum::LesserThan, ComparisonEnum::LesserThanOrEqual,
+// ComparisonEnum::Between, ComparisonEnum::NotBetween, ComparisonEnum::In, ComparisonEnum::NotIn,
+// ComparisonEnum::Regexp, ComparisonEnum::NotRegexp, ComparisonEnum::Contains,
+// ComparisonEnum::NotContain, ComparisonEnum::StartsWith, ComparisonEnum::EndsWith,
+// ComparisonEnum::IsNull, ComparisonEnum::IsNotNull, ComparisonEnum::IsInt, ComparisonEnum::IsFloat,
+// ComparisonEnum::IsNumeric, ComparisonEnum::IsNotInt, ComparisonEnum::IsNotFloat, ComparisonEnum::IsNotNumeric
 ```
 
 ### Memory Efficient Processing
@@ -308,20 +255,28 @@ $result = $collection->where('field', Comparison::Equals, 'value')->toArray();
 Filtron uses SPL iterators and generators for memory-efficient processing:
 
 ```php
-// Process large datasets efficiently
-$largeDataset = Filtron::lazy(function () {
-    for ($i = 0; $i < 1000000; $i++) {
-        yield ['id' => $i, 'value' => rand(1, 100)];
-    }
-});
+// Process large datasets efficiently with field configuration
+$fieldConfigs = new FieldConfigCollection();
+$fieldConfigs->add(new FieldConfigDto(name: 'id', type: TypeEnum::Int))
+             ->add(new FieldConfigDto(name: 'value', type: TypeEnum::Int));
 
-// Only processes items as they are accessed
-$filtered = $largeDataset->where('value', Comparison::GreaterThan, 50);
-foreach ($filtered as $item) {
-    // Process each item without loading entire dataset into memory
-    echo $item['id'] . "\n";
-    if ($item['id'] > 100) break; // Early termination
-}
+$loader = new DataLoader(
+    source: function () {
+        for ($i = 0; $i < 1000000; $i++) {
+            yield ['id' => $i, 'value' => rand(1, 100)];
+        }
+    },
+    fieldCollection: $fieldConfigs
+);
+
+$largeDataset = Filtron::make(
+    dataLoader: $loader,
+    fieldCollection: $fieldConfigs
+);
+
+// Only processes items when getPage() is called
+$filtered = $largeDataset->where('value', ComparisonEnum::GreaterThan, 50);
+$result = $filtered->getPage(1); // Process first page of results
 ```
 
 ## Testing
