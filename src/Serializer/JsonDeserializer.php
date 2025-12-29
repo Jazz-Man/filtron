@@ -9,6 +9,7 @@ use Filtron\Enums\TypeEnum;
 use Filtron\Exceptions\DeserializationException;
 use Filtron\Exceptions\InvalidArgument;
 use Filtron\Support\ValueExtractor;
+use JetBrains\PhpStorm\Deprecated;
 use ReflectionClass;
 use ReflectionException;
 use ReflectionNamedType;
@@ -17,6 +18,7 @@ use ReflectionProperty;
 /**
  * Deserializes JSON/array data to strongly-typed PHP objects using MapField attributes.
  */
+#[Deprecated( 'Not sure whether to use it' )]
 final class JsonDeserializer {
 
     /**

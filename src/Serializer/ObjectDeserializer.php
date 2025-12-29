@@ -7,7 +7,7 @@ namespace Filtron\Serializer;
 use Filtron\Dto\DataObject;
 use Filtron\Dto\FieldConfigDto;
 use Filtron\Exceptions\DeserializationException;
-use stdClass;
+use JetBrains\PhpStorm\Deprecated;
 
 /**
  * Configuration-based deserializer that creates stdClass objects.
@@ -32,6 +32,7 @@ use stdClass;
  * // $user->name = 'John'
  * ```
  */
+#[Deprecated( 'Not sure whether to use it' )]
 final class ObjectDeserializer extends DeserializerData {
 
     /**
