@@ -1,6 +1,6 @@
 <?php
 
-namespace Filtron\NewMvp;
+namespace Filtron;
 
 final readonly class FilteredResult {
 
