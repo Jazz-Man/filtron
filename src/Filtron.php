@@ -37,9 +37,6 @@ use Traversable;
  * - Lazy: operations execute only during iteration
  * - Composable: SPL iterators chain naturally
  *
- * @TODO
- * - add pagination
- * - and items count
  */
 final class Filtron implements WhereInterface {
 
