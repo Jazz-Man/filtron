@@ -6,7 +6,7 @@ use Filtron\Data\FieldConfigCollection;
 use Filtron\Data\FieldConfigDto;
 use Filtron\Validation\TypeEnum;
 
-test( 'whereContains method filters data correctly', function(): void {
+test( 'whereContains method filters data correctly', function (): void {
     $fieldConfigs = new FieldConfigCollection();
     $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
         ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
@@ -25,13 +25,12 @@ test( 'whereContains method filters data correctly', function(): void {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test filtering by name containing 'John'
     // This should match both 'John Smith' and 'Bob Johnson' (since 'John' is in 'Johnson')
-    $result = $collection->whereContains( 'name', 'John' )->getPage( 1 );
+    $result = $collection->whereContains( 'name', 'John' )->getPage();
 
     expect( $result->data )
         ->toHaveCount( 2 )
@@ -44,7 +43,7 @@ test( 'whereContains method filters data correctly', function(): void {
     ;
 } );
 
-test( 'whereContains method with multiple matches', function(): void {
+test( 'whereContains method with multiple matches', function (): void {
     $fieldConfigs = new FieldConfigCollection();
     $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
         ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
@@ -63,12 +62,11 @@ test( 'whereContains method with multiple matches', function(): void {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test filtering by email containing 'example.com'
-    $result = $collection->whereContains( 'email', 'example.com' )->getPage( 1 );
+    $result = $collection->whereContains( 'email', 'example.com' )->getPage();
 
     expect( $result->data )
         ->toHaveCount( 3 )
@@ -83,7 +81,7 @@ test( 'whereContains method with multiple matches', function(): void {
     ;
 } );
 
-test( 'whereContains method with no matches', function(): void {
+test( 'whereContains method with no matches', function (): void {
     $fieldConfigs = new FieldConfigCollection();
     $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
         ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
@@ -102,12 +100,11 @@ test( 'whereContains method with no matches', function(): void {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test filtering by name containing 'Zoe'
-    $result = $collection->whereContains( 'name', 'Zoe' )->getPage( 1 );
+    $result = $collection->whereContains( 'name', 'Zoe' )->getPage();
 
     expect( $result->data )
         ->toHaveCount( 0 )

@@ -7,7 +7,7 @@ use Filtron\Data\FieldConfigDto;
 use Filtron\Filtering\ComparisonEnum;
 use Filtron\Validation\TypeEnum;
 
-test( 'sequential filtering with whereContains and whereGreaterThanOrEqual', function(): void {
+test( 'sequential filtering with whereContains and whereGreaterThanOrEqual', function (): void {
     $fieldConfigs = new FieldConfigCollection();
     $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
         ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
@@ -27,14 +27,13 @@ test( 'sequential filtering with whereContains and whereGreaterThanOrEqual', fun
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Apply sequential filters like in the example: whereContains('name', 'John') then whereGreaterThanOrEqual('age', 40)
     $result = $collection->whereContains( 'name', 'John' )
         ->whereGreaterThanOrEqual( 'age', 40 )
-        ->getPage( 1 )
+        ->getPage()
     ;
 
     // Should match 'John Smith' (age 25 - not >= 40) and 'Bob Johnson' (age 45 - matches both) and 'Alice John' (age 35 - not >= 40)
@@ -50,7 +49,7 @@ test( 'sequential filtering with whereContains and whereGreaterThanOrEqual', fun
     ;
 } );
 
-test( 'sequential filtering with multiple conditions', function(): void {
+test( 'sequential filtering with multiple conditions', function (): void {
     $fieldConfigs = new FieldConfigCollection();
     $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
         ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
@@ -71,15 +70,14 @@ test( 'sequential filtering with multiple conditions', function(): void {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Apply multiple sequential filters
     $result = $collection->where( 'age', ComparisonEnum::GreaterThan, 20 )
         ->where( 'score', ComparisonEnum::GreaterThanOrEqual, 80 )
         ->whereContains( 'name', 'e' )  // Names containing 'e' (case-sensitive)
-        ->getPage( 1 )
+        ->getPage()
     ;
 
     // Should match records where age > 20 AND score >= 80 AND name contains 'e'
@@ -95,7 +93,7 @@ test( 'sequential filtering with multiple conditions', function(): void {
     ;
 } );
 
-test( 'sequential filtering preserves data integrity', function(): void {
+test( 'sequential filtering preserves data integrity', function (): void {
     $fieldConfigs = new FieldConfigCollection();
     $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
         ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
@@ -114,14 +112,13 @@ test( 'sequential filtering preserves data integrity', function(): void {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Apply sequential filters
     $result = $collection->where( 'age', ComparisonEnum::GreaterThan, 15 )
         ->whereContains( 'name', 'e' )  // Names containing 'e'
-        ->getPage( 1 )
+        ->getPage()
     ;
 
     // Should match Jane (age 30>15 and name contains 'e') and Alice (age 40>15 and name contains 'e')

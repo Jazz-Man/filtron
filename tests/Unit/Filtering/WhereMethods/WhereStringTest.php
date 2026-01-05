@@ -6,11 +6,12 @@ use Filtron\Data\FieldConfigCollection;
 use Filtron\Data\FieldConfigDto;
 use Filtron\Validation\TypeEnum;
 
-test('whereStartsWith method filters data correctly', function () {
+test( 'whereStartsWith method filters data correctly', function (): void {
     $fieldConfigs = new FieldConfigCollection();
-    $fieldConfigs->add(new FieldConfigDto(name: 'id', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'name', type: TypeEnum::String))
-                 ->add(new FieldConfigDto(name: 'email', type: TypeEnum::String));
+    $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
+        ->add( new FieldConfigDto( name: 'email', type: TypeEnum::String ) )
+    ;
 
     $loader = new DataLoader(
         source: [
@@ -24,25 +25,29 @@ test('whereStartsWith method filters data correctly', function () {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test filtering by name starting with 'J'
-    $result = $collection->whereStartsWith('name', 'J')->getPage(1);
+    $result = $collection->whereStartsWith( 'name', 'J' )->getPage();
 
-    expect($result->data)->toHaveCount(2);
+    expect( $result->data )->toHaveCount( 2 );
     $names = [$result->data[0]->name, $result->data[1]->name];
-    expect($names)->toContain('John');
-    expect($names)->toContain('Jane');
-    expect($result->totalItems)->toBe(2);
-});
+    expect( $names )
+        ->toContain( 'John' )
+        ->and( $names )
+        ->toContain( 'Jane' )
+        ->and( $result->totalItems )
+        ->toBe( 2 )
+    ;
+} );
 
-test('whereEndsWith method filters data correctly', function () {
+test( 'whereEndsWith method filters data correctly', function (): void {
     $fieldConfigs = new FieldConfigCollection();
-    $fieldConfigs->add(new FieldConfigDto(name: 'id', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'name', type: TypeEnum::String))
-                 ->add(new FieldConfigDto(name: 'email', type: TypeEnum::String));
+    $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
+        ->add( new FieldConfigDto( name: 'email', type: TypeEnum::String ) )
+    ;
 
     $loader = new DataLoader(
         source: [
@@ -56,18 +61,23 @@ test('whereEndsWith method filters data correctly', function () {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test filtering by email ending with 'com'
-    $result = $collection->whereEndsWith('email', 'com')->getPage(1);
+    $result = $collection->whereEndsWith( 'email', 'com' )->getPage();
 
-    expect($result->data)->toHaveCount(4);
+    expect( $result->data )->toHaveCount( 4 );
     $names = [$result->data[0]->name, $result->data[1]->name, $result->data[2]->name, $result->data[3]->name];
-    expect($names)->toContain('John');
-    expect($names)->toContain('Jane');
-    expect($names)->toContain('Bob');
-    expect($names)->toContain('Alice');
-    expect($result->totalItems)->toBe(4);
-});
+    expect( $names )
+        ->toContain( 'John' )
+        ->and( $names )
+        ->toContain( 'Jane' )
+        ->and( $names )
+        ->toContain( 'Bob' )
+        ->and( $names )
+        ->toContain( 'Alice' )
+        ->and( $result->totalItems )
+        ->toBe( 4 )
+    ;
+} );

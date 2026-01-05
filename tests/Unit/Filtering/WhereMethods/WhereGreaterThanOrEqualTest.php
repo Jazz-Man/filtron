@@ -6,7 +6,7 @@ use Filtron\Data\FieldConfigCollection;
 use Filtron\Data\FieldConfigDto;
 use Filtron\Validation\TypeEnum;
 
-test( 'whereGreaterThanOrEqual method filters data correctly', function(): void {
+test( 'whereGreaterThanOrEqual method filters data correctly', function (): void {
     $fieldConfigs = new FieldConfigCollection();
     $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
         ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
@@ -25,12 +25,11 @@ test( 'whereGreaterThanOrEqual method filters data correctly', function(): void 
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test filtering by age >= 25
-    $result = $collection->whereGreaterThanOrEqual( 'age', 25 )->getPage( 1 );
+    $result = $collection->whereGreaterThanOrEqual( 'age', 25 )->getPage();
 
     expect( $result->data )
         ->toHaveCount( 3 )
@@ -52,7 +51,7 @@ test( 'whereGreaterThanOrEqual method filters data correctly', function(): void 
     }
 } );
 
-test( 'whereGreaterThanOrEqual method with exact match', function(): void {
+test( 'whereGreaterThanOrEqual method with exact match', function (): void {
     $fieldConfigs = new FieldConfigCollection();
     $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
         ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
@@ -71,12 +70,11 @@ test( 'whereGreaterThanOrEqual method with exact match', function(): void {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test filtering by age >= 30 (exact match should be included)
-    $result = $collection->whereGreaterThanOrEqual( 'age', 30 )->getPage( 1 );
+    $result = $collection->whereGreaterThanOrEqual( 'age', 30 )->getPage();
 
     expect( $result->data )
         ->toHaveCount( 2 )
@@ -95,7 +93,7 @@ test( 'whereGreaterThanOrEqual method with exact match', function(): void {
     }
 } );
 
-test( 'whereGreaterThanOrEqual method with no matches', function(): void {
+test( 'whereGreaterThanOrEqual method with no matches', function (): void {
     $fieldConfigs = new FieldConfigCollection();
     $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
         ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
@@ -114,12 +112,11 @@ test( 'whereGreaterThanOrEqual method with no matches', function(): void {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test filtering by age >= 50 (no matches)
-    $result = $collection->whereGreaterThanOrEqual( 'age', 50 )->getPage( 1 );
+    $result = $collection->whereGreaterThanOrEqual( 'age', 50 )->getPage();
 
     expect( $result->data )
         ->toHaveCount( 0 )

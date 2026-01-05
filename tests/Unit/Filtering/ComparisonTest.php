@@ -4,9 +4,9 @@ declare( strict_types=1 );
 
 namespace Filtron\Tests\Unit\Filtering;
 
+use Filtron\Exceptions\QueryException;
 use Filtron\Filtering\ComparisonConstants;
 use Filtron\Filtering\ComparisonEnum;
-use Filtron\Exceptions\QueryException;
 
 it( description: 'creates comparison from operator', closure: function ( string $operator, ComparisonEnum $expected ): void {
     expect( ComparisonEnum::fromOperator( $operator ) )->toBe( $expected );

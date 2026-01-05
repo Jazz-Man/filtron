@@ -6,11 +6,12 @@ use Filtron\Data\FieldConfigCollection;
 use Filtron\Data\FieldConfigDto;
 use Filtron\Validation\TypeEnum;
 
-test('whereBetween method filters data correctly', function () {
+test( 'whereBetween method filters data correctly', function (): void {
     $fieldConfigs = new FieldConfigCollection();
-    $fieldConfigs->add(new FieldConfigDto(name: 'id', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'name', type: TypeEnum::String))
-                 ->add(new FieldConfigDto(name: 'age', type: TypeEnum::Int));
+    $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
+        ->add( new FieldConfigDto( name: 'age', type: TypeEnum::Int ) )
+    ;
 
     $loader = new DataLoader(
         source: [
@@ -25,26 +26,33 @@ test('whereBetween method filters data correctly', function () {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test filtering by age between 20 and 35 (inclusive)
-    $result = $collection->whereBetween('age', 20, 35)->getPage(1);
+    $result = $collection->whereBetween( 'age', 20, 35 )->getPage();
 
-    expect($result->data)->toHaveCount(3);
+    expect( $result->data )->toHaveCount( 3 );
     $names = [$result->data[0]->name, $result->data[1]->name, $result->data[2]->name];
-    expect($names)->toContain('John');     // age 25
-    expect($names)->toContain('Jane');     // age 30
-    expect($names)->toContain('Charlie');  // age 35
-    expect($result->totalItems)->toBe(3);
-});
+    expect( $names )
+        ->toContain( 'John' )
+        ->and( $names )
+        ->toContain( 'Jane' )
+        ->and( $names )
+        ->toContain( 'Charlie' )
+        ->and( $result->totalItems )
+        ->toBe( 3 )
+    ;     // age 25
+    // age 30
+    // age 35
+} );
 
-test('whereIn method filters data correctly', function () {
+test( 'whereIn method filters data correctly', function (): void {
     $fieldConfigs = new FieldConfigCollection();
-    $fieldConfigs->add(new FieldConfigDto(name: 'id', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'name', type: TypeEnum::String))
-                 ->add(new FieldConfigDto(name: 'age', type: TypeEnum::Int));
+    $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
+        ->add( new FieldConfigDto( name: 'age', type: TypeEnum::Int ) )
+    ;
 
     $loader = new DataLoader(
         source: [
@@ -59,26 +67,33 @@ test('whereIn method filters data correctly', function () {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test filtering by age in [25, 30, 17]
-    $result = $collection->whereIn('age', [25, 30, 17])->getPage(1);
+    $result = $collection->whereIn( 'age', [25, 30, 17] )->getPage();
 
-    expect($result->data)->toHaveCount(3);
+    expect( $result->data )->toHaveCount( 3 );
     $names = [$result->data[0]->name, $result->data[1]->name, $result->data[2]->name];
-    expect($names)->toContain('John');     // age 25
-    expect($names)->toContain('Jane');     // age 30
-    expect($names)->toContain('Bob');      // age 17
-    expect($result->totalItems)->toBe(3);
-});
+    expect( $names )
+        ->toContain( 'John' )
+        ->and( $names )
+        ->toContain( 'Jane' )
+        ->and( $names )
+        ->toContain( 'Bob' )
+        ->and( $result->totalItems )
+        ->toBe( 3 )
+    ;     // age 25
+    // age 30
+    // age 17
+} );
 
-test('whereNotIn method filters data correctly', function () {
+test( 'whereNotIn method filters data correctly', function (): void {
     $fieldConfigs = new FieldConfigCollection();
-    $fieldConfigs->add(new FieldConfigDto(name: 'id', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'name', type: TypeEnum::String))
-                 ->add(new FieldConfigDto(name: 'age', type: TypeEnum::Int));
+    $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
+        ->add( new FieldConfigDto( name: 'age', type: TypeEnum::Int ) )
+    ;
 
     $loader = new DataLoader(
         source: [
@@ -93,17 +108,23 @@ test('whereNotIn method filters data correctly', function () {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test filtering by age not in [25, 17]
-    $result = $collection->whereNotIn('age', [25, 17])->getPage(1);
+    $result = $collection->whereNotIn( 'age', [25, 17] )->getPage();
 
-    expect($result->data)->toHaveCount(3);
+    expect( $result->data )->toHaveCount( 3 );
     $names = [$result->data[0]->name, $result->data[1]->name, $result->data[2]->name];
-    expect($names)->toContain('Jane');     // age 30
-    expect($names)->toContain('Alice');    // age 40
-    expect($names)->toContain('Charlie');  // age 35
-    expect($result->totalItems)->toBe(3);
-});
+    expect( $names )
+        ->toContain( 'Jane' )
+        ->and( $names )
+        ->toContain( 'Alice' )
+        ->and( $names )
+        ->toContain( 'Charlie' )
+        ->and( $result->totalItems )
+        ->toBe( 3 )
+    ;     // age 30
+    // age 40
+    // age 35
+} );
