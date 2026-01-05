@@ -16,7 +16,7 @@ use Filtron\Filtering\ComparisonEnum;
 use Filtron\Filtering\WhereGroupTrait;
 use Filtron\Filtering\WhereInterface;
 use Filtron\Filtering\WhereTrait;
-use Filtron\Sorting\SortConfig;
+
 use Filtron\Support\ResolveIterator;
 use Filtron\Validation\TypeValidator;
 use Generator;
@@ -119,19 +119,57 @@ final class Filtron implements WhereInterface {
      */
     public function orderBy(
         string $field,
-        #[ExpectedValues( valuesFromClass: SortConfig::class )]
-        string $direction = SortConfig::SORT_ASC
+        #[ExpectedValues( values: ['ASC', 'DESC'] )]
+        string $direction = 'ASC'
     ): self {
+        
+        $fieldConfig = $this->fieldCollection->get( $field );
+        
+        $items = iterator_to_array( iterator: $this->filteredData );
+        
+        $multiplier = 'ASC' === $direction ? 1 : -1;
+
+        uasort( array: $items, callback: static function ( $a, $b ) use ( $fieldConfig, $multiplier ) {
+            $valueA = ValueExtractor::get(
+                item: $a,
+                path: $fieldConfig->name
+            );
+            $valueB = ValueExtractor::get(
+                item: $b,
+                path: $fieldConfig->name
+            );
+
+            // Handle null values: nulls should always be sorted last regardless of direction
+            if ( null === $valueA && null === $valueB ) {
+                // Both are null, maintain relative order
+                return 0;
+            }
+
+            if ( null === $valueA ) {
+                // Only valueA is null, put it last regardless of sort direction
+                return 1; // positive value means $valueA is greater (last)
+            }
+
+            if ( null === $valueB ) {
+                // Only valueB is null, put it last regardless of sort direction
+                return -1; // negative value means $valueB is greater (last)
+            }
+
+            // Both values are non-null, use standard comparison
+            return $multiplier * ( $valueA <=> $valueB );
+        } );
+        
+        $sortedData = new ArrayIterator();
+        
+        foreach ( $items as $item ) {
+            $sortedData->append( $item );
+        }
 
         return new self(
             originalData: $this->originalData,
-            filteredData: $this->filteredData,
+            filteredData: $sortedData,
             dataLoader: $this->dataLoader,
             fieldCollection: $this->fieldCollection,
-            sortConfig: new SortConfig(
-                field: $field,
-                direction: $direction
-            ),
         );
     }
 
