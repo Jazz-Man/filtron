@@ -207,46 +207,4 @@ final class Filtron implements WhereInterface {
 
     }
 
-    /**
-     * Apply sorting (requires materialization).
-     */
-    private function applySorting( Iterator $iterator ): Generator {
-        $items = iterator_to_array( iterator: $iterator );
-
-        $field = $this->sortConfig->field;
-        $direction = $this->sortConfig->direction;
-        $multiplier = SortConfig::SORT_ASC === $direction ? 1 : -1;
-
-        uasort( array: $items, callback: static function ( $a, $b ) use ( $field, $multiplier ) {
-            $valueA = ValueExtractor::get(
-                item: $a,
-                path: $field
-            );
-            $valueB = ValueExtractor::get(
-                item: $b,
-                path: $field
-            );
-
-            // Handle null values: nulls should always be sorted last regardless of direction
-            if ( null === $valueA && null === $valueB ) {
-                // Both are null, maintain relative order
-                return 0;
-            }
-
-            if ( null === $valueA ) {
-                // Only valueA is null, put it last regardless of sort direction
-                return 1; // positive value means $valueA is greater (last)
-            }
-
-            if ( null === $valueB ) {
-                // Only valueB is null, put it last regardless of sort direction
-                return -1; // negative value means $valueB is greater (last)
-            }
-
-            // Both values are non-null, use standard comparison
-            return $multiplier * ( $valueA <=> $valueB );
-        } );
-
-        yield from $items;
-    }
 }
