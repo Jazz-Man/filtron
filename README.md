@@ -36,11 +36,11 @@ composer require jazzman/filtron
 Filtron requires field configuration for data validation and extraction. Here's how to set it up:
 
 ```php
-use Filtron\Collections\FieldConfigCollection;
-use Filtron\Dto\FieldConfigDto;
-use Filtron\Enums\TypeEnum;
-use Filtron\Filtron;
-use Filtron\Support\DataLoader;
+use Filtron\Data\FieldConfigCollection;
+use Filtron\Data\FieldConfigDto;
+use Filtron\Validation\TypeEnum;
+use Filtron\Core\Filtron;
+use Filtron\Data\DataLoader;
 
 // Define field configurations
 $fieldConfigs = new FieldConfigCollection();
@@ -71,7 +71,7 @@ $collection = Filtron::make(
 Filtron provides a comprehensive set of filtering methods with support for all common comparison operators:
 
 ```php
-use Filtron\Enums\ComparisonEnum;
+use Filtron\Filtering\ComparisonEnum;
 
 // Basic filtering
 $result = $collection
@@ -217,8 +217,8 @@ $filteredData = $filtered->data;
 You can define custom field configurations with validation callbacks:
 
 ```php
-use Filtron\Dto\FieldConfigDto;
-use Filtron\Support\TypeValidator;
+use Filtron\Data\FieldConfigDto;
+use Filtron\Validation\TypeValidator;
 
 $fieldConfigs->add(
     new FieldConfigDto(
@@ -237,7 +237,7 @@ $fieldConfigs->add(
 Create custom comparison logic:
 
 ```php
-use Filtron\Enums\ComparisonEnum;
+use Filtron\Filtering\ComparisonEnum;
 
 // Using the raw ComparisonEnum
 $result = $collection->where('field', ComparisonEnum::Equals, 'value')->getPage(1);
