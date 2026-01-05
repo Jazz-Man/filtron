@@ -2,12 +2,12 @@
 
 declare( strict_types=1 );
 
-namespace Filtron\Traits;
+namespace Filtron\Filtering;
 
 use CallbackFilterIterator;
 use Closure;
-use Filtron\Enums\GroupRelationEnum;
-use Filtron\Support\FilterGroupBuilder;
+use Filtron\Grouping\GroupRelationEnum;
+use Filtron\Filtering\FilterGroupBuilder;
 use Filtron\Support\ResolveIterator;
 
 trait WhereGroupTrait {
@@ -56,7 +56,7 @@ trait WhereGroupTrait {
 
         // Wrap in CallbackFilterIterator
         $newSource = static fn () => new CallbackFilterIterator(
-            iterator: ResolveIterator::resolveIterator( $this->filteredData ),
+            iterator: \Filtron\Support\ResolveIterator::resolveIterator( $this->filteredData ),
             callback: static fn ( $item ) => $builder->matches( item: $item )
         );
 
