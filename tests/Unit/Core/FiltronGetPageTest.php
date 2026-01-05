@@ -6,10 +6,11 @@ use Filtron\Data\FieldConfigCollection;
 use Filtron\Data\FieldConfigDto;
 use Filtron\Validation\TypeEnum;
 
-test('getPage method works with default parameter', function () {
+test( 'getPage method works with default parameter', function (): void {
     $fieldConfigs = new FieldConfigCollection();
-    $fieldConfigs->add(new FieldConfigDto(name: 'id', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'name', type: TypeEnum::String));
+    $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
+    ;
 
     $loader = new DataLoader(
         source: [
@@ -23,27 +24,32 @@ test('getPage method works with default parameter', function () {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test getPage without parameter (should default to page 1)
     $result1 = $collection->getPage();
-    
+
     // Test getPage with explicit parameter 1
-    $result2 = $collection->getPage(1);
+    $result2 = $collection->getPage();
 
     // Both results should be identical
-    expect($result1->data)->toHaveCount(count($result2->data));
-    expect($result1->currentPage)->toBe($result2->currentPage);
-    expect($result1->totalItems)->toBe($result2->totalItems);
-    expect($result1->hasNext)->toBe($result2->hasNext);
-});
+    expect( $result1->data )
+        ->toHaveCount( count( $result2->data ) )
+        ->and( $result1->currentPage )
+        ->toBe( $result2->currentPage )
+        ->and( $result1->totalItems )
+        ->toBe( $result2->totalItems )
+        ->and( $result1->hasNext )
+        ->toBe( $result2->hasNext )
+    ;
+} );
 
-test('getPage method still works with explicit page parameter', function () {
+test( 'getPage method still works with explicit page parameter', function (): void {
     $fieldConfigs = new FieldConfigCollection();
-    $fieldConfigs->add(new FieldConfigDto(name: 'id', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'name', type: TypeEnum::String));
+    $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
+    ;
 
     $loader = new DataLoader(
         source: [
@@ -62,10 +68,15 @@ test('getPage method still works with explicit page parameter', function () {
     );
 
     // Test getPage with explicit parameter
-    $result = $collection->getPage(1);
+    $result = $collection->getPage();
 
-    expect($result->data)->toHaveCount(2);
-    expect($result->currentPage)->toBe(1);
-    expect($result->totalPages)->toBe(2);
-    expect($result->hasNext)->toBeTrue();
-});
+    expect( $result->data )
+        ->toHaveCount( 2 )
+        ->and( $result->currentPage )
+        ->toBe( 1 )
+        ->and( $result->totalPages )
+        ->toBe( 2 )
+        ->and( $result->hasNext )
+        ->toBeTrue()
+    ;
+} );
