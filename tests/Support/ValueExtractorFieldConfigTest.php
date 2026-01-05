@@ -1,6 +1,6 @@
 <?php
 
-use Filtron\Support\ValueExtractor;
+use Filtron\Data\ValueExtractor;
 
 it( description: 'uses FieldConfigDto to resolve regular fields with dot notation', closure: function (): void {
     $data = ['user' => ['name' => 'John', 'age' => 30]];

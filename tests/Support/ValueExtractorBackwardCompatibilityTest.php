@@ -1,6 +1,6 @@
 <?php
 
-use Filtron\Support\ValueExtractor;
+use Filtron\Data\ValueExtractor;
 
 // Test backward compatibility - existing functionality should still work
 it( description: 'maintains backward compatibility without FieldConfig parameter', closure: function (): void {

@@ -1,6 +1,6 @@
 <?php
 
-use Filtron\Support\TypeValidator;
+use Filtron\Validation\TypeValidator;
 
 // Test the existing TypeValidator functionality before refactoring
 test( description: 'isInt returns true for valid integers', closure: function (): void {
