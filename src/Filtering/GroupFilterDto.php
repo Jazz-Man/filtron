@@ -1,8 +1,8 @@
 <?php
 
-namespace Filtron\Dto;
+namespace Filtron\Filtering;
 
-use Filtron\Enums\ComparisonEnum;
+use Filtron\Filtering\ComparisonEnum;
 use JetBrains\PhpStorm\Immutable;
 
 #[Immutable]
