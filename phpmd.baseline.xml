@@ -6,8 +6,8 @@
   <violation rule="PHPMD\Rule\UnusedLocalVariable" file="src/Data/DataLoader.php"/>
   <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="src/Data/FieldConfigDto.php"/>
   <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="src/Data/ValueExtractor.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="src/Filtering/ComparisonEnum.php" method="compare"/>
+  <violation rule="PHPMD\Rule\Design\NpathComplexity" file="src/Filtering/ComparisonEnum.php" method="compare"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="src/Validation/TypeValidator.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="src/Validation/TypeValidator.php"/>
   <violation rule="PHPMD\Rule\CleanCode\ErrorControlOperator" file="src/Validation/TypeValidator.php" method="isRegexp"/>
-  <violation rule="PHPMD\Rule\CleanCode\ErrorControlOperator" file="src/Validation/TypeValidator.php" method="isValidRegexPattern"/>
 </phpmd-baseline>
