@@ -2,7 +2,6 @@
 
 namespace Filtron\Filtering;
 
-use Filtron\Filtering\ComparisonEnum;
 use JetBrains\PhpStorm\Immutable;
 
 #[Immutable]
