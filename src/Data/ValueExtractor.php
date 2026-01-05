@@ -4,59 +4,27 @@ declare( strict_types=1 );
 
 namespace Filtron\Data;
 
-use JetBrains\PhpStorm\Deprecated;
-
 /**
  * Extract values from arrays and objects using dot notation.
  */
 class ValueExtractor {
 
+    /**
+         * Get a value from an array or object using dot notation.
+         *
+         * @param mixed  $item      The item to extract from (array or object)
+         * @param string $path      The path in dot notation (e.g., 'user.address.city')
+         * @param mixed  $default   Default value if path not found
+         * @param string $separator Path separator (default: '.')
+         *
+         * @return mixed Extracted value or default if not found
+         */
     public static function get(
         mixed $item,
         string $path,
         mixed $default = null,
         string $separator = '.'
     ): mixed {
-        return self::getByPath( item: $item, path: $path, default: $default, separator: $separator );
-    }
-    
-    /**
-     * Get multiple values from an item.
-     *
-     * @param mixed                           $item      The item to extract from
-     * @param array<string|array-key, string> $paths     Array of paths in dot notation
-     * @param string                          $separator Path separator (default: '.')
-     *
-     * @return array<string, mixed>
-     */
-    #[Deprecated( reason: 'not needed' )]
-    public static function getMany(
-        mixed $item,
-        array $paths,
-        string $separator = '.'
-    ): array {
-        $result = [];
-
-        foreach ( $paths as $alias => $path ) {
-            $name_alias = \is_int( $alias ) ? $path : $alias;
-
-            $result[$name_alias] = self::get( item: $item, path: $path, separator: $separator );
-        }
-
-        return $result;
-    }
-
-    /**
-     * Get a value from an array or object using dot notation.
-     *
-     * @param mixed  $item      The item to extract from (array or object)
-     * @param string $path      The path in dot notation (e.g., 'user.address.city')
-     * @param mixed  $default   Default value if path not found
-     * @param string $separator Path separator (default: '.')
-     *
-     * @return mixed Extracted value or default if not found
-     */
-    private static function getByPath( mixed $item, string $path, mixed $default, string $separator = '.' ): mixed {
         if ( empty( $path ) ) {
             return $item; // Return the original item when path is empty
         }
