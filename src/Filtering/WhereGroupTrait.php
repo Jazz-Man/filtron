@@ -4,6 +4,7 @@ declare( strict_types=1 );
 
 namespace Filtron\Filtering;
 
+use ArrayIterator;
 use CallbackFilterIterator;
 use Closure;
 use Filtron\Grouping\GroupRelationEnum;
@@ -53,15 +54,21 @@ trait WhereGroupTrait {
             return $this;
         }
 
-        // Wrap in CallbackFilterIterator
-        $newSource = static fn () => new CallbackFilterIterator(
-            iterator: ResolveIterator::resolveIterator( $this->filteredData ),
-            callback: static fn ( $item ) => $builder->matches( item: $item )
+        // Create filtered result iterator
+        $filteredResult = new CallbackFilterIterator(
+            ResolveIterator::resolveIterator( $this->filteredData ),
+            static fn ( $item ) => $builder->matches( item: $item )
         );
+
+        // Convert to ArrayIterator to match constructor signature
+        $filteredData = new ArrayIterator();
+        foreach ( $filteredResult as $item ) {
+            $filteredData->append( $item );
+        }
 
         return new self(
             originalData: $this->originalData,
-            filteredData: $newSource,
+            filteredData: $filteredData,
             dataLoader: $this->dataLoader,
             fieldCollection: $this->fieldCollection,
             sortConfig: $this->sortConfig,
