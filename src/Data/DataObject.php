@@ -9,11 +9,11 @@ use stdClass;
 #[AllowDynamicProperties]
 final class DataObject extends stdClass {
 
-    public readonly object $__entity;
+    public readonly object $entity;
 
-    public function __construct( array|object $__entity ) {
+    public function __construct(array|object $entity) {
 
-        $this->__entity = (object) $__entity;
+        $this->entity = (object) $entity;
 
     }
 
