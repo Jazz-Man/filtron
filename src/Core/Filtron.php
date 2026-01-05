@@ -2,23 +2,24 @@
 
 declare( strict_types=1 );
 
-namespace Filtron;
+namespace Filtron\Core;
 
 use ArrayIterator;
 use CallbackFilterIterator;
 use Exception;
-use Filtron\Collections\FieldConfigCollection;
-use Filtron\Constants\WhereInterface;
-use Filtron\Dto\DataObject;
+use Filtron\Data\FieldConfigCollection;
+use Filtron\Core\FilteredResult;
+use Filtron\Filtering\WhereInterface;
+use Filtron\Data\DataObject;
 use Filtron\Enums\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
-use Filtron\Support\DataLoader;
+use Filtron\Data\DataLoader;
 use Filtron\Support\ResolveIterator;
-use Filtron\Support\SortConfig;
-use Filtron\Support\TypeValidator;
-use Filtron\Support\ValueExtractor;
-use Filtron\Traits\WhereGroupTrait;
-use Filtron\Traits\WhereTrait;
+use Filtron\Sorting\SortConfig;
+use Filtron\Validation\TypeValidator;
+use Filtron\Data\ValueExtractor;
+use Filtron\Filtering\WhereGroupTrait;
+use Filtron\Filtering\WhereTrait;
 use Generator;
 use Iterator;
 use JetBrains\PhpStorm\Deprecated;
