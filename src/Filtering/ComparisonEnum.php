@@ -4,7 +4,6 @@ declare( strict_types=1 );
 
 namespace Filtron\Filtering;
 
-use Filtron\Filtering\ComparisonConstants;
 use Filtron\Exceptions\QueryException;
 use Filtron\Validation\TypeValidator;
 use JetBrains\PhpStorm\ExpectedValues;
