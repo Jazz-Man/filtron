@@ -1,5 +1,9 @@
 <?php
 
+declare( strict_types=1 );
+
+namespace Filtron\Tests\Unit\Data;
+
 use Filtron\Data\ValueExtractor;
 
 // Test backward compatibility - existing functionality should still work

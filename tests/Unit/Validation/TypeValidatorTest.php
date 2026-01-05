@@ -1,6 +1,11 @@
 <?php
 
+declare( strict_types=1 );
+
+namespace Filtron\Tests\Unit\Validation;
+
 use Filtron\Validation\TypeValidator;
+use stdClass;
 
 // Test the existing TypeValidator functionality before refactoring
 test( description: 'isInt returns true for valid integers', closure: function (): void {
@@ -449,7 +454,7 @@ test( description: 'isRegexp returns false when value does not match pattern', c
         ->toBeFalse()
         ->and( TypeValidator::isRegexp( value: 123, pattern: '/^.*$/' ) )
         ->toBeFalse()
-        ->and( TypeValidator::isRegexp( value: 'hello', pattern: 123 ) )
+        ->and( TypeValidator::isRegexp( value: 'hello', pattern: '/123/' ) )
         ->toBeFalse()
     ;
     // value doesn't match pattern

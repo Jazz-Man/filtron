@@ -2,6 +2,8 @@
 
 declare( strict_types=1 );
 
+namespace Filtron\Tests\Unit\Data;
+
 use Filtron\Data\ValueExtractor;
 use Filtron\Tests\DataProviders\TestMagicClass;
 
