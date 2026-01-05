@@ -2,12 +2,13 @@
 
 declare( strict_types=1 );
 
-namespace Filtron\Dto;
+namespace Filtron\Data;
 
+use Filtron\Validation\ValidationResult;
 use Closure;
-use Filtron\Enums\TypeEnum;
+use Filtron\Validation\TypeEnum;
 use Filtron\Support\ResolveIterator;
-use Filtron\Support\ValueExtractor;
+use Filtron\Data\ValueExtractor;
 use InvalidArgumentException;
 
 final readonly class FieldConfigDto {
@@ -38,9 +39,9 @@ final readonly class FieldConfigDto {
 
         $this->field = null !== $field ? $field : $this->name;
 
-        $this->validatorCallback = ResolveIterator::prepareClosure( $validatorCallback );
+        $this->validatorCallback = \Filtron\Support\ResolveIterator::prepareClosure( $validatorCallback );
 
-        $this->extractCallback = ResolveIterator::prepareClosure( $extractCallback );
+        $this->extractCallback = \Filtron\Support\ResolveIterator::prepareClosure( $extractCallback );
 
     }
 
