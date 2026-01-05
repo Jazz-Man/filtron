@@ -1,5 +1,7 @@
 # Filtron
 
+
+
 Flexible PHP framework for filtering, sorting and exploring entity data collections.
 
 Filtron is a lightweight, framework-independent PHP library that provides elegant and powerful data filtering, sorting, and querying capabilities. Built with PHP 8.2+ using SPL iterators (CallbackFilterIterator, LimitIterator) combined with generators for memory-efficient lazy evaluation.
