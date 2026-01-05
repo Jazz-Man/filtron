@@ -2,14 +2,14 @@
 
 declare( strict_types=1 );
 
-namespace Filtron\Support;
+namespace Filtron\Data;
 
 use ArrayIterator;
 use Closure;
 use Exception;
-use Filtron\Collections\FieldConfigCollection;
-use Filtron\Dto\DataObject;
-use Filtron\Dto\FieldConfigDto;
+use Filtron\Data\FieldConfigCollection;
+use Filtron\Data\DataObject;
+use Filtron\Data\FieldConfigDto;
 use Filtron\Exceptions\DeserializationException;
 use IteratorAggregate;
 
@@ -32,7 +32,7 @@ final readonly class DataLoader implements IteratorAggregate {
             throw new Exception( 'Field collection is empty.' );
         }
 
-        $originalData = ResolveIterator::resolveIterator( $source );
+        $originalData = \Filtron\Support\ResolveIterator::resolveIterator( $source );
 
         if ( $originalData instanceof ArrayIterator && $originalData->count() === 0 ) {
             throw new Exception( 'No data provided' );
