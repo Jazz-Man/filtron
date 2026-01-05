@@ -7,19 +7,18 @@ namespace Filtron\Core;
 use ArrayIterator;
 use CallbackFilterIterator;
 use Exception;
-use Filtron\Data\FieldConfigCollection;
-use Filtron\Core\FilteredResult;
-use Filtron\Filtering\WhereInterface;
+use Filtron\Data\DataLoader;
 use Filtron\Data\DataObject;
+use Filtron\Data\FieldConfigCollection;
+use Filtron\Data\ValueExtractor;
 use Filtron\Enums\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
-use Filtron\Data\DataLoader;
-use Filtron\Support\ResolveIterator;
-use Filtron\Sorting\SortConfig;
-use Filtron\Validation\TypeValidator;
-use Filtron\Data\ValueExtractor;
 use Filtron\Filtering\WhereGroupTrait;
+use Filtron\Filtering\WhereInterface;
 use Filtron\Filtering\WhereTrait;
+use Filtron\Sorting\SortConfig;
+use Filtron\Support\ResolveIterator;
+use Filtron\Validation\TypeValidator;
 use Generator;
 use Iterator;
 use JetBrains\PhpStorm\Deprecated;
@@ -37,7 +36,6 @@ use Traversable;
  * - Immutable: each method returns new instance
  * - Lazy: operations execute only during iteration
  * - Composable: SPL iterators chain naturally
- *
  */
 final class Filtron implements WhereInterface {
 
