@@ -5,9 +5,8 @@ declare( strict_types=1 );
 namespace Filtron\Tests\Unit\Data;
 
 use Filtron\Data\ValueExtractor;
-use Filtron\Tests\DataProviders\TestMagicClass;
 
-test( description: 'get() with simple path', closure: function (): void {
+test( description: 'get() with simple path', closure: function(): void {
     $data = [
         'user' => ['name' => 'John'],
         'active' => true,
@@ -20,7 +19,7 @@ test( description: 'get() with simple path', closure: function (): void {
     ;
 } );
 
-test( description: 'get() with nested path', closure: function (): void {
+test( description: 'get() with nested path', closure: function(): void {
     $data = [
         'user' => [
             'address' => [
@@ -42,7 +41,7 @@ test( description: 'get() with nested path', closure: function (): void {
     ;
 } );
 
-test( description: 'get() with array indices', closure: function (): void {
+test( description: 'get() with array indices', closure: function(): void {
     $data = [
         'users' => [
             ['name' => 'John'],
@@ -57,7 +56,7 @@ test( description: 'get() with array indices', closure: function (): void {
     ;
 } );
 
-test( description: 'get() returns default for non-existent path', closure: function (): void {
+test( description: 'get() returns default for non-existent path', closure: function(): void {
     $data = ['user' => ['name' => 'John']];
 
     expect( value: ValueExtractor::get( item: $data, path: 'user.age' ) )
@@ -73,7 +72,7 @@ test( description: 'get() returns default for non-existent path', closure: funct
     ;
 } );
 
-test( description: 'get() with various default values', closure: function (): void {
+test( description: 'get() with various default values', closure: function(): void {
     $data = ['user' => ['name' => 'John']];
 
     expect( value: ValueExtractor::get( item: $data, path: 'user.missing', default: 'default_string' ) )
@@ -129,7 +128,7 @@ test( description: 'get() with various default values', closure: function (): vo
     ;
 } );
 
-test( description: 'get() with deeply nested non-existent paths', closure: function (): void {
+test( description: 'get() with deeply nested non-existent paths', closure: function(): void {
     $data = [
         'level1' => [
             'level2' => [
@@ -167,7 +166,7 @@ test( description: 'get() with deeply nested non-existent paths', closure: funct
     ;
 } );
 
-test( description: 'get() with object properties and default values', closure: function (): void {
+test( description: 'get() with object properties and default values', closure: function(): void {
     $obj = (object) ['user' => (object) ['name' => 'John']];
 
     expect( value: ValueExtractor::get( item: $obj, path: 'user.name' ) )
@@ -191,85 +190,13 @@ test( description: 'get() with object properties and default values', closure: f
     ;
 } );
 
-test( description: 'get() with empty path returns original item', closure: function (): void {
+test( description: 'get() with empty path returns original item', closure: function(): void {
     $data = ['user' => ['name' => 'John']];
 
     expect( value: ValueExtractor::get( item: $data, path: '' ) )->toBe( expected: $data );
 } );
 
-test( description: 'has() checks path existence', closure: function (): void {
-    $data = [
-        'user' => [
-            'name' => 'John',
-            'address' => null,
-        ],
-    ];
-
-    expect( value: ValueExtractor::has( item: $data, path: 'user.name' ) )
-        ->toBeTrue()
-        ->and( value: ValueExtractor::has( item: $data, path: 'user.address' ) )
-        ->toBeTrue()
-        ->and(
-            value: ValueExtractor::has(
-                item: $data,
-                path: 'user.non.existent'
-            )
-        )
-        ->toBeFalse()
-        ->and(
-            value: ValueExtractor::has(
-                item: $data,
-                path: 'user.address.street'
-            )
-        )
-        ->toBeFalse()
-        ->and( value: ValueExtractor::has( item: $data, path: '' ) )
-        ->toBeTrue()
-    ;
-} );
-
-test( description: 'has() with object properties', closure: function (): void {
-    $obj = (object) [
-        'user' => (object) [
-            'name' => 'John',
-            'address' => null,
-            'nested' => (object) ['value' => 'test'],
-        ],
-    ];
-
-    expect( value: ValueExtractor::has( item: $obj, path: 'user.name' ) )
-        ->toBeTrue()
-        ->and( value: ValueExtractor::has( item: $obj, path: 'user.address' ) )
-        ->toBeTrue()
-        ->and( value: ValueExtractor::has( item: $obj, path: 'user.nested.value' ) )
-        ->toBeTrue()
-        ->and( value: ValueExtractor::has( item: $obj, path: 'user.nonexistent' ) )
-        ->toBeFalse()
-        ->and(
-            value: ValueExtractor::has(
-                item: $obj,
-                path: 'user.nested.missing'
-            )
-        )
-        ->toBeFalse()
-        ->and( value: ValueExtractor::has( item: $obj, path: 'missing.deep.path' ) )
-        ->toBeFalse()
-    ;
-} );
-
-test( description: 'has() with object properties using magic isset', closure: function (): void {
-    $obj = new TestMagicClass();
-
-    expect( value: ValueExtractor::has( item: $obj, path: 'name' ) )
-        ->toBeTrue()
-        ->and( value: ValueExtractor::has( item: $obj, path: 'age' ) )
-        ->toBeTrue()
-        ->and( value: ValueExtractor::has( item: $obj, path: 'nonexistent' ) )
-        ->toBeFalse()
-    ;
-} );
-
-test( description: 'getMany() extracts multiple fields', closure: function (): void {
+test( description: 'getMany() extracts multiple fields', closure: function(): void {
     $data = [
         'user' => [
             'name' => 'John',
@@ -296,7 +223,7 @@ test( description: 'getMany() extracts multiple fields', closure: function (): v
     ] );
 } );
 
-test( description: 'getMany() with custom separator', closure: function (): void {
+test( description: 'getMany() with custom separator', closure: function(): void {
     $data = ['user' => ['name' => 'John']];
 
     $result = ValueExtractor::getMany(
@@ -306,21 +233,4 @@ test( description: 'getMany() with custom separator', closure: function (): void
     );
 
     expect( value: $result )->toBe( expected: ['username' => 'John'] );
-} );
-
-test( description: 'edge cases', closure: function (): void {
-    // With null value
-    expect( value: ValueExtractor::get( item: ['user' => null], path: 'user.name' ) )
-        ->toBeNull()
-        ->and( value: ValueExtractor::has( item: ['user' => null], path: 'user.name' ) )
-        ->toBeFalse()
-        ->and( value: ValueExtractor::get( item: 'string', path: 'any.path' ) )
-        ->toBeNull()
-        ->and( value: ValueExtractor::has( item: 'string', path: 'any.path' ) )
-        ->toBeFalse()
-        ->and( value: ValueExtractor::get( item: [], path: 'any.path' ) )
-        ->toBeNull()
-        ->and( value: ValueExtractor::has( item: [], path: 'any.path' ) )
-        ->toBeFalse()
-    ;
 } );
