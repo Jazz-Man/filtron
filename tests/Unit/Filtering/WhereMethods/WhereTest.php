@@ -7,11 +7,12 @@ use Filtron\Data\FieldConfigDto;
 use Filtron\Filtering\ComparisonEnum;
 use Filtron\Validation\TypeEnum;
 
-test('where method filters data correctly', function () {
+test( 'where method filters data correctly', function(): void {
     $fieldConfigs = new FieldConfigCollection();
-    $fieldConfigs->add(new FieldConfigDto(name: 'id', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'name', type: TypeEnum::String))
-                 ->add(new FieldConfigDto(name: 'age', type: TypeEnum::Int));
+    $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
+        ->add( new FieldConfigDto( name: 'age', type: TypeEnum::Int ) )
+    ;
 
     $loader = new DataLoader(
         source: [
@@ -30,19 +31,25 @@ test('where method filters data correctly', function () {
     );
 
     // Test filtering by age = 25
-    $result = $collection->where('age', ComparisonEnum::Equals, 25)->getPage(1);
+    $result = $collection->where( 'age', ComparisonEnum::Equals, 25 )->getPage( 1 );
 
-    expect($result->data)->toHaveCount(2);
-    expect($result->data[0]->name)->toBe('John');
-    expect($result->data[1]->name)->toBe('Alice');
-    expect($result->totalItems)->toBe(2);
-});
+    expect( $result->data )
+        ->toHaveCount( 2 )
+        ->and( $result->data[0]->name )
+        ->toBe( 'John' )
+        ->and( $result->data[1]->name )
+        ->toBe( 'Alice' )
+        ->and( $result->totalItems )
+        ->toBe( 2 )
+    ;
+} );
 
-test('where method with string comparison', function () {
+test( 'where method with string comparison', function(): void {
     $fieldConfigs = new FieldConfigCollection();
-    $fieldConfigs->add(new FieldConfigDto(name: 'id', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'name', type: TypeEnum::String))
-                 ->add(new FieldConfigDto(name: 'age', type: TypeEnum::Int));
+    $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
+        ->add( new FieldConfigDto( name: 'age', type: TypeEnum::Int ) )
+    ;
 
     $loader = new DataLoader(
         source: [
@@ -61,19 +68,25 @@ test('where method with string comparison', function () {
     );
 
     // Test filtering by name = 'Jane'
-    $result = $collection->where('name', ComparisonEnum::Equals, 'Jane')->getPage(1);
+    $result = $collection->where( 'name', ComparisonEnum::Equals, 'Jane' )->getPage( 1 );
 
-    expect($result->data)->toHaveCount(1);
-    expect($result->data[0]->name)->toBe('Jane');
-    expect($result->data[0]->age)->toBe(30);
-    expect($result->totalItems)->toBe(1);
-});
+    expect( $result->data )
+        ->toHaveCount( 1 )
+        ->and( $result->data[0]->name )
+        ->toBe( 'Jane' )
+        ->and( $result->data[0]->age )
+        ->toBe( 30 )
+        ->and( $result->totalItems )
+        ->toBe( 1 )
+    ;
+} );
 
-test('where method with greater than comparison', function () {
+test( 'where method with greater than comparison', function(): void {
     $fieldConfigs = new FieldConfigCollection();
-    $fieldConfigs->add(new FieldConfigDto(name: 'id', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'name', type: TypeEnum::String))
-                 ->add(new FieldConfigDto(name: 'age', type: TypeEnum::Int));
+    $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
+        ->add( new FieldConfigDto( name: 'age', type: TypeEnum::Int ) )
+    ;
 
     $loader = new DataLoader(
         source: [
@@ -92,11 +105,15 @@ test('where method with greater than comparison', function () {
     );
 
     // Test filtering by age > 20
-    $result = $collection->where('age', ComparisonEnum::GreaterThan, 20)->getPage(1);
+    $result = $collection->where( 'age', ComparisonEnum::GreaterThan, 20 )->getPage( 1 );
 
-    expect($result->data)->toHaveCount(3);
-    expect($result->totalItems)->toBe(3);
-    foreach ($result->data as $item) {
-        expect($item->age)->toBeGreaterThan(20);
+    expect( $result->data )
+        ->toHaveCount( 3 )
+        ->and( $result->totalItems )
+        ->toBe( 3 )
+    ;
+
+    foreach ( $result->data as $item ) {
+        expect( $item->age )->toBeGreaterThan( 20 );
     }
-});
+} );
