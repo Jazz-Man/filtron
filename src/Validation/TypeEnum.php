@@ -4,8 +4,6 @@ declare( strict_types=1 );
 
 namespace Filtron\Validation;
 
-use Filtron\Validation\TypeValidator;
-
 /**
  * Supported scalar types for property type casting.
  */
