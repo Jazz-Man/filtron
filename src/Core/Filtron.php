@@ -10,21 +10,15 @@ use Exception;
 use Filtron\Data\DataLoader;
 use Filtron\Data\DataObject;
 use Filtron\Data\FieldConfigCollection;
-use Filtron\Data\ValueExtractor;
 use Filtron\Exceptions\QueryException;
 use Filtron\Filtering\ComparisonEnum;
 use Filtron\Filtering\WhereGroupTrait;
 use Filtron\Filtering\WhereInterface;
 use Filtron\Filtering\WhereTrait;
-
 use Filtron\Support\ResolveIterator;
 use Filtron\Validation\TypeValidator;
-use Generator;
-use Iterator;
-use JetBrains\PhpStorm\Deprecated;
 use JetBrains\PhpStorm\ExpectedValues;
 use LimitIterator;
-use Traversable;
 
 /**
  * Filtron - Flexible PHP framework for filtering, sorting and exploring entity data collections.
@@ -120,23 +114,17 @@ final class Filtron implements WhereInterface {
         #[ExpectedValues( values: ['ASC', 'DESC'] )]
         string $direction = 'ASC'
     ): self {
-        
+
         $fieldConfig = $this->fieldCollection->get( $field );
-        
-        // Create a copy of the filtered data to sort
-        $sortedData = clone $this->filteredData;
-        
+
         $multiplier = 'ASC' === $direction ? 1 : -1;
 
-        $sortedData->uasort( static function ( $a, $b ) use ( $fieldConfig, $multiplier ) {
-            $valueA = ValueExtractor::get(
-                item: $a,
-                path: $fieldConfig->name
-            );
-            $valueB = ValueExtractor::get(
-                item: $b,
-                path: $fieldConfig->name
-            );
+        // Create a copy of the filtered data to sort
+        $sortedData = clone $this->filteredData;
+        $sortedData->uasort( static function ( DataObject $itemA, DataObject $itemB ) use ( $fieldConfig, $multiplier ) {
+            $valueA = $itemA->{$fieldConfig->name};
+
+            $valueB = $itemB->{$fieldConfig->name};
 
             // Handle null values: nulls should always be sorted last regardless of direction
             if ( null === $valueA && null === $valueB ) {
@@ -208,10 +196,8 @@ final class Filtron implements WhereInterface {
         );
     }
 
-
     private function updateTotalPages(): void {
         $this->totalPages = (int) max( 1, ceil( $this->filteredData->count() / $this->pageSize ) );
 
     }
-
 }
