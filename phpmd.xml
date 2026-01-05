@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ruleset name="Filtron Rules"
+         xmlns="http://pmd.sf.net/ruleset/1.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sf.net/ruleset/1.0.0 http://pmd.sf.net/ruleset_xml_schema.xsd"
+         xsi:noNamespaceSchemaLocation="http://pmd.sf.net/ruleset_xml_schema.xsd">
+    <description>
+        Custom ruleset for Filtron project
+    </description>
+
+    <!-- Include all rules from the default sets -->
+    <rule ref="rulesets/cleancode.xml">
+        <!-- Exclude clean code rules that might not fit framework code -->
+        <exclude name="StaticAccess"/>
+    </rule>
+    
+    <rule ref="rulesets/codesize.xml"/>
+    
+    <rule ref="rulesets/controversial.xml">
+        <!-- Exclude controversial rules that might not be applicable -->
+        <exclude name="CamelCaseParameterName"/>
+        <exclude name="CamelCasePropertyName"/>
+        <exclude name="CamelCaseVariableName"/>
+    </rule>
+    
+    <rule ref="rulesets/design.xml"/>
+    
+    <rule ref="rulesets/naming.xml">
+        <!-- Exclude naming rules that conflict with framework conventions -->
+        <exclude name="ShortVariable"/>
+        <exclude name="LongVariable"/>
+    </rule>
+    
+    <rule ref="rulesets/unusedcode.xml"/>
+
+    <!-- Custom configurations for specific rules -->
+    <rule ref="rulesets/codesize.xml/CyclomaticComplexity">
+        <properties>
+            <property name="reportLevel" value="10"/>
+        </properties>
+    </rule>
+
+    <rule ref="rulesets/codesize.xml/NPathComplexity">
+        <properties>
+            <property name="minimum" value="200"/>
+        </properties>
+    </rule>
+
+    <rule ref="rulesets/codesize.xml/ExcessiveMethodLength">
+        <properties>
+            <property name="minimum" value="100"/>
+        </properties>
+    </rule>
+
+    <rule ref="rulesets/codesize.xml/ExcessiveClassLength">
+        <properties>
+            <property name="minimum" value="500"/>
+        </properties>
+    </rule>
+
+    <rule ref="rulesets/naming.xml/ShortVariable">
+        <properties>
+            <property name="minimum" value="2"/>
+        </properties>
+    </rule>
+</ruleset>
