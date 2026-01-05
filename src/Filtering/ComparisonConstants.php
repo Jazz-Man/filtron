@@ -1,6 +1,6 @@
 <?php
 
-namespace Filtron\Constants;
+namespace Filtron\Filtering;
 
 interface ComparisonConstants {
 
