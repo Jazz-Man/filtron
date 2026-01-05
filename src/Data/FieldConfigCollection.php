@@ -2,11 +2,11 @@
 
 declare( strict_types=1 );
 
-namespace Filtron\Collections;
+namespace Filtron\Data;
 
 use Countable;
 use Exception;
-use Filtron\Dto\FieldConfigDto;
+use Filtron\Data\FieldConfigDto;
 use Filtron\Support\ResolveIterator;
 use InvalidArgumentException;
 use IteratorAggregate;
@@ -83,6 +83,6 @@ final class FieldConfigCollection implements Countable, IteratorAggregate {
      */
     public function getIterator(): Traversable {
 
-        yield from ResolveIterator::resolveIterator( $this->fieldConfigs );
+        yield from \Filtron\Support\ResolveIterator::resolveIterator( $this->fieldConfigs );
     }
 }
