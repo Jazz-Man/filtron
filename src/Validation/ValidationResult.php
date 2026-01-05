@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Filtron\Dto;
+namespace Filtron\Validation;
 
 /**
  * Represents the result of a validation operation.
