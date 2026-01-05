@@ -501,9 +501,9 @@ test( description: 'isIntWithRange returns false for integers outside range', cl
         ->toBeFalse()
         ->and( TypeValidator::isIntWithRange( value: 11, min: 1, max: 10 ) )
         ->toBeFalse()
-        ->and( TypeValidator::isIntWithRange( value: 5, min: null, max: 4 ) )
+        ->and( TypeValidator::isIntWithRange( value: 5, max: 4 ) )
         ->toBeFalse()
-        ->and( TypeValidator::isIntWithRange( value: 5, min: 6, max: null ) )
+        ->and( TypeValidator::isIntWithRange( value: 5, min: 6 ) )
         ->toBeFalse()
     ;
     // only max limit
@@ -511,11 +511,11 @@ test( description: 'isIntWithRange returns false for integers outside range', cl
 } );
 
 test( description: 'isIntWithRange handles null range parameters', closure: function (): void {
-    expect( TypeValidator::isIntWithRange( value: 5, min: null, max: 10 ) )
+    expect( TypeValidator::isIntWithRange( value: 5, max: 10 ) )
         ->toBeTrue()
-        ->and( TypeValidator::isIntWithRange( value: 15, min: 10, max: null ) )
+        ->and( TypeValidator::isIntWithRange( value: 15, min: 10 ) )
         ->toBeTrue()
-        ->and( TypeValidator::isIntWithRange( value: 5, min: null, max: null ) )
+        ->and( TypeValidator::isIntWithRange( value: 5 ) )
         ->toBeTrue()
         ->and( TypeValidator::isIntWithRange( value: 'not_int', min: 1, max: 10 ) )
         ->toBeFalse()
@@ -544,9 +544,9 @@ test( description: 'isFloatWithRange returns false for floats outside range', cl
         ->toBeFalse()
         ->and( TypeValidator::isFloatWithRange( value: 10.5, min: 1.0, max: 10.0 ) )
         ->toBeFalse()
-        ->and( TypeValidator::isFloatWithRange( value: 5.5, min: null, max: 4.0 ) )
+        ->and( TypeValidator::isFloatWithRange( value: 5.5, max: 4.0 ) )
         ->toBeFalse()
-        ->and( TypeValidator::isFloatWithRange( value: 5.5, min: 6.0, max: null ) )
+        ->and( TypeValidator::isFloatWithRange( value: 5.5, min: 6.0 ) )
         ->toBeFalse()
     ;
     // only max limit
@@ -554,11 +554,11 @@ test( description: 'isFloatWithRange returns false for floats outside range', cl
 } );
 
 test( description: 'isFloatWithRange handles null range parameters', closure: function (): void {
-    expect( TypeValidator::isFloatWithRange( value: 5.5, min: null, max: 10.0 ) )
+    expect( TypeValidator::isFloatWithRange( value: 5.5, max: 10.0 ) )
         ->toBeTrue()
-        ->and( TypeValidator::isFloatWithRange( value: 15.5, min: 10.0, max: null ) )
+        ->and( TypeValidator::isFloatWithRange( value: 15.5, min: 10.0 ) )
         ->toBeTrue()
-        ->and( TypeValidator::isFloatWithRange( value: 5.5, min: null, max: null ) )
+        ->and( TypeValidator::isFloatWithRange( value: 5.5 ) )
         ->toBeTrue()
         ->and( TypeValidator::isFloatWithRange( value: 'not_float', min: 1.0, max: 10.0 ) )
         ->toBeFalse()
