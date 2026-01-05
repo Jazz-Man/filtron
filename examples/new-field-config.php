@@ -1,10 +1,10 @@
 <?php
 
+use Filtron\Core\Filtron;
+use Filtron\Data\DataLoader;
 use Filtron\Data\FieldConfigCollection;
 use Filtron\Data\FieldConfigDto;
 use Filtron\Validation\TypeEnum;
-use Filtron\Core\Filtron;
-use Filtron\Data\DataLoader;
 use Filtron\Validation\TypeValidator;
 use Random\RandomException;
 
@@ -100,7 +100,7 @@ try {
         ->whereGreaterThanOrEqual( 'age', 40 )
     ;
 
-    $result = $filtron->getPage( 1 );
+    $result = $filtron->getPage();
 
     dump( $result );
 
