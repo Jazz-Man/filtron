@@ -1,6 +1,6 @@
 <?php
 
-namespace Filtron\Dto;
+namespace Filtron\Data;
 
 use AllowDynamicProperties;
 use Exception;
