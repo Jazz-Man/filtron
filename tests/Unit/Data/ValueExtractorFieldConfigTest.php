@@ -1,5 +1,9 @@
 <?php
 
+declare( strict_types=1 );
+
+namespace Filtron\Tests\Unit\Data;
+
 use Filtron\Data\ValueExtractor;
 
 it( description: 'uses FieldConfigDto to resolve regular fields with dot notation', closure: function (): void {

@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Filtron\Tests\Query\Constraint;
+namespace Filtron\Tests\Unit\Filtering;
 
 use Filtron\Filtering\ComparisonConstants;
 use Filtron\Filtering\ComparisonEnum;
