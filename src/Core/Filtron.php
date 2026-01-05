@@ -123,11 +123,12 @@ final class Filtron implements WhereInterface {
         
         $fieldConfig = $this->fieldCollection->get( $field );
         
-        $items = iterator_to_array( iterator: $this->filteredData );
+        // Create a copy of the filtered data to sort
+        $sortedData = clone $this->filteredData;
         
         $multiplier = 'ASC' === $direction ? 1 : -1;
 
-        uasort( array: $items, callback: static function ( $a, $b ) use ( $fieldConfig, $multiplier ) {
+        $sortedData->uasort( static function ( $a, $b ) use ( $fieldConfig, $multiplier ) {
             $valueA = ValueExtractor::get(
                 item: $a,
                 path: $fieldConfig->name
@@ -156,12 +157,6 @@ final class Filtron implements WhereInterface {
             // Both values are non-null, use standard comparison
             return $multiplier * ( $valueA <=> $valueB );
         } );
-        
-        $sortedData = new ArrayIterator();
-        
-        foreach ( $items as $item ) {
-            $sortedData->append( $item );
-        }
 
         return new self(
             originalData: $this->originalData,
