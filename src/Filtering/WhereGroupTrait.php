@@ -72,7 +72,6 @@ trait WhereGroupTrait {
             filteredData: $filteredData,
             dataLoader: $this->dataLoader,
             fieldCollection: $this->fieldCollection,
-            sortConfig: $this->sortConfig,
         );
     }
 }
