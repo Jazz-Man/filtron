@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Filtron\Support;
+namespace Filtron\Data;
 
 /**
  * Extract values from arrays and objects using dot notation.
