@@ -49,6 +49,8 @@
 		"coverage:html": "pest --coverage-html coverage",
 		"coverage:xml": "pest --coverage-xml coverage-xml",
 		"lint": "php-cs-fixer fix src --config=.php-cs-fixer.php --diff",
-		"lint:test": "@lint --dry-run"
+		"lint:test": "@lint --dry-run",
+		"phpmd": "phpmd src text phpmd.xml --suffixes php --exclude 'examples/*,vendor/*'",
+		"phpmd:baseline": "@phpmd --generate-baseline"
 	}
 }
