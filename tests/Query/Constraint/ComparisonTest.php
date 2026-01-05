@@ -8,7 +8,7 @@ use Filtron\Constants\ComparisonConstants;
 use Filtron\Enums\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
 
-it( description: 'creates comparison from operator', closure: static function ( string $operator, ComparisonEnum $expected ): void {
+it( description: 'creates comparison from operator', closure: function ( string $operator, ComparisonEnum $expected ): void {
     expect( ComparisonEnum::fromOperator( $operator ) )->toBe( $expected );
 } )->with( [
     [ComparisonConstants::EQUALS, ComparisonEnum::Equals],
@@ -37,11 +37,11 @@ it( description: 'creates comparison from operator', closure: static function ( 
     [ComparisonConstants::IS_NOT_NUMERIC, ComparisonEnum::IsNotNumeric],
 ] );
 
-it( description: 'throws exception for unknown operator', closure: static function (): void {
+it( description: 'throws exception for unknown operator', closure: function (): void {
     ComparisonEnum::fromOperator( 'UNKNOWN_OPERATOR' );
 } )->throws( exception: QueryException::class, exceptionMessage: \sprintf( QueryException::MESSAGE_UNKNOWN_OPERATOR, 'UNKNOWN_OPERATOR' ) );
 
-it( description: 'tries to create comparison from operator', closure: static function ( string $operator, ?ComparisonEnum $expected ): void {
+it( description: 'tries to create comparison from operator', closure: function ( string $operator, ?ComparisonEnum $expected ): void {
     expect( ComparisonEnum::tryFromOperator( $operator ) )->toBe( $expected );
 } )->with( [
     [ComparisonConstants::EQUALS, ComparisonEnum::Equals],
@@ -53,7 +53,7 @@ it( description: 'tries to create comparison from operator', closure: static fun
 
 it(
     description: 'compares values correctly',
-    closure: static function ( ComparisonEnum $comparison, mixed $subject, mixed $reference, bool $expected ): void {
+    closure: function ( ComparisonEnum $comparison, mixed $subject, mixed $reference, bool $expected ): void {
         expect( $comparison->compare( subject: $subject, reference: $reference ) )->toBe( $expected );
     }
 )->with( [
@@ -298,7 +298,7 @@ it(
     [ComparisonEnum::IsNotFloat, 'any value'],
 ] );
 
-it( description: 'handles different types in comparison', closure: static function (): void {
+it( description: 'handles different types in comparison', closure: function (): void {
     // Test type-safe comparison for Equals/NotEquals
     expect( ComparisonEnum::Equals->compare( subject: '5', reference: 5 ) )
         ->toBeFalse()
@@ -311,7 +311,7 @@ it( description: 'handles different types in comparison', closure: static functi
     ;
 } );
 
-it( description: 'handles edge cases for string operations', closure: static function (): void {
+it( description: 'handles edge cases for string operations', closure: function (): void {
     // Exact match
     expect( ComparisonEnum::StartsWith->compare( subject: 'test', reference: 'test' ) )
         ->toBeTrue()
