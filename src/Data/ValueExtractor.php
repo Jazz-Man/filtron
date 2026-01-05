@@ -30,7 +30,7 @@ class ValueExtractor {
      *
      * @return array Array of processed values
      */
-    #[Deprecated]
+    #[Deprecated( reason: 'not needed' )]
     public static function getBatch(
         array $items,
         string $field,
@@ -53,6 +53,7 @@ class ValueExtractor {
      * @param string $path      The path in dot notation
      * @param string $separator Path separator (default: '.')
      */
+    #[Deprecated( reason: 'not needed' )]
     public static function has( mixed $item, string $path, string $separator = '.' ): bool {
         if ( empty( $path ) ) {
             return true;
@@ -89,6 +90,7 @@ class ValueExtractor {
      *
      * @return array<string, mixed>
      */
+    #[Deprecated( reason: 'not needed' )]
     public static function getMany(
         mixed $item,
         array $paths,
