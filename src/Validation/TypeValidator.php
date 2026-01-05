@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Filtron\Support;
+namespace Filtron\Validation;
 
 /**
  * Type validation utilities.
