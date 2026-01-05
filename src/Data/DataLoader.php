@@ -7,17 +7,15 @@ namespace Filtron\Data;
 use ArrayIterator;
 use Closure;
 use Exception;
-use Filtron\Data\FieldConfigCollection;
-use Filtron\Data\DataObject;
-use Filtron\Data\FieldConfigDto;
 use Filtron\Exceptions\DeserializationException;
+use Filtron\Support\ResolveIterator;
 use IteratorAggregate;
 
 final readonly class DataLoader implements IteratorAggregate {
 
     /**
-         * @var ArrayIterator<DataObject>
-         */
+     * @var ArrayIterator<DataObject>
+     */
     private ArrayIterator $data;
 
     /**
@@ -32,7 +30,7 @@ final readonly class DataLoader implements IteratorAggregate {
             throw new Exception( 'Field collection is empty.' );
         }
 
-        $originalData = \Filtron\Support\ResolveIterator::resolveIterator( $source );
+        $originalData = ResolveIterator::resolveIterator( $source );
 
         if ( $originalData instanceof ArrayIterator && $originalData->count() === 0 ) {
             throw new Exception( 'No data provided' );
@@ -59,7 +57,7 @@ final readonly class DataLoader implements IteratorAggregate {
 
         return $this->data;
     }
-    
+
     /**
      * @throws Exception
      */
@@ -81,7 +79,7 @@ final readonly class DataLoader implements IteratorAggregate {
 
                 if ( ! $validationResult->isValid() ) {
 
-                   throw new Exception( 'Validation failed' );
+                    throw new Exception( 'Validation failed' );
                 }
 
                 $dataObject->{$fieldConfig->name} = $value;
