@@ -127,9 +127,9 @@ enum ComparisonEnum: string {
             /* @phpstan-ignore-line */
             self::NotBetween => ! TypeValidator::between( $subject, $reference[0], $reference[1] ),
             /* @phpstan-ignore-line */
-            self::In => TypeValidator::inArray( $subject, $reference, self::isSingleValue( $subject ) ),
+            self::In => self::isSingleValue($subject) ? TypeValidator::inArrayStrict($subject, $reference) : TypeValidator::inArrayLoose($subject, $reference),
             /* @phpstan-ignore-line */
-            self::NotIn => ! TypeValidator::inArray( $subject, $reference, self::isSingleValue( $subject ) ),
+            self::NotIn => !(self::isSingleValue($subject) ? TypeValidator::inArrayStrict($subject, $reference) : TypeValidator::inArrayLoose($subject, $reference)),
             /* @phpstan-ignore-line */
             self::Regexp => TypeValidator::matchesRegex( $subject, $reference ),
             /* @phpstan-ignore-line */
