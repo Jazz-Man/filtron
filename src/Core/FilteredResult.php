@@ -1,6 +1,6 @@
 <?php
 
-namespace Filtron;
+namespace Filtron\Core;
 
 final readonly class FilteredResult {
 
