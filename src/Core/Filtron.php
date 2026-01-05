@@ -138,7 +138,7 @@ final class Filtron implements WhereInterface {
     /**
      * @throws Exception
      */
-    public function getPage( int $page ): FilteredResult {
+    public function getPage( int $page = 1 ): FilteredResult {
         if ( ! TypeValidator::between( $page, 1, $this->totalPages ) ) {
 
             throw new Exception( \sprintf( 'Page must be between 1 and %d', $this->totalPages ) );
