@@ -271,18 +271,34 @@ test( description: 'endsWith returns false when subject does not end with suffix
     // Non-string should return false
 } );
 
-test( description: 'inArray returns true when value is in array', closure: function (): void {
-    expect( TypeValidator::inArray( subject: 'a', array: ['a', 'b', 'c'] ) )
+test( description: 'inArrayStrict returns true when value is in array', closure: function (): void {
+    expect( TypeValidator::inArrayStrict( subject: 'a', array: ['a', 'b', 'c'] ) )
         ->toBeTrue()
-        ->and( TypeValidator::inArray( subject: 1, array: [1, 2, 3] ) )
+        ->and( TypeValidator::inArrayStrict( subject: 1, array: [1, 2, 3] ) )
         ->toBeTrue()
     ;
 } );
 
-test( description: 'inArray returns false when value is not in array', closure: function (): void {
-    expect( TypeValidator::inArray( subject: 'd', array: ['a', 'b', 'c'] ) )
+test( description: 'inArrayLoose returns true when value is in array', closure: function (): void {
+    expect( TypeValidator::inArrayLoose( subject: 'a', array: ['a', 'b', 'c'] ) )
+        ->toBeTrue()
+        ->and( TypeValidator::inArrayLoose( subject: 1, array: [1, 2, 3] ) )
+        ->toBeTrue()
+    ;
+} );
+
+test( description: 'inArrayStrict returns false when value is not in array', closure: function (): void {
+    expect( TypeValidator::inArrayStrict( subject: 'd', array: ['a', 'b', 'c'] ) )
         ->toBeFalse()
-        ->and( TypeValidator::inArray( subject: 4, array: [1, 2, 3] ) )
+        ->and( TypeValidator::inArrayStrict( subject: 4, array: [1, 2, 3] ) )
+        ->toBeFalse()
+    ;
+} );
+
+test( description: 'inArrayLoose returns false when value is not in array', closure: function (): void {
+    expect( TypeValidator::inArrayLoose( subject: 'd', array: ['a', 'b', 'c'] ) )
+        ->toBeFalse()
+        ->and( TypeValidator::inArrayLoose( subject: 4, array: [1, 2, 3] ) )
         ->toBeFalse()
     ;
 } );
