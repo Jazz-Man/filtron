@@ -62,6 +62,7 @@ trait WhereGroupTrait {
 
         // Convert to ArrayIterator to match constructor signature
         $filteredData = new ArrayIterator();
+
         foreach ( $filteredResult as $item ) {
             $filteredData->append( $item );
         }
