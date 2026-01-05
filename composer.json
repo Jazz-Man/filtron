@@ -1,52 +1,54 @@
 {
-    "name": "jazzman/filtron",
-    "description": "Flexible PHP framework for filtering, sorting and exploring entity data collections",
-    "license": "proprietary",
-    "authors": [
-        {
-            "name": "Vasyl Sokolyk",
-            "email": "vsokolyk@gmail.com"
-        }
-    ],
-    "config": {
-        "sort-packages": true,
-        "preferred-install": "dist",
-        "optimize-autoloader": true,
-        "classmap-authoritative": true,
-        "apcu-autoloader": true,
-        "allow-plugins": {
-            "pestphp/pest-plugin": true
-        }
-    },
-    "require": {
-        "php": "^8.2",
-        "ext-filter": "*"
-    },
-    "require-dev": {
-        "ext-xdebug": "*",
-        "fakerphp/faker": "^1.24",
-        "jazzman/php-cs-fixer-rules": "^0.3.0",
-        "jetbrains/phpstorm-attributes": "^1.2",
-        "pestphp/pest": "^4.1",
-        "roave/security-advisories": "@dev",
-        "symfony/var-dumper": "^7.4"
-    },
-    "autoload": {
-        "psr-4": {
-            "Filtron\\": "src/"
-        }
-    },
-    "autoload-dev": {
-        "psr-4": {
-            "Filtron\\Tests\\": "tests/",
-            "FiltronServer\\": "server/"
-        }
-    },
-    "scripts": {
-        "tests": "pest --parallel --bail",
-        "tests:watch": "pest --watch",
-        "coverage": "pest --coverage",
-        "coverage:html": "pest --coverage-html coverage",
-        "coverage:xml": "pest --coverage-xml coverage-xml"
-    }
+	"name": "jazzman/filtron",
+	"description": "Flexible PHP framework for filtering, sorting and exploring entity data collections",
+	"license": "proprietary",
+	"authors": [
+		{
+			"name": "Vasyl Sokolyk",
+			"email": "vsokolyk@gmail.com"
+		}
+	],
+	"config": {
+		"sort-packages": true,
+		"preferred-install": "dist",
+		"optimize-autoloader": true,
+		"classmap-authoritative": true,
+		"apcu-autoloader": true,
+		"allow-plugins": {
+			"pestphp/pest-plugin": true
+		}
+	},
+	"require": {
+		"php": "^8.2",
+		"ext-filter": "*"
+	},
+	"require-dev": {
+		"ext-xdebug": "*",
+		"fakerphp/faker": "^1.24",
+		"jazzman/php-cs-fixer-rules": "^0.3.0",
+		"jetbrains/phpstorm-attributes": "^1.2",
+		"pestphp/pest": "^4.1",
+		"roave/security-advisories": "@dev",
+		"symfony/var-dumper": "^7.4"
+	},
+	"autoload": {
+		"psr-4": {
+			"Filtron\\": "src/"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"Filtron\\Tests\\": "tests/",
+			"FiltronServer\\": "server/"
+		}
+	},
+	"scripts": {
+		"tests": "pest --parallel --bail",
+		"tests:watch": "pest --watch",
+		"coverage": "pest --coverage",
+		"coverage:html": "pest --coverage-html coverage",
+		"coverage:xml": "pest --coverage-xml coverage-xml",
+		"lint": "php-cs-fixer fix src --config=.php-cs-fixer.php --diff",
+		"lint:test": "@lint --dry-run"
+	}
 }
