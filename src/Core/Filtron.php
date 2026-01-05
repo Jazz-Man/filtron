@@ -11,7 +11,7 @@ use Filtron\Data\DataLoader;
 use Filtron\Data\DataObject;
 use Filtron\Data\FieldConfigCollection;
 use Filtron\Data\ValueExtractor;
-use Filtron\Enums\ComparisonEnum;
+use Filtron\Filtering\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
 use Filtron\Filtering\WhereGroupTrait;
 use Filtron\Filtering\WhereInterface;
