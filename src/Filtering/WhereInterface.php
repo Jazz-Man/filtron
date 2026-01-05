@@ -1,8 +1,8 @@
 <?php
 
-namespace Filtron\Constants;
+namespace Filtron\Filtering;
 
-use Filtron\Enums\ComparisonEnum;
+use Filtron\Filtering\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
 
 interface WhereInterface {
