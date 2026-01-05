@@ -3,8 +3,10 @@
 namespace Filtron\Sorting;
 
 use InvalidArgumentException;
+use JetBrains\PhpStorm\Deprecated;
 use JetBrains\PhpStorm\ExpectedValues;
 
+#[Deprecated]
 readonly class SortConfig {
 
     public const SORT_ASC = 'asc';
