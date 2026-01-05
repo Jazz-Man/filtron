@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-namespace Filtron\Enums;
+namespace Filtron\Grouping;
 
 /**
  * Defines relationship between filters within a group.
