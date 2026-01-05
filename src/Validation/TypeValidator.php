@@ -113,15 +113,15 @@ final class TypeValidator {
     /**
      * Check if value is in array with strict comparison.
      */
-    public static function inArrayStrict(mixed $subject, array $array): bool {
-        return \in_array(needle: $subject, haystack: $array, strict: true);
+    public static function inArrayStrict( mixed $subject, array $array ): bool {
+        return \in_array( needle: $subject, haystack: $array, strict: true );
     }
 
     /**
      * Check if value is in array with loose comparison.
      */
-    public static function inArrayLoose(mixed $subject, array $array): bool {
-        return \in_array(needle: $subject, haystack: $array, strict: false);
+    public static function inArrayLoose( mixed $subject, array $array ): bool {
+        return \in_array( needle: $subject, haystack: $array, strict: false );
     }
 
     /**
@@ -233,8 +233,9 @@ final class TypeValidator {
         }
 
         // First check if the pattern itself is valid
-        $result = preg_match($pattern, '');
-        if (false === $result || false === @preg_match($pattern, '')) {
+        $result = preg_match( $pattern, '' );
+
+        if ( false === $result || false === @preg_match( $pattern, '' ) ) {
             return false; // Invalid pattern
         }
 
@@ -290,7 +291,8 @@ final class TypeValidator {
             return false;
         }
 
-        $result = preg_match($value, '');
+        $result = preg_match( $value, '' );
+
         return false !== $result;
     }
 

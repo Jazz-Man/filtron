@@ -11,7 +11,7 @@ final class DataObject extends stdClass {
 
     public readonly object $entity;
 
-    public function __construct(array|object $entity) {
+    public function __construct( array|object $entity ) {
 
         $this->entity = (object) $entity;
 
