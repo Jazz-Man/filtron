@@ -2,13 +2,13 @@
 
 declare( strict_types=1 );
 
-namespace Filtron\Support;
+namespace Filtron\Filtering;
 
-use Filtron\Constants\WhereInterface;
-use Filtron\Dto\GroupFilterDto;
-use Filtron\Enums\ComparisonEnum;
-use Filtron\Enums\GroupRelationEnum;
-use Filtron\Traits\WhereTrait;
+use Filtron\Filtering\WhereInterface;
+use Filtron\Filtering\GroupFilterDto;
+use Filtron\Filtering\ComparisonEnum;
+use Filtron\Grouping\GroupRelationEnum;
+use Filtron\Filtering\WhereTrait;
 
 /**
  * Builder for creating filter groups
@@ -53,7 +53,7 @@ final class FilterGroupBuilder implements WhereInterface {
         foreach ( $this->filters as $filter ) {
             // Look up FieldConfig if field configs are available
 
-            $fieldValue = ValueExtractor::get( item: $item, path: $filter->field );
+            $fieldValue = \Filtron\Data\ValueExtractor::get( item: $item, path: $filter->field );
 
             $results[] = $filter->comparison->compare(
                 subject: $fieldValue,
