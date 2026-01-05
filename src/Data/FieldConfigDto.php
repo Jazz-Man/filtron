@@ -51,7 +51,7 @@ final readonly class FieldConfigDto {
         }
 
         return ValueExtractor::get(
-            item: $data,
+            item: $data instanceof DataObject ? $data->entity : $data,
             path: $this->field,
             default: $this->defaultValue,
             separator: $this->fieldDataSeparator,

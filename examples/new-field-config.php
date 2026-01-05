@@ -97,7 +97,8 @@ try {
         fieldCollection: $fieldConfigs,
         pageSize: 5
     )->whereContains( 'name', 'John' )
-        ->whereGreaterThanOrEqual( 'age', 40 )
+//        ->whereGreaterThanOrEqual( 'age', 40 )
+        ->orderBy( 'age', 'DESC' )
     ;
 
     $result = $filtron->getPage();
