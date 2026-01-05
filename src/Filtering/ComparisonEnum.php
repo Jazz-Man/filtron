@@ -2,11 +2,11 @@
 
 declare( strict_types=1 );
 
-namespace Filtron\Enums;
+namespace Filtron\Filtering;
 
-use Filtron\Constants\ComparisonConstants;
+use Filtron\Filtering\ComparisonConstants;
 use Filtron\Exceptions\QueryException;
-use Filtron\Support\TypeValidator;
+use Filtron\Validation\TypeValidator;
 use JetBrains\PhpStorm\ExpectedValues;
 
 enum ComparisonEnum: string {
