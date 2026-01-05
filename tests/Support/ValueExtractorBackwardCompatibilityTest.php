@@ -3,7 +3,7 @@
 use Filtron\Support\ValueExtractor;
 
 // Test backward compatibility - existing functionality should still work
-it( description: 'maintains backward compatibility without FieldConfig parameter', closure: static function (): void {
+it( description: 'maintains backward compatibility without FieldConfig parameter', closure: function (): void {
     $data = ['user' => ['name' => 'John', 'age' => 30]];
 
     $result = ValueExtractor::get( item: $data, path: 'user.name' );
@@ -17,7 +17,7 @@ it( description: 'maintains backward compatibility without FieldConfig parameter
 } );
 
 // Test with null FieldConfig - should behave like without parameter
-it( description: 'handles null FieldConfig parameter', closure: static function (): void {
+it( description: 'handles null FieldConfig parameter', closure: function (): void {
     $data = ['user' => ['name' => 'John', 'age' => 30]];
 
     $result = ValueExtractor::get( item: $data, path: 'user.name' );
