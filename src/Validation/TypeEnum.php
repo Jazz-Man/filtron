@@ -2,9 +2,9 @@
 
 declare( strict_types=1 );
 
-namespace Filtron\Enums;
+namespace Filtron\Validation;
 
-use Filtron\Support\TypeValidator;
+use Filtron\Validation\TypeValidator;
 
 /**
  * Supported scalar types for property type casting.
