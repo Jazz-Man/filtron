@@ -1,6 +1,6 @@
 <?php
 
-namespace Filtron\Support;
+namespace Filtron\Sorting;
 
 use InvalidArgumentException;
 use JetBrains\PhpStorm\ExpectedValues;
