@@ -19,33 +19,7 @@ class ValueExtractor {
     ): mixed {
         return self::getByPath( item: $item, path: $path, default: $default, separator: $separator );
     }
-
-    /**
-     * Process multiple items using individual value extraction.
-     *
-     * @param array  $items     Array of items to process
-     * @param string $field     The field name being processed
-     * @param mixed  $default   Default value
-     * @param string $separator Path separator
-     *
-     * @return array Array of processed values
-     */
-    #[Deprecated( reason: 'not needed' )]
-    public static function getBatch(
-        array $items,
-        string $field,
-        mixed $default = null,
-        string $separator = '.'
-    ): array {
-        // Process each item individually with regular dot notation
-        return array_map( callback: static fn ( $item ) => self::get(
-            item: $item,
-            path: $field,
-            default: $default,
-            separator: $separator
-        ), array: $items );
-    }
-
+    
     /**
      * Check if a path exists in an item.
      *
