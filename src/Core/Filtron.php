@@ -213,30 +213,6 @@ final class Filtron implements WhereInterface {
         );
     }
 
-    /**
-     * Get iterator for foreach support
-     * This is where the magic happens - SPL chain + generators execute here.
-     * Applies queued filters to the data.
-     *
-     * @return Traversable<int, mixed>
-     *
-     * @throws Exception
-     */
-    #[Deprecated]
-    public function getIterator(): Traversable {
-
-        $iterator = ResolveIterator::resolveIterator( $this->filteredData );
-
-        // If sorting required, must materialize
-        if ( null !== $this->sortConfig ) {
-            yield from $this->applySorting( $iterator );
-
-            return;
-        }
-
-        // Otherwise, lazy evaluation through SPL chain
-        yield from $iterator;
-    }
 
     private function updateTotalPages(): void {
         $this->totalPages = (int) max( 1, ceil( $this->filteredData->count() / $this->pageSize ) );
