@@ -4,6 +4,8 @@ declare( strict_types=1 );
 
 namespace Filtron\Data;
 
+use JetBrains\PhpStorm\Deprecated;
+
 /**
  * Extract values from arrays and objects using dot notation.
  */
@@ -28,6 +30,7 @@ class ValueExtractor {
      *
      * @return array Array of processed values
      */
+    #[Deprecated]
     public static function getBatch(
         array $items,
         string $field,
