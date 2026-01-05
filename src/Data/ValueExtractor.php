@@ -21,41 +21,6 @@ class ValueExtractor {
     }
     
     /**
-     * Check if a path exists in an item.
-     *
-     * @param mixed  $item      The item to check
-     * @param string $path      The path in dot notation
-     * @param string $separator Path separator (default: '.')
-     */
-    #[Deprecated( reason: 'not needed' )]
-    public static function has( mixed $item, string $path, string $separator = '.' ): bool {
-        if ( empty( $path ) ) {
-            return true;
-        }
-
-        $keys = explode( separator: $separator, string: $path );
-        $value = $item;
-
-        foreach ( $keys as $key ) {
-            if ( \is_array( $value ) ) {
-                if ( ! \array_key_exists( key: $key, array: $value ) ) {
-                    return false;
-                }
-                $value = $value[$key];
-            } elseif ( \is_object( $value ) ) {
-                if ( ! property_exists( object_or_class: $value, property: $key ) && ! isset( $value->{$key} ) ) {
-                    return false;
-                }
-                $value = $value->{$key};
-            } else {
-                return false;
-            }
-        }
-
-        return true;
-    }
-
-    /**
      * Get multiple values from an item.
      *
      * @param mixed                           $item      The item to extract from
