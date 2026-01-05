@@ -1,6 +1,6 @@
 <?php
 
-use Filtron\Dto\FieldConfigDto;
+use Filtron\Data\FieldConfigDto;
 
 // Simple test to check if the class exists
 it( 'can instantiate FieldConfig', function (): void {

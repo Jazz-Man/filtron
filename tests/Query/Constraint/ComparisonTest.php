@@ -4,8 +4,8 @@ declare( strict_types=1 );
 
 namespace Filtron\Tests\Query\Constraint;
 
-use Filtron\Constants\ComparisonConstants;
-use Filtron\Enums\ComparisonEnum;
+use Filtron\Filtering\ComparisonConstants;
+use Filtron\Filtering\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
 
 it( description: 'creates comparison from operator', closure: function ( string $operator, ComparisonEnum $expected ): void {

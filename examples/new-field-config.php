@@ -1,11 +1,11 @@
 <?php
 
-use Filtron\Collections\FieldConfigCollection;
-use Filtron\Dto\FieldConfigDto;
-use Filtron\Enums\TypeEnum;
-use Filtron\Filtron;
-use Filtron\Support\DataLoader;
-use Filtron\Support\TypeValidator;
+use Filtron\Data\FieldConfigCollection;
+use Filtron\Data\FieldConfigDto;
+use Filtron\Validation\TypeEnum;
+use Filtron\Core\Filtron;
+use Filtron\Data\DataLoader;
+use Filtron\Validation\TypeValidator;
 use Random\RandomException;
 
 require_once __DIR__.'/../vendor/autoload.php';

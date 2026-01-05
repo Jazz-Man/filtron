@@ -2,7 +2,7 @@
 
 declare( strict_types=1 );
 
-use Filtron\Support\ValueExtractor;
+use Filtron\Data\ValueExtractor;
 use Filtron\Tests\DataProviders\TestMagicClass;
 
 test( description: 'get() with simple path', closure: function (): void {
