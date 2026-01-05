@@ -229,11 +229,11 @@ test('orderBy method works with custom extractCallback', function (): void {
     expect($result->data)
         ->toHaveCount(4)
         ->and($result->data[0]->name)
-        ->toBe('alice') // ALICE in uppercase comes first
+        ->toBe('ALICE') // ALICE in uppercase comes first
         ->and($result->data[1]->name)
-        ->toBe('bob')
+        ->toBe('BOB')
         ->and($result->data[2]->name)
-        ->toBe('jane')
+        ->toBe('JANE')
         ->and($result->data[3]->name)
-        ->toBe('john');
+        ->toBe('JOHN');
 });
