@@ -52,7 +52,6 @@ final class Filtron implements WhereInterface {
         private readonly ArrayIterator $filteredData,
         private readonly DataLoader $dataLoader,
         private readonly FieldConfigCollection $fieldCollection,
-        private readonly ?SortConfig $sortConfig = null,
         private readonly int $pageSize = 10,
     ) {
         $this->updateTotalPages();
@@ -109,7 +108,6 @@ final class Filtron implements WhereInterface {
             filteredData: $filteredData,
             dataLoader: $this->dataLoader,
             fieldCollection: $this->fieldCollection,
-            sortConfig: $this->sortConfig,
         );
     }
 
