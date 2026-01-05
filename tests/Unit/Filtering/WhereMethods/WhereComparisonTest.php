@@ -6,11 +6,12 @@ use Filtron\Data\FieldConfigCollection;
 use Filtron\Data\FieldConfigDto;
 use Filtron\Validation\TypeEnum;
 
-test('whereNotEquals method filters data correctly', function () {
+test( 'whereNotEquals method filters data correctly', function (): void {
     $fieldConfigs = new FieldConfigCollection();
-    $fieldConfigs->add(new FieldConfigDto(name: 'id', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'name', type: TypeEnum::String))
-                 ->add(new FieldConfigDto(name: 'age', type: TypeEnum::Int));
+    $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
+        ->add( new FieldConfigDto( name: 'age', type: TypeEnum::Int ) )
+    ;
 
     $loader = new DataLoader(
         source: [
@@ -24,24 +25,29 @@ test('whereNotEquals method filters data correctly', function () {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test filtering by age != 25
-    $result = $collection->whereNotEquals('age', 25)->getPage(1);
+    $result = $collection->whereNotEquals( 'age', 25 )->getPage();
 
-    expect($result->data)->toHaveCount(2);
-    expect($result->data[0]->name)->toBe('Jane');
-    expect($result->data[1]->name)->toBe('Alice');
-    expect($result->totalItems)->toBe(2);
-});
+    expect( $result->data )
+        ->toHaveCount( 2 )
+        ->and( $result->data[0]->name )
+        ->toBe( 'Jane' )
+        ->and( $result->data[1]->name )
+        ->toBe( 'Alice' )
+        ->and( $result->totalItems )
+        ->toBe( 2 )
+    ;
+} );
 
-test('whereGreaterThan method filters data correctly', function () {
+test( 'whereGreaterThan method filters data correctly', function (): void {
     $fieldConfigs = new FieldConfigCollection();
-    $fieldConfigs->add(new FieldConfigDto(name: 'id', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'name', type: TypeEnum::String))
-                 ->add(new FieldConfigDto(name: 'age', type: TypeEnum::Int));
+    $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
+        ->add( new FieldConfigDto( name: 'age', type: TypeEnum::Int ) )
+    ;
 
     $loader = new DataLoader(
         source: [
@@ -55,24 +61,29 @@ test('whereGreaterThan method filters data correctly', function () {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test filtering by age > 25
-    $result = $collection->whereGreaterThan('age', 25)->getPage(1);
+    $result = $collection->whereGreaterThan( 'age', 25 )->getPage();
 
-    expect($result->data)->toHaveCount(2);
-    expect($result->data[0]->name)->toBe('Jane');
-    expect($result->data[1]->name)->toBe('Alice');
-    expect($result->totalItems)->toBe(2);
-});
+    expect( $result->data )
+        ->toHaveCount( 2 )
+        ->and( $result->data[0]->name )
+        ->toBe( 'Jane' )
+        ->and( $result->data[1]->name )
+        ->toBe( 'Alice' )
+        ->and( $result->totalItems )
+        ->toBe( 2 )
+    ;
+} );
 
-test('whereLesserThan method filters data correctly', function () {
+test( 'whereLesserThan method filters data correctly', function (): void {
     $fieldConfigs = new FieldConfigCollection();
-    $fieldConfigs->add(new FieldConfigDto(name: 'id', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'name', type: TypeEnum::String))
-                 ->add(new FieldConfigDto(name: 'age', type: TypeEnum::Int));
+    $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
+        ->add( new FieldConfigDto( name: 'age', type: TypeEnum::Int ) )
+    ;
 
     $loader = new DataLoader(
         source: [
@@ -86,15 +97,19 @@ test('whereLesserThan method filters data correctly', function () {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test filtering by age < 30
-    $result = $collection->whereLesserThan('age', 30)->getPage(1);
+    $result = $collection->whereLesserThan( 'age', 30 )->getPage();
 
-    expect($result->data)->toHaveCount(2);
-    expect($result->data[0]->name)->toBe('John');
-    expect($result->data[1]->name)->toBe('Bob');
-    expect($result->totalItems)->toBe(2);
-});
+    expect( $result->data )
+        ->toHaveCount( 2 )
+        ->and( $result->data[0]->name )
+        ->toBe( 'John' )
+        ->and( $result->data[1]->name )
+        ->toBe( 'Bob' )
+        ->and( $result->totalItems )
+        ->toBe( 2 )
+    ;
+} );

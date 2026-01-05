@@ -4,16 +4,18 @@ use Filtron\Core\Filtron;
 use Filtron\Data\DataLoader;
 use Filtron\Data\FieldConfigCollection;
 use Filtron\Data\FieldConfigDto;
+use Filtron\Filtering\ComparisonEnum;
 use Filtron\Validation\TypeEnum;
 
-test('all where methods work correctly in combination', function () {
+test( 'all where methods work correctly in combination', function (): void {
     $fieldConfigs = new FieldConfigCollection();
-    $fieldConfigs->add(new FieldConfigDto(name: 'id', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'name', type: TypeEnum::String))
-                 ->add(new FieldConfigDto(name: 'age', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'score', type: TypeEnum::Float))
-                 ->add(new FieldConfigDto(name: 'status', type: TypeEnum::String))
-                 ->add(new FieldConfigDto(name: 'email', type: TypeEnum::String));
+    $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
+        ->add( new FieldConfigDto( name: 'age', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'score', type: TypeEnum::Float ) )
+        ->add( new FieldConfigDto( name: 'status', type: TypeEnum::String ) )
+        ->add( new FieldConfigDto( name: 'email', type: TypeEnum::String ) )
+    ;
 
     $loader = new DataLoader(
         source: [
@@ -28,30 +30,35 @@ test('all where methods work correctly in combination', function () {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test multiple where methods in sequence
     $result = $collection
-        ->whereGreaterThanOrEqual('age', 25)
-        ->whereLesserThan('age', 40)
-        ->whereContains('email', 'example.com')  // Only John
-        ->getPage(1);
+        ->whereGreaterThanOrEqual( 'age', 25 )
+        ->whereLesserThan( 'age', 40 )
+        ->whereContains( 'email', 'example.com' )  // Only John
+        ->getPage()
+    ;
 
-    expect($result->data)->toHaveCount(1);
-    expect($result->data[0]->name)->toBe('John');
-    expect($result->totalItems)->toBe(1);
-});
+    expect( $result->data )
+        ->toHaveCount( 1 )
+        ->and( $result->data[0]->name )
+        ->toBe( 'John' )
+        ->and( $result->totalItems )
+        ->toBe( 1 )
+    ;
+} );
 
-test('all where methods work with various data types', function () {
+test( 'all where methods work with various data types', function (): void {
     $fieldConfigs = new FieldConfigCollection();
-    $fieldConfigs->add(new FieldConfigDto(name: 'id', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'name', type: TypeEnum::String))
-                 ->add(new FieldConfigDto(name: 'age', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'score', type: TypeEnum::Float))
-                 ->add(new FieldConfigDto(name: 'status', type: TypeEnum::String))
-                 ->add(new FieldConfigDto(name: 'email', type: TypeEnum::String));
+    $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
+        ->add( new FieldConfigDto( name: 'age', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'score', type: TypeEnum::Float ) )
+        ->add( new FieldConfigDto( name: 'status', type: TypeEnum::String ) )
+        ->add( new FieldConfigDto( name: 'email', type: TypeEnum::String ) )
+    ;
 
     $loader = new DataLoader(
         source: [
@@ -66,35 +73,40 @@ test('all where methods work with various data types', function () {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test various where methods with different data types
     $result = $collection
-        ->where('status', \Filtron\Filtering\ComparisonEnum::Equals, 'active')  // String comparison
-        ->whereGreaterThan('age', 20)  // Numeric comparison
-        ->whereGreaterThanOrEqual('score', 85.0)  // Float comparison
-        ->whereNotEquals('name', 'Bob')  // String not equals
-        ->getPage(1);
+        ->where( 'status', ComparisonEnum::Equals, 'active' )  // String comparison
+        ->whereGreaterThan( 'age', 20 )  // Numeric comparison
+        ->whereGreaterThanOrEqual( 'score', 85.0 )  // Float comparison
+        ->whereNotEquals( 'name', 'Bob' )  // String not equals
+        ->getPage()
+    ;
 
     // Should match John (active, age 25 > 20, score 85.5 >= 85.0, name not 'Bob')
     // and Charlie (active, age 35 > 20, score 88.9 >= 85.0, name not 'Bob')
-    expect($result->data)->toHaveCount(2);
+    expect( $result->data )->toHaveCount( 2 );
     $names = [$result->data[0]->name, $result->data[1]->name];
-    expect($names)->toContain('John');
-    expect($names)->toContain('Charlie');
-    expect($result->totalItems)->toBe(2);
-});
+    expect( $names )
+        ->toContain( 'John' )
+        ->and( $names )
+        ->toContain( 'Charlie' )
+        ->and( $result->totalItems )
+        ->toBe( 2 )
+    ;
+} );
 
-test('complex filtering with multiple conditions', function () {
+test( 'complex filtering with multiple conditions', function (): void {
     $fieldConfigs = new FieldConfigCollection();
-    $fieldConfigs->add(new FieldConfigDto(name: 'id', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'name', type: TypeEnum::String))
-                 ->add(new FieldConfigDto(name: 'age', type: TypeEnum::Int))
-                 ->add(new FieldConfigDto(name: 'score', type: TypeEnum::Float))
-                 ->add(new FieldConfigDto(name: 'status', type: TypeEnum::String))
-                 ->add(new FieldConfigDto(name: 'email', type: TypeEnum::String));
+    $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
+        ->add( new FieldConfigDto( name: 'age', type: TypeEnum::Int ) )
+        ->add( new FieldConfigDto( name: 'score', type: TypeEnum::Float ) )
+        ->add( new FieldConfigDto( name: 'status', type: TypeEnum::String ) )
+        ->add( new FieldConfigDto( name: 'email', type: TypeEnum::String ) )
+    ;
 
     $loader = new DataLoader(
         source: [
@@ -109,22 +121,26 @@ test('complex filtering with multiple conditions', function () {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test complex filtering with multiple conditions
     $result = $collection
-        ->whereIn('age', [25, 30, 35])  // Ages 25, 30, or 35
-        ->whereIsNumeric('score')  // Score is numeric
-        ->whereStartsWith('name', 'J')  // Name starts with 'J' or age is in the list
-        ->getPage(1);
+        ->whereIn( 'age', [25, 30, 35] )  // Ages 25, 30, or 35
+        ->whereIsNumeric( 'score' )  // Score is numeric
+        ->whereStartsWith( 'name', 'J' )  // Name starts with 'J' or age is in the list
+        ->getPage()
+    ;
 
     // Should match John (age 25 in list, score numeric, name starts with 'J')
     // and Jane (age 30 in list, score numeric, name starts with 'J')
-    expect($result->data)->toHaveCount(2);
+    expect( $result->data )->toHaveCount( 2 );
     $names = [$result->data[0]->name, $result->data[1]->name];
-    expect($names)->toContain('John');
-    expect($names)->toContain('Jane');
-    expect($result->totalItems)->toBe(2);
-});
+    expect( $names )
+        ->toContain( 'John' )
+        ->and( $names )
+        ->toContain( 'Jane' )
+        ->and( $result->totalItems )
+        ->toBe( 2 )
+    ;
+} );

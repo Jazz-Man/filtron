@@ -7,7 +7,7 @@ use Filtron\Data\FieldConfigDto;
 use Filtron\Filtering\ComparisonEnum;
 use Filtron\Validation\TypeEnum;
 
-test( 'where method filters data correctly', function(): void {
+test( 'where method filters data correctly', function (): void {
     $fieldConfigs = new FieldConfigCollection();
     $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
         ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
@@ -26,12 +26,11 @@ test( 'where method filters data correctly', function(): void {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test filtering by age = 25
-    $result = $collection->where( 'age', ComparisonEnum::Equals, 25 )->getPage( 1 );
+    $result = $collection->where( 'age', ComparisonEnum::Equals, 25 )->getPage();
 
     expect( $result->data )
         ->toHaveCount( 2 )
@@ -44,7 +43,7 @@ test( 'where method filters data correctly', function(): void {
     ;
 } );
 
-test( 'where method with string comparison', function(): void {
+test( 'where method with string comparison', function (): void {
     $fieldConfigs = new FieldConfigCollection();
     $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
         ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
@@ -63,12 +62,11 @@ test( 'where method with string comparison', function(): void {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test filtering by name = 'Jane'
-    $result = $collection->where( 'name', ComparisonEnum::Equals, 'Jane' )->getPage( 1 );
+    $result = $collection->where( 'name', ComparisonEnum::Equals, 'Jane' )->getPage();
 
     expect( $result->data )
         ->toHaveCount( 1 )
@@ -81,7 +79,7 @@ test( 'where method with string comparison', function(): void {
     ;
 } );
 
-test( 'where method with greater than comparison', function(): void {
+test( 'where method with greater than comparison', function (): void {
     $fieldConfigs = new FieldConfigCollection();
     $fieldConfigs->add( new FieldConfigDto( name: 'id', type: TypeEnum::Int ) )
         ->add( new FieldConfigDto( name: 'name', type: TypeEnum::String ) )
@@ -100,12 +98,11 @@ test( 'where method with greater than comparison', function(): void {
 
     $collection = Filtron::make(
         dataLoader: $loader,
-        fieldCollection: $fieldConfigs,
-        pageSize: 10
+        fieldCollection: $fieldConfigs
     );
 
     // Test filtering by age > 20
-    $result = $collection->where( 'age', ComparisonEnum::GreaterThan, 20 )->getPage( 1 );
+    $result = $collection->where( 'age', ComparisonEnum::GreaterThan, 20 )->getPage();
 
     expect( $result->data )
         ->toHaveCount( 3 )
