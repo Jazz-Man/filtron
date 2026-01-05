@@ -1,8 +1,8 @@
 <?php
 
-namespace Filtron\Traits;
+namespace Filtron\Filtering;
 
-use Filtron\Enums\ComparisonEnum;
+use Filtron\Filtering\ComparisonEnum;
 use Filtron\Exceptions\QueryException;
 
 trait WhereTrait {
