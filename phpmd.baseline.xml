@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<phpmd-baseline>
+  <violation rule="PHPMD\Rule\Design\LongParameterList" file="src/Core/FilteredResult.php" method="__construct"/>
+  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="src/Core/Filtron.php"/>
+  <violation rule="PHPMD\Rule\Naming\ShortVariable" file="src/Core/Filtron.php"/>
+  <violation rule="PHPMD\Rule\UnusedLocalVariable" file="src/Data/DataLoader.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="src/Data/FieldConfigDto.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\ElseExpression" file="src/Data/ValueExtractor.php"/>
+  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="src/Filtering/ComparisonEnum.php" method="compare"/>
+  <violation rule="PHPMD\Rule\Design\NpathComplexity" file="src/Filtering/ComparisonEnum.php" method="compare"/>
+  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="src/Validation/TypeValidator.php"/>
+  <violation rule="PHPMD\Rule\CleanCode\ErrorControlOperator" file="src/Validation/TypeValidator.php" method="isRegexp"/>
+</phpmd-baseline>

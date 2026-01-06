@@ -1,11 +1,11 @@
 <?php
 
-use Filtron\Collections\FieldConfigCollection;
-use Filtron\Dto\FieldConfigDto;
-use Filtron\Enums\TypeEnum;
-use Filtron\Filtron;
-use Filtron\Support\DataLoader;
-use Filtron\Support\TypeValidator;
+use Filtron\Core\Filtron;
+use Filtron\Data\DataLoader;
+use Filtron\Data\FieldConfigCollection;
+use Filtron\Data\FieldConfigDto;
+use Filtron\Validation\TypeEnum;
+use Filtron\Validation\TypeValidator;
 use Random\RandomException;
 
 require_once __DIR__.'/../vendor/autoload.php';
@@ -97,10 +97,11 @@ try {
         fieldCollection: $fieldConfigs,
         pageSize: 5
     )->whereContains( 'name', 'John' )
-        ->whereGreaterThanOrEqual( 'age', 40 )
+//        ->whereGreaterThanOrEqual( 'age', 40 )
+        ->orderBy( 'age', 'DESC' )
     ;
 
-    $result = $filtron->getPage( 1 );
+    $result = $filtron->getPage();
 
     dump( $result );
 
