@@ -1,0 +1,112 @@
+<?php
+
+declare( strict_types=1 );
+
+namespace Filtron\Data;
+
+use Closure;
+use Filtron\Support\ResolveIterator;
+use Filtron\Validation\TypeEnum;
+use Filtron\Validation\ValidationResult;
+use InvalidArgumentException;
+
+final readonly class FieldConfigDto {
+
+    public string $field;
+
+    private ?Closure $extractCallback;
+
+    private ?Closure $validatorCallback;
+
+    /**
+     * @param callable|Closure|null $extractCallback   Custom validation function
+     * @param callable|Closure|null $validatorCallback Custom validation function
+     */
+    public function __construct(
+        public string $name,
+        ?string $field = null,
+        callable|Closure|null $extractCallback = null,
+        callable|Closure|null $validatorCallback = null,
+        public mixed $defaultValue = null,
+        public TypeEnum $type = TypeEnum::String,
+        private string $fieldDataSeparator = '.',
+    ) {
+
+        if ( '' === $this->name ) {
+            throw new InvalidArgumentException( 'Field name cannot be empty.' );
+        }
+
+        $this->field = null !== $field ? $field : $this->name;
+
+        $this->validatorCallback = ResolveIterator::prepareClosure( $validatorCallback );
+
+        $this->extractCallback = ResolveIterator::prepareClosure( $extractCallback );
+
+    }
+
+    public function extract( mixed $data ): mixed {
+
+        if ( null !== $this->extractCallback && \is_callable( $this->extractCallback ) ) {
+            return \call_user_func( $this->extractCallback, $data, $this );
+        }
+
+        return ValueExtractor::get(
+            item: $data instanceof DataObject ? $data->entity : $data,
+            path: $this->field,
+            default: $this->defaultValue,
+            separator: $this->fieldDataSeparator,
+        );
+    }
+
+    /**
+     * Validates a value against this field configuration.
+     *
+     * @param mixed $value The value to validate
+     *
+     * @return ValidationResult List of validation errors
+     */
+    public function validate( mixed $value ): ValidationResult {
+        $errors = [];
+
+        if ( null !== $this->validatorCallback && \is_callable( $this->validatorCallback ) ) {
+
+            $validatorResult = \call_user_func( $this->validatorCallback, $value, $this );
+
+            if ( true !== $validatorResult ) {
+                $error = \is_string(
+                    $validatorResult
+                ) ? $validatorResult : "Field '{$this->name}' validation failed.";
+                $errors[] = $error;
+            }
+
+        } else {
+            $typeCheckResult = $this->validateType( $value );
+
+            if ( true !== $typeCheckResult ) {
+                $errors[] = $typeCheckResult;
+            }
+        }
+
+        if ( empty( $errors ) ) {
+            return ValidationResult::success();
+        }
+
+        return ValidationResult::failure( $errors );
+    }
+
+    /**
+     * Validates the type of a value.
+     *
+     * @param mixed $value The value to validate
+     *
+     * @return bool|string True if valid, error message if invalid
+     */
+    private function validateType( mixed $value ): bool|string {
+
+        if ( $this->type->validate( $value ) ) {
+            return true;
+        }
+
+        return \sprintf( "Field '%s' must be of type %s.", $this->name, $this->type->value );
+    }
+}

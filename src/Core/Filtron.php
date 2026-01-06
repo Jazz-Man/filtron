@@ -1,0 +1,203 @@
+<?php
+
+declare( strict_types=1 );
+
+namespace Filtron\Core;
+
+use ArrayIterator;
+use CallbackFilterIterator;
+use Exception;
+use Filtron\Data\DataLoader;
+use Filtron\Data\DataObject;
+use Filtron\Data\FieldConfigCollection;
+use Filtron\Exceptions\QueryException;
+use Filtron\Filtering\ComparisonEnum;
+use Filtron\Filtering\WhereGroupTrait;
+use Filtron\Filtering\WhereInterface;
+use Filtron\Filtering\WhereTrait;
+use Filtron\Support\ResolveIterator;
+use Filtron\Validation\TypeValidator;
+use JetBrains\PhpStorm\ExpectedValues;
+use LimitIterator;
+
+/**
+ * Filtron - Flexible PHP framework for filtering, sorting and exploring entity data collections.
+ *
+ * Refactored to use SPL iterators (CallbackFilterIterator, LimitIterator) combined with
+ * generators for optimal memory efficiency and maintainability.
+ *
+ * Architecture:
+ * - Immutable: each method returns new instance
+ * - Lazy: operations execute only during iteration
+ * - Composable: SPL iterators chain naturally
+ */
+final class Filtron implements WhereInterface {
+
+    use WhereGroupTrait;
+    use WhereTrait;
+
+    private int $totalPages;
+
+    /**
+     * Private constructor - use static factory methods.
+     */
+    private function __construct(
+        private readonly ArrayIterator $originalData,
+        private readonly ArrayIterator $filteredData,
+        private readonly DataLoader $dataLoader,
+        private readonly FieldConfigCollection $fieldCollection,
+        private readonly int $pageSize = 10,
+    ) {
+        $this->updateTotalPages();
+    }
+
+    /**
+     * Create Filtron from array or iterable.
+     *
+     * @throws Exception
+     */
+    public static function make(
+        DataLoader $dataLoader,
+        FieldConfigCollection $fieldCollection,
+        int $pageSize = 10,
+    ): self {
+
+        $originalData = $dataLoader->getIterator();
+
+        return new self(
+            originalData: $originalData,
+            filteredData: $originalData,
+            dataLoader: $dataLoader,
+            fieldCollection: $fieldCollection,
+            pageSize: $pageSize,
+        );
+    }
+
+    /**
+     * Filter items using field, operator, and value
+     * Queues filters for optimized application during iteration.
+     *
+     * @param string $field Field name (supports dot notation)
+     *
+     * @throws QueryException
+     * @throws Exception
+     */
+    public function where( string $field, ComparisonEnum $operator, mixed $value = null ): self {
+
+        $fieldConfig = $this->fieldCollection->get( $field );
+
+        $filteredResult = new CallbackFilterIterator(
+            ResolveIterator::resolveIterator( $this->filteredData ),
+            static fn ( DataObject $row ) => $operator->compare( $row->{$fieldConfig->name}, $value )
+        );
+
+        $filteredData = new ArrayIterator();
+
+        foreach ( $filteredResult as $item ) {
+            $filteredData->append( $item );
+        }
+
+        return new self(
+            originalData: $this->originalData,
+            filteredData: $filteredData,
+            dataLoader: $this->dataLoader,
+            fieldCollection: $this->fieldCollection,
+        );
+    }
+
+    /**
+     * Sort results by field
+     * NOTE: Sorting requires materialization.
+     */
+    public function orderBy(
+        string $field,
+        #[ExpectedValues( values: ['ASC', 'DESC'] )]
+        string $direction = 'ASC'
+    ): self {
+
+        $fieldConfig = $this->fieldCollection->get( $field );
+
+        $multiplier = 'ASC' === $direction ? 1 : -1;
+
+        // Create a copy of the filtered data to sort
+        $sortedData = clone $this->filteredData;
+        $sortedData->uasort( static function ( DataObject $itemA, DataObject $itemB ) use ( $fieldConfig, $multiplier ) {
+            $valueA = $itemA->{$fieldConfig->name};
+
+            $valueB = $itemB->{$fieldConfig->name};
+
+            // Handle null values: nulls should always be sorted last regardless of direction
+            if ( null === $valueA && null === $valueB ) {
+                // Both are null, maintain relative order
+                return 0;
+            }
+
+            if ( null === $valueA ) {
+                // Only valueA is null, put it last regardless of sort direction
+                return 1; // positive value means $valueA is greater (last)
+            }
+
+            if ( null === $valueB ) {
+                // Only valueB is null, put it last regardless of sort direction
+                return -1; // negative value means $valueB is greater (last)
+            }
+
+            // Both values are non-null, use standard comparison
+            return $multiplier * ( $valueA <=> $valueB );
+        } );
+
+        return new self(
+            originalData: $this->originalData,
+            filteredData: $sortedData,
+            dataLoader: $this->dataLoader,
+            fieldCollection: $this->fieldCollection,
+        );
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function getPage( int $page = 1 ): FilteredResult {
+        if ( ! TypeValidator::between( $page, 1, $this->totalPages ) ) {
+
+            throw new Exception( \sprintf( 'Page must be between 1 and %d', $this->totalPages ) );
+        }
+
+        $currentPage = (int) max( 1, min( $page, $this->totalPages ) );
+
+        $offset = ( $currentPage - 1 ) * $this->pageSize;
+
+        $data = new ArrayIterator();
+
+        $limit = new LimitIterator(
+            iterator: $this->filteredData,
+            offset: $offset,
+            limit: $this->pageSize
+        );
+
+        foreach ( $limit as $item ) {
+            $data->append( $item );
+        }
+
+        return new FilteredResult(
+            currentPage: $currentPage,
+            totalPages: $this->totalPages,
+            totalItems: $this->filteredData->count(),
+            pageSize: $this->pageSize,
+            offset: $offset,
+            hasPrevious: 1 < $currentPage,
+            hasNext: $currentPage < $this->totalPages,
+            previousPage: 1 < $currentPage ? $currentPage - 1 : null,
+            nextPage: $currentPage < $this->totalPages ? $currentPage + 1 : null,
+            itemsOnPage: $data->count(),
+            fromItem: $offset + 1,
+            toItem: min( $offset + $this->pageSize, $this->filteredData->count() ),
+            data: (array) $data
+        );
+    }
+
+    private function updateTotalPages(): void {
+        $this->totalPages = (int) max( 1, ceil( $this->filteredData->count() / $this->pageSize ) );
+
+    }
+}
